@@ -121,6 +121,10 @@ module.exports = function createDonationRouter(ctx) {
 
       // The campaign's visitor id + market go to the store, so both services log the same donor id.
       const { visitor } = getOrCreateVisitor(clientInfo.ipAddress, enrichedTracking.clientLocation);
+      // Device and source travel with the visitor so every later journey line can carry them
+      // without each call site re-deriving them.
+      visitor.deviceType = deviceLabel(clientInfo.userAgent);
+      visitor.sourceUrl = resolvedSourceUrl;
       enrichedTracking.visitorId = visitor.id;
       enrichedTracking.market = JourneyLog.market;
 
@@ -345,6 +349,11 @@ module.exports = function createDonationRouter(ctx) {
 
     const resolvedSourceUrl = sourceUrl || `${req.protocol}://${req.get('host')}/`;
 
+    // Stamped on create only, so every later line for this visitor carries the device even
+    // though /api/track has no per-event device argument.
+    if (!visitor.deviceType) visitor.deviceType = deviceLabel(clientInfo.userAgent);
+    if (!visitor.sourceUrl) visitor.sourceUrl = resolvedSourceUrl;
+
     const eventData = {
       eventId,
       sourceUrl: resolvedSourceUrl,
@@ -376,15 +385,18 @@ module.exports = function createDonationRouter(ctx) {
           deviceType: parseUserAgent(clientInfo.userAgent).deviceType
         });
 
+        // The stdout journal is the only place the CAPI result for a view is visible; persist it
+        // too, or a DB reader sees a session with no page-view and no tracking status at all.
+        // newVisitor (not ViewContent) is now the visit line, since pages no longer send ViewContent.
+        JourneyLog.newVisitor(visitor, resolvedSourceUrl, capiStatus);
+
         return res.json({ success: true, capi: capiStatus });
       }
 
       const capiStatus = await trackEvent(event, eventData, userData, clientInfo);
 
       if (event === 'ViewContent') {
-        let pathname = '/';
-        try { pathname = new URL(resolvedSourceUrl).pathname; } catch (_) {}
-        JourneyLog.newVisitor(visitor, resolvedSourceUrl, capiStatus);
+        // Only reached when a page still sends ViewContent; visit lines come from the PageView branch.
       } else {
         const eventMessages = {
           'Lead': 'Petition signed',
@@ -394,6 +406,10 @@ module.exports = function createDonationRouter(ctx) {
           'Purchase': 'Completed donation'
         };
         JourneyLog.event(visitor, event, eventMessages[event] || event, capiStatus);
+      }
+
+      if (event === 'ViewContent') {
+        JourneyLog.newVisitor(visitor, resolvedSourceUrl, capiStatus);
       }
 
       logFunnelEvent({

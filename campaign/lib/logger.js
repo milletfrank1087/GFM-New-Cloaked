@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { storeLog } = require('./db/journey-log');
 
 // Log line format, shared with the store (store/lib/logger.js):
 //   TIME      MKT DONOR     STEP          WHAT HAPPENED                                  FLAGS
@@ -94,9 +95,23 @@ function createJourneyLog(fmtCurrency, { market = '--' } = {}) {
   let hour = new Date().getHours();
   let c = newCounters();
 
-  function line(visitorId, icon, step, message, flags) {
+  function line(visitorId, icon, step, message, flags, extra) {
     const f = flags ? `   ${flags}` : '';
     console.log(`${getTimestamp()}  ${MKT} ${String(visitorId || '--').padEnd(9)} ${icon} ${String(step).padEnd(10)} ${message}${f}`);
+    storeLog({
+      visitor: extra && extra.visitor,
+      visitorId,
+      icon,
+      step,
+      message,
+      flags: flags || null,
+      eventType: extra && extra.eventType,
+      deviceType: extra && extra.deviceType,
+      sourceUrl: extra && extra.sourceUrl,
+      amount: extra && extra.amount,
+      currency: extra && extra.currency,
+      level: extra && extra.level
+    });
   }
 
   function countTracking(status) {
@@ -143,7 +158,12 @@ function createJourneyLog(fmtCurrency, { market = '--' } = {}) {
       const flags = trackingFlags(capiStatus);
       if (cfg.hidden && !flags) return;
       const text = { AddToCart: 'opened donation form', AddPaymentInfo: 'typing card details', Lead: 'signed the petition' }[eventName] || message;
-      line(visitor.id, cfg.icon, cfg.step, text, flags);
+      line(visitor.id, cfg.icon, cfg.step, text, flags, {
+        visitor,
+        eventType: eventName,
+        deviceType: visitor.deviceType,
+        sourceUrl: visitor.sourceUrl
+      });
     },
 
     // First visit: "landed from Facebook ad · Verona"; later visits: "↺ back on the campaign page".
@@ -152,14 +172,16 @@ function createJourneyLog(fmtCurrency, { market = '--' } = {}) {
       const flags = trackingFlags(capiStatus);
       if (seenVisitors.has(visitor.id)) {
         c.returning += 1;
-        line(visitor.id, '↺', 'back', 'back on the campaign page', flags);
+        line(visitor.id, '↺', 'back', 'back on the campaign page', flags, { visitor, eventType: 'Return', deviceType: visitor.deviceType, sourceUrl });
         return;
       }
       seenVisitors.add(visitor.id);
       if (seenVisitors.size > 5000) seenVisitors.clear();
       c.visits += 1;
       const loc = this.formatLocation(visitor);
-      line(visitor.id, '👀', 'visit', `landed from ${sourceOf(sourceUrl)}${loc ? ' · ' + loc : ''}`, flags);
+      line(visitor.id, '👀', 'visit', `landed from ${sourceOf(sourceUrl)}${loc ? ' · ' + loc : ''}`, flags, {
+        visitor, eventType: 'Visit', deviceType: visitor.deviceType, sourceUrl
+      });
     },
 
     // info: { amount, tip, total, store, name }
@@ -175,7 +197,10 @@ function createJourneyLog(fmtCurrency, { market = '--' } = {}) {
       if (who) parts.push(who);
       if (visitor.firstSeen) parts.push(`${duration(Date.now() - visitor.firstSeen)} from landing`);
       if (info.store) parts.push(`via ${String(info.store).replace(/^www\./, '')}`);
-      line(visitor.id, '✅', 'DONATED', parts.join(' · '), trackingFlags(capiStatus));
+      line(visitor.id, '✅', 'DONATED', parts.join(' · '), trackingFlags(capiStatus), {
+        visitor, eventType: 'Purchase', deviceType: visitor.deviceType, sourceUrl: visitor.sourceUrl,
+        amount: total, level: 'money'
+      });
     },
 
     paymentEvent(visitor, eventType, details, capiStatus) {
@@ -183,11 +208,22 @@ function createJourneyLog(fmtCurrency, { market = '--' } = {}) {
       if (eventType === 'subscribed') c.monthly += 1;
       if (cfg.hidden) return;
       const text = [cfg.msg, details].filter(Boolean).join(' ');
-      line(visitor.id, cfg.icon, cfg.step, text, trackingFlags(capiStatus));
+      line(visitor.id, cfg.icon, cfg.step, text, trackingFlags(capiStatus), {
+        visitor, eventType: eventType, deviceType: visitor.deviceType, sourceUrl: visitor.sourceUrl
+      });
     },
 
     system(emoji, message) {
       console.log(`${getTimestamp()}  ${MKT} ${'--'.padEnd(9)} ${emoji} ${message}`);
+      storeLog({ step: 'system', icon: emoji, message, level: 'system' });
+    },
+
+    // A page view carries no visitor record, so the caller passes the tracking context through.
+    trackingState(visitorId, message, context) {
+      line(visitorId, 'ℹ️', 'state', message, null, {
+        visitor: context, eventType: 'TrackingState', deviceType: context && context.deviceType,
+        sourceUrl: context && context.sourceUrl, level: 'system'
+      });
     },
 
     // Browser error on the campaign page: first of each signature printed in full, repeats only counted.
@@ -197,14 +233,14 @@ function createJourneyLog(fmtCurrency, { market = '--' } = {}) {
       if (seenClientErrors.size > 500) seenClientErrors.clear();
       seenClientErrors.set(signature, 1);
       c.jsNew += 1;
-      line(visitorId, '🐞', 'browser', text);
+      line(visitorId, '🐞', 'browser', text, null, { eventType: 'Page_Error', level: 'error' });
     },
 
     // /api/init-donation: server time to create the checkout link (ok) or the reason it failed.
     initDonation(visitorId, ms, failure) {
-      if (failure) { c.initFail += 1; line(visitorId, '💥', 'DONATE', `Donate tap failed: ${failure} (${ms}ms)`, '⚠ donor could not reach checkout'); return; }
+      if (failure) { c.initFail += 1; line(visitorId, '💥', 'DONATE', `Donate tap failed: ${failure} (${ms}ms)`, '⚠ donor could not reach checkout', { eventType: 'Init_Failed', level: 'error' }); return; }
       if (c.initMs.length < 1000) c.initMs.push(ms);
-      if (ms > 3000) line(visitorId, '🐢', 'slow', `checkout link took ${(ms / 1000).toFixed(1)}s to create`);
+      if (ms > 3000) line(visitorId, '🐢', 'slow', `checkout link took ${(ms / 1000).toFixed(1)}s to create`, null, { eventType: 'Slow_Init' });
     },
 
     flushHour,

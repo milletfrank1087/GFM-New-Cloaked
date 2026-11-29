@@ -382,3 +382,10 @@ app.listen(PORT, () => {
   const langDisplay = `${langMap[DEFAULT_LANGUAGE] || DEFAULT_LANGUAGE} (${DEFAULT_LANGUAGE})`;
   JourneyLog.startup(PORT, ACTIVE_CAMPAIGN, `${ACTIVE_CURRENCY.code} (${ACTIVE_CURRENCY.symbol})`, langDisplay, trackingStatus);
 });
+
+// A redeploy sends SIGTERM: persist whatever is still buffered before the container dies,
+// otherwise the last two seconds of journey lines are lost on every deploy.
+const { flushNow } = require('./lib/db/journey-log');
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.once(sig, () => { flushNow(); setTimeout(() => process.exit(0), 400); });
+}

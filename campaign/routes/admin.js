@@ -252,6 +252,44 @@ module.exports = function createAdminRouter(ctx) {
     }
   });
 
+  // Journey log, served from the database rather than the platform's log stream. `format=text`
+  // reproduces the exact stdout journal so the operator reads what they always read, except it
+  // is complete after any restart and tail-able with `after`.
+  router.get('/api/admin/log', adminAuth, async (req, res) => {
+    try {
+      const { supabase } = require('../lib/db/client');
+      const limit = Math.min(Number(req.query.limit) || 200, 1000);
+      const since = req.query.after || null;
+
+      let query = supabase.from('journey_log').select('*').order('created_at', { ascending: false }).limit(limit);
+      if (since) {
+        const { data: anchor } = await supabase.from('journey_log').select('created_at').eq('id', Number(since)).maybeSingle();
+        if (anchor) query = query.gt('created_at', anchor.created_at);
+      }
+      if (req.query.campaign) query = query.eq('campaign_slug', req.query.campaign);
+      if (req.query.level) query = query.eq('level', req.query.level);
+
+      const { data, error } = await query;
+      if (error) return res.status(500).json({ error: error.message });
+
+      const rows = (data || []).slice().reverse();
+      if (req.query.format === 'text') {
+        const lines = rows.map((r) => {
+          const time = new Date(r.created_at).toLocaleTimeString('en-GB', { hour12: false, timeZone: 'Europe/Athens' });
+          const mkt = String(r.campaign_slug || '--').toUpperCase().slice(0, 3).padEnd(3);
+          const flags = r.flags ? `   ${r.flags}` : '';
+          return `${time}  ${mkt} ${String(r.visitor_id || '--').padEnd(9)} ${r.icon || 'ℹ️'} ${String(r.step || '').padEnd(10)} ${r.message || ''}${flags}`;
+        });
+        return res.type('text/plain').send(lines.join('\n'));
+      }
+
+      res.json({ rows, after: rows.length ? rows[rows.length - 1].id : null });
+    } catch (error) {
+      console.error('[admin/log] error:', error);
+      res.status(500).json({ error: 'Failed to read journey log' });
+    }
+  });
+
   router.use(createAdminStoresRouter(ctx, adminAuth));
   router.use(createAdminCustomersRouter(ctx, adminAuth));
 
