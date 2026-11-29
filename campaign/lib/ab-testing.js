@@ -279,6 +279,12 @@ function recordImpression(variant, userAgent = '', ip = '', campaignSlug = 'glio
   const uaInfo = parseUserAgent(userAgent);
   const now = Date.now();
 
+  // A visitor reloading or backing into the page already has a row for this cookie+variant.
+  // Counting it again is what made ab_visitors read ~10x the real funnel.
+  const alreadySeen = visitorSessionMap.has(sessionKey) || !!(req && req.cookies?.[SID_COOKIE_NAME]);
+  const navType = (req && req.get('sec-fetch-mode') === 'navigate') || alreadySeen ? 'navigate' : 'document';
+  const isBot = isBotUserAgent(userAgent) || /headless|lighthouse|ptst/i.test(userAgent || '');
+
   let session = visitorSessionMap.get(sessionKey);
   if (!session) {
     session = {
@@ -299,7 +305,12 @@ function recordImpression(variant, userAgent = '', ip = '', campaignSlug = 'glio
       country: '',
       countryCode: '',
       stayTime: 0,
+      activeMs: 0,
       scrollDepth: 0,
+      navType: navType,
+      isBot: isBot,
+      isBootstrap: !alreadySeen && !isBot,
+      cta: null,
       checkoutOpened: false,
       checkoutInitiated: false,
       donated: false,
@@ -335,6 +346,9 @@ function recordImpression(variant, userAgent = '', ip = '', campaignSlug = 'glio
         city: session.city,
         country: session.country,
         country_code: session.countryCode,
+        nav_type: session.navType,
+        bootstrap: !!session.isBootstrap,
+        is_bot: !!session.isBot,
         created_at: new Date(now).toISOString(),
         updated_at: new Date(now).toISOString()
       }, { onConflict: 'session_key' }).then(...abDbResult('upsert'));
@@ -384,13 +398,23 @@ function recordEngagementEvent(variant, eventName, data = {}, ip = '', req = nul
   }
 
   if (session) {
+    // Payload flags stamped by the browser tracker. Never overwrite a good value with a
+    // later non-navigating re-entry of the same cookie.
+    if (data.navType && !session.navType) session.navType = String(data.navType).slice(0, 16);
+    if (data.bootstrap) session.bootstrap = true;
+    if (data.bot) session.isBot = true;
+    if (session.bootstrap && session.navType) session.isBootstrap = true;
+
     if (eventName === 'stay_time') {
       const seconds = Math.min(3600, Math.max(1, parseFloat(data.seconds || 0)));
       if (seconds > session.stayTime) {
         session.stayTime = seconds;
       }
+      const activeMs = Math.min(3600000, Math.max(0, parseInt(data.activeMs || 0, 10) || 0));
+      if (activeMs > (session.activeMs || 0)) session.activeMs = activeMs;
     } else if (eventName === 'checkout_open') {
       session.checkoutOpened = true;
+      if (data.cta) session.cta = String(data.cta).slice(0, 24);
     } else if (eventName === 'checkout_initiated' || eventName === 'init_checkout') {
       session.checkoutOpened = true;
       session.checkoutInitiated = true;
@@ -404,9 +428,13 @@ function recordEngagementEvent(variant, eventName, data = {}, ip = '', req = nul
 
     if (supabase) {
       const updates = { updated_at: new Date().toISOString() };
-      if (eventName === 'stay_time') updates.stay_time = session.stayTime;
+      if (eventName === 'stay_time') {
+        updates.stay_time = session.stayTime;
+        updates.active_ms = session.activeMs || 0;
+      }
       if (session.checkoutOpened) updates.checkout_opened = true;
       if (session.checkoutInitiated) updates.checkout_initiated = true;
+      if (session.cta) updates.cta = session.cta;
       if (session.scrollDepth) updates.scroll_depth = session.scrollDepth;
       supabase.from('ab_visitors').update(updates).eq('session_key', session.key).then(...abDbResult('engagement update'));
     }

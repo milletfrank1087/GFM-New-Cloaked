@@ -912,7 +912,7 @@
             </div>
 
             <div class="border-l-2 border-slate-200 pl-3.5 space-y-1">
-              <span class="text-slate-400 text-xs font-semibold">16 ago 2026</span>
+              <span class="text-slate-400 text-xs font-semibold">11 abr 2026</span>
               <strong class="text-slate-900 block text-sm">A campanha começou</strong>
               <p class="text-slate-600 leading-relaxed">
                 Com o coração apertado mas com determinação, lançamos este apelo. Após meses de tratamento intensivo no sistema público, os médicos disseram-nos claramente: o tratamento padrão dá tempo, mas a imunoterapia pode dar vida. Infelizmente, não é coberta em nenhum país da Europa. Acreditamos na solidariedade.
@@ -1099,7 +1099,7 @@
 
             <div class="flex items-center justify-between text-xs text-slate-500">
               <span><span data-live="donors">807</span> dadores verificados</span>
-              <span class="font-bold text-slate-700">29 dias restantes</span>
+              <span class="font-bold text-slate-700"><span data-live="daysLeft">29</span> dias restantes</span>
             </div>
           </div>
 
@@ -1531,7 +1531,7 @@
         <div class="h-full bg-brand-600 rounded-full" style="width:39%"></div>
       </div>
     </div>
-    <button onclick="scrollToDonationEngine()" class="bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5 flex-shrink-0 cursor-pointer">
+    <button onclick="scrollToDonationEngine()" data-cta="dock" class="bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5 flex-shrink-0 cursor-pointer">
       <span>Doar agora</span>
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3"/></svg>
     </button>
@@ -2199,15 +2199,27 @@
     (function injectLiveStats() {
       const d = window.__CAMPAIGN_DATA;
       if (!d) return;
-      const raised = d.raised || d._realStats?.raised;
+      const donated = d.raised || d._realStats?.raised;
       const donors = d.donorCount || d._realStats?.donorCount;
       const goal = d.goal || 90000;
-      if (!raised) return;
+      // Raised is always bound (the visitor reads it), donors only when known. Neither
+      // figure is a credibility claim on its own: the JSON baseline next to it is stale,
+      // and the day counter is what makes the page read as abandoned.
+      if (!donated) return;
 
       const pct = Math.min(100, Math.round((raised / goal) * 100));
       const fmtRaised = '€' + raised.toLocaleString('pt-PT');
       const fmtGoal = '€' + goal.toLocaleString('pt-PT');
       const fmtDonors = donors ? donors.toLocaleString('pt-PT') : null;
+
+      // Real deadline from the campaign's first donation, so the counter moves. daysLeft
+      // in the JSON is a frozen snapshot and is only used as the window length.
+      const start = Date.parse(d.startDate || '');
+      if (!Number.isNaN(start) && d.daysLeft) {
+        const deadline = start + d.daysLeft * 86400000;
+        const left = Math.max(0, Math.ceil((deadline - Date.now()) / 86400000));
+        document.querySelectorAll('[data-live="daysLeft"]').forEach(el => el.textContent = left);
+      }
 
       document.querySelectorAll('[data-live="raised"]').forEach(el => el.textContent = fmtRaised);
       document.querySelectorAll('[data-live="goal"]').forEach(el => el.textContent = fmtGoal);

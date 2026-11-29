@@ -9,12 +9,13 @@
     "initials": "CF",
     "location": "Porto, Portugal",
     "verified": true,
-    "createdDate": "16 Ago 2026"
+    "createdDate": "11 Abr 2026"
   },
   "goal": 90000,
-  "raised": 35510,
-  "donorCount": 807,
-  "daysLeft": 29,
+  "startDate": "2026-04-11",
+  "raised": 22187,
+  "donorCount": 1158,
+  "daysLeft": 300,
   "donationPresets": {
     "EUR": {
       "amounts": [
