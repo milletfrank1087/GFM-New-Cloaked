@@ -2233,8 +2233,9 @@
     (async function initTracking() {
       if (typeof Tracking === 'undefined') return;
       await Tracking.init();
+      // PageView alone: it is what Meta counts as a landing page view. Firing ViewContent
+      // here too double-reported every load and halved the apparent signal per event.
       Tracking.trackPageView();
-      Tracking.trackViewContent({ contentType: 'campaign', contentName: 'glioblastoma-mariana' });
     })();
 
     (function trackModalOpen() {
