@@ -150,6 +150,10 @@ For a single key prefer `updateSingleEnvironmentVariable(serviceID, environmentI
 
 Do not confuse this with the container env being stale from a bad write: on 2026-11-29 nothing held the old value — `variables` was correct, `grep`-ing every key for the old id returned nothing — and only the redeploy cleared it. Env edit alone still does not restart anything.
 
+**Rollouts are blue/green, so two deployments read `RUNNING`.** After a push the new deployment is created before the old one is removed, and `deployments` is ordered newest-first. `... | Where-Object { $_.status -eq 'RUNNING' } | Select-Object -First 1` therefore picks the *outgoing* pod for a couple of minutes: its logs stop and it is still serving traffic when it is retired. Sort by `createdAt` descending and re-check that the pod actually started (`Container started`) before concluding traffic is missing — on 2026-11-29 an apparent "dead log stream" for `pt-campaign` was exactly this, and the new pod had only just pulled its image.
+
+**Journey logs are persisted to `journey_log`, not just stdout.** A stalled stream once hid a campaign that was serving traffic and taking donations, so read `GET /api/admin/log` (admin cookie; `format=text` gives the journal verbatim, `after=<id>` tails) instead of trusting the platform. `campaign/lib/server-request-log.js`-style request lines, HTTP statuses included, are stored too. `journey_log` has RLS on and is written with the service key only — never expose it publicly.
+
 `PORT` must stay `3000` on campaign services; the platform health check targets it, so a lost `PORT` yields 502 even though the container is "running".
 
 ## Ad account timezone is Los Angeles — the cockpit reports Athens by re-bucketing
