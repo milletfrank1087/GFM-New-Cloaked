@@ -144,7 +144,11 @@ That is not theoretical. On 2026-11-11 it stripped `uk-campaign`, `pl-campaign` 
 2. Build the new map as `{...existing, ...changes}`.
 3. Send the complete map.
 
-For a single key prefer `updateSingleEnvironmentVariable(serviceID, environmentID, oldKey, newKey, value)` or `createEnvironmentVariable`, which do not touch the rest. Env edits alone do **not** restart a running container — follow with `restartService(serviceID, environmentID)`.
+For a single key prefer `updateSingleEnvironmentVariable(serviceID, environmentID, oldKey, newKey, value)` or `createEnvironmentVariable`, which do not touch the rest.
+
+**`restartService` does not pick up env edits — you need `redeployService` (2026-11-29).** A restart reuses the existing deployment record, and the container boots from that record's variable snapshot, so a changed variable is silently ignored. Two restarts in a row still logged the retired value even though the stored variable read correctly. `redeployService(serviceID, environmentID)` returns `true` and creates a *new* deployment (`service.deployments{ _id status }` changes), which does read the current set.
+
+Do not confuse this with the container env being stale from a bad write: on 2026-11-29 nothing held the old value — `variables` was correct, `grep`-ing every key for the old id returned nothing — and only the redeploy cleared it. Env edit alone still does not restart anything.
 
 `PORT` must stay `3000` on campaign services; the platform health check targets it, so a lost `PORT` yields 502 even though the container is "running".
 
