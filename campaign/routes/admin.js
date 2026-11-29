@@ -276,7 +276,7 @@ module.exports = function createAdminRouter(ctx) {
       if (req.query.format === 'text') {
         const lines = rows.map((r) => {
           const time = new Date(r.created_at).toLocaleTimeString('en-GB', { hour12: false, timeZone: 'Europe/Athens' });
-          const mkt = String(r.campaign_slug || '--').toUpperCase().slice(0, 3).padEnd(3);
+          const mkt = String(r.market || r.campaign_slug || '--').toUpperCase().slice(0, 3).padEnd(3);
           const flags = r.flags ? `   ${r.flags}` : '';
           return `${time}  ${mkt} ${String(r.visitor_id || '--').padEnd(9)} ${r.icon || 'ℹ️'} ${String(r.step || '').padEnd(10)} ${r.message || ''}${flags}`;
         });

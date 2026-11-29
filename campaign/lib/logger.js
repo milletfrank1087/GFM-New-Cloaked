@@ -99,6 +99,7 @@ function createJourneyLog(fmtCurrency, { market = '--' } = {}) {
     const f = flags ? `   ${flags}` : '';
     console.log(`${getTimestamp()}  ${MKT} ${String(visitorId || '--').padEnd(9)} ${icon} ${String(step).padEnd(10)} ${message}${f}`);
     storeLog({
+      market: MKT.trim(),
       visitor: extra && extra.visitor,
       visitorId,
       icon,
@@ -215,7 +216,7 @@ function createJourneyLog(fmtCurrency, { market = '--' } = {}) {
 
     system(emoji, message) {
       console.log(`${getTimestamp()}  ${MKT} ${'--'.padEnd(9)} ${emoji} ${message}`);
-      storeLog({ step: 'system', icon: emoji, message, level: 'system' });
+      storeLog({ market: MKT.trim(), step: 'system', icon: emoji, message, level: 'system' });
     },
 
     // A page view carries no visitor record, so the caller passes the tracking context through.

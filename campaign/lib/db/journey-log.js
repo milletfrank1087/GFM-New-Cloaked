@@ -46,6 +46,7 @@ function storeLog(row) {
   if (!supabase) return;
   buffer.push({
     campaign_slug: row.campaign || process.env.ACTIVE_CAMPAIGN || 'unknown',
+    market: row.market || null,
     visitor_id: row.visitorId || null,
     ip_address: row.visitor && row.visitor.ip ? row.visitor.ip : null,
     city: row.visitor && row.visitor.city ? row.visitor.city : null,
