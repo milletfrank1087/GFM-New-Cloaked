@@ -121,10 +121,11 @@ module.exports = function createDonationRouter(ctx) {
 
       // The campaign's visitor id + market go to the store, so both services log the same donor id.
       const { visitor } = getOrCreateVisitor(clientInfo.ipAddress, enrichedTracking.clientLocation);
-      // Device and source travel with the visitor so every later journey line can carry them
-      // without each call site re-deriving them.
+      // Device is stamped here so later journey lines can carry it. The source URL is only known
+      // further down (resolvedSourceUrl is declared inside the later /api/track branch), so it is
+      // not referenced here — doing that threw "Cannot access before initialization" on every
+      // Donate tap after the 2026-11-29 18:19 deploy.
       visitor.deviceType = deviceLabel(clientInfo.userAgent);
-      visitor.sourceUrl = resolvedSourceUrl;
       enrichedTracking.visitorId = visitor.id;
       enrichedTracking.market = JourneyLog.market;
 
