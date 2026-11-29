@@ -2239,7 +2239,8 @@
       if (typeof Tracking === 'undefined') return;
       await Tracking.init();
       Tracking.trackPageView();
-      Tracking.trackViewContent({ contentType: 'campaign', contentName: 'glioblastome-chloe' });
+      // PageView alone is what Meta counts as a landing page view; ViewContent here
+      // double-reported every load and halved the signal per event.
     })();
 
     (function trackModalOpen() {
