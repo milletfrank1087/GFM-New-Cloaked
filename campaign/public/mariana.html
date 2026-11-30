@@ -437,7 +437,7 @@
         <div class="amounts__grid" id="cells" role="group" aria-label="Escolha um valor">
           <button class="cell" type="button" data-amount="10">€10</button>
           <button class="cell" type="button" data-amount="20">€20</button>
-          <button class="cell" type="button" data-amount="25">€25</button>
+          <button class="cell" type="button" data-amount="25" aria-pressed="true">€25</button>
           <button class="cell" type="button" data-amount="50">€50</button>
           <button class="cell" type="button" data-amount="100">€100</button>
           <button class="cell" type="button" data-amount="250">€250</button>
@@ -448,8 +448,8 @@
           <p class="field__err" id="other-err-card" role="alert" hidden><span></span></p>
           <div class="input-wrap input-wrap--prefix"><span class="prefix" aria-hidden="true">€</span><input class="input" id="other-amount" inputmode="decimal" autocomplete="off" placeholder="0"></div>
         </div>
-        <div class="impact-line" id="impact-line" hidden></div>
-        <button class="btn btn--primary btn--block amounts__single js-give-label" id="give-btn" type="button" data-open data-cta="amount">Doar à Mariana</button>
+        <div class="impact-line" id="impact-line">€25 financiam material laboratorial essencial para a cultura das células dendríticas da Mariana na Alemanha.</div>
+        <button class="btn btn--primary btn--block amounts__single js-give-label" id="give-btn" type="button" data-open data-cta="amount">Doar €25</button>
         <p class="reassure"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Seguro · Apelo verificado · Direto à clínica</span></p>
         <p class="amounts__share"><button class="linkbtn" type="button" data-share><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>Não pode contribuir hoje? Partilhe este apelo</button></p>
       </div>
@@ -664,7 +664,7 @@
 
   <div class="sticky" id="sticky" data-show="false">
     <div class="sticky__inner">
-      <button class="btn btn--primary btn--block" type="button" data-to-give data-cta="dock">Doar agora<svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
+      <button class="btn btn--primary btn--block js-give-label" type="button" data-open data-cta="dock">Doar €25</button>
     </div>
   </div>
 </div>
@@ -699,7 +699,7 @@
           <button class="linkbtn" type="button" id="change-amount">Alterar</button>
         </div>
         <div class="field">
-          <label for="donor-email">E-mail do dador <span class="muted">(recibo e cancelamento em 1 clique)</span></label>
+          <label for="donor-email">E-mail do dador <span class="muted">(para enviarmos o recibo)</span></label>
           <p class="field__err" id="email-err" role="alert" hidden><span></span></p>
           <input class="input" type="email" id="donor-email" placeholder="voce@exemplo.pt" autocomplete="email" inputmode="email" enterkeyhint="go" autocapitalize="off" spellcheck="false">
           <label class="check"><input type="checkbox" id="anon-check"><span>Doar anonimamente (o nome fica oculto do registo público)</span></label>
@@ -708,10 +708,10 @@
           <div class="tipbox__head"><p class="tipbox__title" id="tip-title">Gorjeta para a plataforma (opcional)</p><span class="tipbox__badge" id="tip-badge" hidden></span></div>
           <p class="tipbox__sub" id="tip-lead">100% do seu donativo vai para o tratamento da Mariana.</p>
           <div class="tip__chips" id="tip-chips">
-            <label class="tipchip"><input type="radio" name="tip" value="0"><span class="tipchip__face"><span class="tipchip__pct">Sem gorjeta</span><span class="tipchip__amt"></span></span></label>
-            <label class="tipchip"><input type="radio" name="tip" value="5"><span class="tipchip__face"><span class="tipchip__pct">5%</span><span class="tipchip__amt"></span></span></label>
+            <label class="tipchip"><input type="radio" name="tip" value="15" checked><span class="tipchip__face"><span class="tipchip__pct">15%</span><span class="tipchip__amt"></span></span></label>
             <label class="tipchip"><input type="radio" name="tip" value="10"><span class="tipchip__face"><span class="tipchip__pct">10%</span><span class="tipchip__amt"></span></span></label>
-            <label class="tipchip"><input type="radio" name="tip" value="15"><span class="tipchip__face"><span class="tipchip__pct">15%</span><span class="tipchip__amt"></span></span></label>
+            <label class="tipchip"><input type="radio" name="tip" value="5"><span class="tipchip__face"><span class="tipchip__pct">5%</span><span class="tipchip__amt"></span></span></label>
+            <label class="tipchip"><input type="radio" name="tip" value="0"><span class="tipchip__face"><span class="tipchip__pct">Sem gorjeta</span><span class="tipchip__amt"></span></span></label>
           </div>
           <button class="linkbtn" type="button" id="tip-other-toggle">Introduzir outro valor</button>
           <div class="field" id="tip-other-wrap" hidden>
@@ -788,8 +788,10 @@
   };
   var presets = [10, 20, 25, 50, 100, 250];
 
-  /* Evidence defaults: nothing pre-selected, one-off default, tip chosen actively. */
-  var state = { freq: 'once', amount: null, otherOpen: false, otherText: '', tip: null, tipText: '', step: 'choose', open: false };
+  /* Defaults the owner chose: €25 one-off and a 15% tip are pre-selected. Monthly starts lower (€10, the median gift on this campaign) so a donor who flips the
+     toggle is not signed up for €25 a month by accident. Every button and the total always print the exact amount, and "Sem gorjeta" is one tap at equal weight. */
+  var DEFAULT_AMOUNT = { once: 25, monthly: 10 }, DEFAULT_TIP = 15;
+  var state = { freq: 'once', amount: DEFAULT_AMOUNT.once, otherOpen: false, otherText: '', tip: DEFAULT_TIP, tipText: '', step: 'choose', open: false };
   var lastFocus = null, pushed = false;
 
   /* ---------- Gallery (below the story) ---------- */
@@ -866,7 +868,7 @@
   }
   function setFreq(freq) {
     if (state.freq === freq) return;
-    state.freq = freq; state.amount = null; state.otherOpen = false; state.otherText = '';
+    state.freq = freq; state.amount = DEFAULT_AMOUNT[freq]; state.otherOpen = false; state.otherText = '';
     showErr(input.card, '#other-err-card', ''); showErr(input.sheet, '#other-err', '');
     paintAll(); if (state.open) renderSheet();
   }
@@ -1027,11 +1029,15 @@
     showErr(input.email, '#email-err', '');
     /* name@domain.tld with no spaces. Strict enough to catch "a@", "@" and "a b@c.pt"; the payment step still does the real check. */
     var emailOk = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)*\.[^\s@.]{2,}$/.test(email) && email.length <= 254;
-    if (state.freq === 'monthly' && !email) {
-      showErr(input.email, '#email-err', 'O e-mail é obrigatório para donativos mensais — precisamos dele para recibos e cancelamento em 1 clique.');
+    /* The e-mail is asked here, not left for the payment page: the live checkout logged "email missing or invalid" at Pay on 5 sessions in 3 days (4 of them inside the Facebook
+       app on iOS), after the donor had already filled in the card or MB WAY. Typing it here arrives pre-filled there, so Pay cannot hit that wall. */
+    if (!email) {
+      showErr(input.email, '#email-err', state.freq === 'monthly'
+        ? 'O e-mail é obrigatório para donativos mensais — precisamos dele para recibos e cancelamento em 1 clique.'
+        : 'Indique o seu e-mail para receber o recibo.');
       input.email.focus(); return;
     }
-    if (email && !emailOk) { showErr(input.email, '#email-err', 'Verifique o e-mail. Deve parecer nome@exemplo.pt.'); input.email.focus(); return; }
+    if (!emailOk) { showErr(input.email, '#email-err', 'Verifique o e-mail. Deve parecer nome@exemplo.pt.'); input.email.focus(); return; }
 
     submitting = true;
     goBtn.setAttribute('aria-busy', 'true');
