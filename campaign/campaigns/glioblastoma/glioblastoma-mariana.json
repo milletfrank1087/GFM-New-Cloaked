@@ -32,22 +32,22 @@
   "images": [
     {
       "url": "/images/campaigns/glioblastoma-mariana/1.jpg",
-      "thumb": "/images/campaigns/glioblastoma-mariana/1.jpg",
+      "thumb": "/images/campaigns/glioblastoma-mariana/gallery/1-thumb.jpg",
       "alt": "Mariana no hospital"
     },
     {
       "url": "/images/campaigns/glioblastoma-mariana/2.jpg",
-      "thumb": "/images/campaigns/glioblastoma-mariana/2.jpg",
+      "thumb": "/images/campaigns/glioblastoma-mariana/gallery/2-thumb.jpg",
       "alt": "Cuidados médicos"
     },
     {
       "url": "/images/campaigns/glioblastoma-mariana/3.jpg",
-      "thumb": "/images/campaigns/glioblastoma-mariana/3.jpg",
+      "thumb": "/images/campaigns/glioblastoma-mariana/gallery/3-thumb.jpg",
       "alt": "Tratamento"
     },
     {
       "url": "/images/campaigns/glioblastoma-mariana/4.jpg",
-      "thumb": "/images/campaigns/glioblastoma-mariana/4.jpg",
+      "thumb": "/images/campaigns/glioblastoma-mariana/gallery/4-thumb.jpg",
       "alt": "Apoio familiar"
     }
   ],
