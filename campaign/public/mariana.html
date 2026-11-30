@@ -701,7 +701,7 @@
         <div class="field">
           <label for="donor-email">E-mail do dador <span class="muted">(recibo e cancelamento em 1 clique)</span></label>
           <p class="field__err" id="email-err" role="alert" hidden><span></span></p>
-          <input class="input" type="email" id="donor-email" placeholder="voce@exemplo.pt" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false">
+          <input class="input" type="email" id="donor-email" placeholder="voce@exemplo.pt" autocomplete="email" inputmode="email" enterkeyhint="go" autocapitalize="off" spellcheck="false">
           <label class="check"><input type="checkbox" id="anon-check"><span>Doar anonimamente (o nome fica oculto do registo público)</span></label>
         </div>
         <div class="tipbox" role="radiogroup" aria-labelledby="tip-title">
@@ -936,6 +936,8 @@
   $('#tip-other-toggle').addEventListener('click', function () { state.tip = 'custom'; renderTip(); renderGo(); input.tip.focus(); });
   input.tip.addEventListener('input', function () { state.tipText = cleanMoney(input.tip); showErr(input.tip, '#tip-err', ''); renderTip(); renderGo(); });
   input.tip.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); proceed(); } });
+  /* The e-mail field is the last thing a donor types: Enter / the keyboard's "Go" key continues, same as the other fields (proceed() re-validates the tip and the e-mail). */
+  input.email.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); proceed(); } });
 
   /* ---------- Sheet ---------- */
   var sheet = $('#sheet'), goBtn = $('#go-btn');
