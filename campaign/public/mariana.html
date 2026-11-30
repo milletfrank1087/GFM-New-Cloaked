@@ -49,7 +49,8 @@
       --hero-h:clamp(9.5rem,24svh,13rem);--kb:0px;--vvh:100dvh;--ring:var(--forest-700);
     }
     *,*::before,*::after{box-sizing:border-box}
-    html{-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:light;scroll-behavior:smooth}
+    /* scroll-padding-bottom keeps a keyboard-focused control clear of the fixed give bar (WCAG 2.2 "Focus Not Obscured"). */
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:light;scroll-behavior:smooth;scroll-padding-bottom:calc(var(--bar-h) + var(--space-4))}
     /* While the sheet is open the page behind cannot scroll. landing JS measures the scrollbar width (--sbw) so nothing jumps. */
     html.sheet-open{overflow:hidden;padding-right:var(--sbw,0px)}
     body{margin:0;background:var(--bg);color:var(--fg-body);font:400 var(--text-base)/1.55 var(--font-body);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;text-wrap:pretty;min-height:100svh;padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom))}
@@ -342,6 +343,7 @@
     @media(min-width:64rem){
       :root[data-layout="split"]{--page-max:74rem;--gutter:2rem;--hero-h:clamp(16rem,40svh,24rem)}
       :root[data-layout="split"] .sticky{display:none}
+      :root[data-layout="split"]{scroll-padding-bottom:0}
       :root[data-layout="split"] body{padding-bottom:0}
       :root[data-layout="split"] main{display:grid;grid-template-columns:minmax(0,1fr) var(--rail-w);column-gap:var(--col-gap);align-items:start;padding:var(--space-4) var(--gutter) 0}
       :root[data-layout="split"] main>*{grid-column:1}
@@ -710,7 +712,7 @@
 <dialog class="legalbox" id="legalbox" aria-labelledby="legal-title">
   <div class="legalbox__card">
     <div class="legalbox__head"><h3 id="legal-title" tabindex="-1">Termos</h3><button class="iconbtn" type="button" id="legal-close" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <div class="legalbox__body" id="legal-body"></div>
+    <div class="legalbox__body" id="legal-body" tabindex="0" role="region" aria-labelledby="legal-title"></div>
   </div>
 </dialog>
 
