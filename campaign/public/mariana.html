@@ -366,6 +366,20 @@
     }
     @media(min-width:64rem) and (max-height:35.99rem){:root[data-layout="split"] main>.give{position:static}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    /* Windows High Contrast (forced-colors) discards box-shadow and author colours, and selection here is drawn with both.
+       Signal it with what the mode keeps: border width and system colour keywords. Nothing outside forced-colors changes. */
+    @media(forced-colors:active){
+      .cell,.seg__btn,.tab,.tipchip__face,.gallery__thumb,.btn--primary,.btn--forest,.btn--quiet,.btn--ghost{border:2px solid ButtonText}
+      .cell[aria-pressed="true"],.seg__btn[aria-pressed="true"],.tab[aria-pressed="true"],.gallery__thumb[aria-pressed="true"],.tipchip input:checked+.tipchip__face{border:4px solid Highlight}
+      .btn--primary[aria-disabled="true"]{border-color:GrayText;color:GrayText}
+      .check input{border:2px solid ButtonText;box-shadow:none}
+      .check input:checked{background:Highlight;border-color:Highlight}
+      .check input::after{background:HighlightText}
+      /* Text fields are drawn with a box-shadow too, and their focus ring is a box-shadow with outline:none. */
+      .input{border:2px solid ButtonText}
+      .input:focus{outline:3px solid Highlight;outline-offset:2px}
+      .input[aria-invalid="true"]{border-width:4px;border-style:double}
+    }
   </style>
 </head>
 <body>

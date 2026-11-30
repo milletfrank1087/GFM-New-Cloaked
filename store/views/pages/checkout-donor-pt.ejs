@@ -228,6 +228,16 @@
       .pay{grid-column:1;grid-row:2;max-width:34rem}
       .order{grid-column:2;grid-row:1/span 2;position:sticky;top:1.5rem}
     }
+    /* Windows High Contrast (forced-colors) discards box-shadow and author colours. The upsell chips mark the chosen amount with a
+       border colour, which would then vanish, so use border width and system colours instead. Nothing outside forced-colors changes. */
+    @media(forced-colors:active){
+      .upsell-chip{border:2px solid ButtonText!important}
+      .upsell-chip[aria-pressed="true"]{border:4px solid Highlight!important}
+      .btn--primary{border:2px solid ButtonText}
+      .btn--primary:disabled{border-color:GrayText;color:GrayText}
+      /* The text fields keep their real border, but their focus ring is a box-shadow with outline:none. */
+      .input:focus{outline:3px solid Highlight;outline-offset:2px}
+    }
   </style>
 </head>
 <body class="checkout" data-checkout-version="pt">
