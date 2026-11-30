@@ -155,7 +155,13 @@
     /* Gallery (below the story, lazy) */
     .gallery{margin-top:var(--space-4);border-radius:var(--radius-card);overflow:hidden;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border)}
     .gallery__frame{position:relative;aspect-ratio:16/10;background:var(--forest-100)}
-    .gallery__img{width:100%;height:100%;object-fit:cover;display:block}
+    /* A native scroll-snap track: the finger, a trackpad, the arrows and the thumbnails all move the same scroller, so it follows the finger and settles on one photo at a time.
+       overflow-y stays hidden so a vertical swipe still scrolls the page, and overscroll-behavior-x stops an edge swipe from triggering the browser's back gesture. */
+    .gallery__track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .gallery__track::-webkit-scrollbar{display:none}
+    .gallery__track:focus-visible{outline-offset:-3px}
+    .gallery__slide{flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+    .gallery__img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
     .gallery__nav{position:absolute;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:rgb(255 253 248/.92);color:var(--fg);box-shadow:var(--shadow-sm)}
     .gallery__nav--prev{left:var(--space-3)}.gallery__nav--next{right:var(--space-3)}
     .gallery__pill{position:absolute;top:var(--space-3);right:var(--space-3);padding:.25rem .6rem;border-radius:var(--radius-chip);background:rgb(var(--ink-rgb)/.68);color:var(--n-50);font-size:var(--text-xs);font-weight:700}
@@ -471,9 +477,14 @@
         </figure>
       </div>
 
-      <div class="gallery" aria-label="Fotografias da Mariana">
+      <div class="gallery" role="region" aria-roledescription="carrossel" aria-label="Fotografias da Mariana">
         <div class="gallery__frame">
-          <img class="gallery__img" id="gallery-img" src="/images/campaigns/glioblastoma-mariana/1.jpg" onerror="this.onerror=null;this.src='campaign/public/images/campaigns/glioblastoma-mariana/1.jpg';" alt="Mariana S." loading="lazy" decoding="async">
+          <div class="gallery__track" id="gallery-track" tabindex="0" aria-label="Fotografias da Mariana — deslize para o lado">
+            <div class="gallery__slide" role="group" aria-roledescription="fotografia" aria-label="1 de 4"><img class="gallery__img" id="gallery-img" src="/images/campaigns/glioblastoma-mariana/1.jpg" onerror="this.onerror=null;this.src='campaign/public/images/campaigns/glioblastoma-mariana/1.jpg';" alt="Mariana S." width="1200" height="750" loading="lazy" decoding="async" draggable="false"></div>
+            <div class="gallery__slide" role="group" aria-roledescription="fotografia" aria-label="2 de 4"><img class="gallery__img" data-src="/images/campaigns/glioblastoma-mariana/gallery/2.jpg" onerror="this.onerror=null;this.src='/images/campaigns/glioblastoma-mariana/2.jpg';" alt="Mariana S., fotografia 2" width="1200" height="750" decoding="async" fetchpriority="low" draggable="false"></div>
+            <div class="gallery__slide" role="group" aria-roledescription="fotografia" aria-label="3 de 4"><img class="gallery__img" data-src="/images/campaigns/glioblastoma-mariana/gallery/3.jpg" onerror="this.onerror=null;this.src='/images/campaigns/glioblastoma-mariana/3.jpg';" alt="Mariana S., fotografia 3" width="1200" height="750" decoding="async" fetchpriority="low" draggable="false"></div>
+            <div class="gallery__slide" role="group" aria-roledescription="fotografia" aria-label="4 de 4"><img class="gallery__img" data-src="/images/campaigns/glioblastoma-mariana/gallery/4.jpg" onerror="this.onerror=null;this.src='/images/campaigns/glioblastoma-mariana/4.jpg';" alt="Mariana S., fotografia 4" width="1200" height="750" decoding="async" fetchpriority="low" draggable="false"></div>
+          </div>
           <span class="gallery__pill" id="gallery-pill">1 / 4</span>
           <button class="gallery__nav gallery__nav--prev" type="button" data-cycle="-1" aria-label="Fotografia anterior"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
           <button class="gallery__nav gallery__nav--next" type="button" data-cycle="1" aria-label="Fotografia seguinte"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
@@ -664,7 +675,7 @@
 
   <div class="sticky" id="sticky" data-show="false">
     <div class="sticky__inner">
-      <button class="btn btn--primary btn--block js-give-label" type="button" data-open data-cta="dock">Doar €25</button>
+      <button class="btn btn--primary btn--block" type="button" data-dock data-cta="dock">Doar agora</button>
     </div>
   </div>
 </div>
@@ -774,10 +785,6 @@
   var round2 = function (n) { return Math.round(n * 100) / 100; };
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Over http(s) the photos live at /images/... whatever host or path the page is on (the campaign service serves this page at the host root).
-     Only a file opened straight from disk needs the repo-relative path. */
-  var imgPrefix = window.location.protocol === 'file:' ? 'campaign/public/images/campaigns/glioblastoma-mariana/' : '/images/campaigns/glioblastoma-mariana/';
-
   var impacts = {
     10: '€10 financiam material de infusão laboratorial estéril durante os ciclos de vacina em ambulatório.',
     20: '€20 cobrem o transporte clínico especializado da doente de e para o centro médico.',
@@ -795,17 +802,64 @@
   var lastFocus = null, pushed = false;
 
   /* ---------- Gallery (below the story) ---------- */
-  var photoIndex = 0;
-  /* Photo 1 is the hero (already cached). Photos 2-4 are 1200 px copies in /gallery: the originals are 1-1.4 MB and far larger than any screen shows.
-     If a copy is missing the original is used, so a deploy that lacks the folder still shows the photo. */
-  function photoSrc(i) { return i === 0 ? imgPrefix + '1.jpg' : imgPrefix + 'gallery/' + (i + 1) + '.jpg'; }
+  /* Photo 1 is the hero (already cached). Photos 2-4 are 1200 px copies in /gallery (the originals are 1-1.4 MB); if a copy is missing the markup falls back to the original.
+     The photos sit side by side in a scroll-snap track, so a swipe, a trackpad, the arrows and the thumbnails all just scroll it: it follows the finger and settles on one photo.
+     The three later photos start lazy and are fetched as the gallery nears the screen, so the first swipe never waits on the network (it used to download the photo on the tap). */
+  var track = $('#gallery-track'), slides = $$('#gallery-track .gallery__slide');
+  var photoIndex = 0, photoGoal = null, photoTick = 0, photoSettle = 0, trackW = 0;
+  function paintPhoto(i) {
+    if (i === photoIndex) return;
+    photoIndex = i;
+    $('#gallery-pill').textContent = (i + 1) + ' / ' + slides.length;
+    $$('#gallery-thumbs .gallery__thumb').forEach(function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
+  }
+  /* Photos 2-4 have no src until now: Chrome's own lazy loading would fetch them at page load (it loads anything within ~1250 px of the screen, ~2500 px on a slow connection,
+     whatever its horizontal position), so the script decides instead. Fetch AND decode once, so revealing a photo mid-swipe costs no download and no decode. */
+  var photosWarm = false;
+  function warmPhotos() {
+    if (photosWarm) return;
+    photosWarm = true;
+    slides.forEach(function (s) {
+      var im = s.firstElementChild;
+      if (!im) return;
+      if (im.dataset.src) { im.src = im.dataset.src; im.removeAttribute('data-src'); }
+      if (im.decode) im.decode().catch(function () {});
+    });
+  }
+  function moveTrack(left, smooth) {
+    try { track.scrollTo({ left: left, behavior: smooth && !reduced ? 'smooth' : 'auto' }); } catch (e) { track.scrollLeft = left; }
+  }
+  /* idx wraps (the arrows loop round); a second tap while the glide is still running continues from where it is heading, not from where it was. */
   function switchPhoto(idx) {
-    photoIndex = ((idx % 4) + 4) % 4;
-    var img = $('#gallery-img');
-    img.onerror = function () { img.onerror = null; img.src = imgPrefix + (photoIndex + 1) + '.jpg'; };
-    img.src = photoSrc(photoIndex);
-    $('#gallery-pill').textContent = (photoIndex + 1) + ' / 4';
-    $$('#gallery-thumbs .gallery__thumb').forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === photoIndex)); });
+    var n = slides.length;
+    photoGoal = ((idx % n) + n) % n;
+    warmPhotos();
+    moveTrack(photoGoal * (track.clientWidth || 1), true);
+    clearTimeout(photoSettle); photoSettle = setTimeout(function () { photoGoal = null; }, 700);
+  }
+  function cyclePhoto(step) { switchPhoto((photoGoal !== null ? photoGoal : photoIndex) + step); }
+  if (track && slides.length) {
+    trackW = track.clientWidth;
+    track.addEventListener('scroll', function () {
+      if (photoTick) return;
+      photoTick = requestAnimationFrame(function () {
+        photoTick = 0;
+        paintPhoto(Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / (track.clientWidth || 1)))));
+        clearTimeout(photoSettle); photoSettle = setTimeout(function () { photoGoal = null; }, 160);
+      });
+    }, { passive: true });
+    /* A rotation or a resized window changes the photo width: keep the same photo in view instead of stranding the track between two. */
+    window.addEventListener('resize', function () {
+      if (track.clientWidth === trackW) return;
+      trackW = track.clientWidth; moveTrack(photoIndex * trackW, false);
+    });
+    track.addEventListener('pointerdown', warmPhotos, { once: true, passive: true });
+    track.addEventListener('touchstart', warmPhotos, { once: true, passive: true });
+    track.addEventListener('focus', warmPhotos, { once: true });
+    if ('IntersectionObserver' in window) {
+      var warm = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { warmPhotos(); warm.disconnect(); } }, { rootMargin: '700px 0px' });   /* about half a screen of scrolling before the gallery appears; visitors who never scroll download nothing */
+      warm.observe($('.gallery'));
+    } else warmPhotos();   /* a browser too old to watch the scroll position: fetch now rather than leave the photos empty */
   }
 
   /* ---------- Amounts ---------- */
@@ -1134,6 +1188,12 @@
   }, 4500);
   var giveCard = $('#give'), sticky = $('#sticky');
   function scrollToGive() { giveCard.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); giveCard.focus({ preventScroll: true }); }
+  /* The fixed bar's "Doar agora" takes the donor back up to the amounts card. If the card is already filling the screen there is nothing to scroll to
+     (the bar stays up until the card's own button is fully in view), so the tap carries on to the sheet instead of doing nothing. */
+  function dockTap() {
+    var r = giveCard.getBoundingClientRect(), vh = window.innerHeight || document.documentElement.clientHeight;
+    if (r.top < vh * 0.35 && r.bottom > vh * 0.5) openSheet(); else scrollToGive();
+  }
   if ('IntersectionObserver' in window) {
     var showBar = true; sticky.dataset.show = 'true';
     new IntersectionObserver(function (entries) {
@@ -1182,7 +1242,7 @@
 
   /* ---------- Delegated clicks ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-amount],[data-open],[data-to-give],[data-freq],[data-close],[data-share],[data-share-to],[data-photo],[data-cycle],[data-pane],[data-legal],[data-thanks-close],[data-top]');
+    var t = e.target.closest('[data-amount],[data-open],[data-dock],[data-to-give],[data-freq],[data-close],[data-share],[data-share-to],[data-photo],[data-cycle],[data-pane],[data-legal],[data-thanks-close],[data-top]');
     if (!t || !document.body.contains(t)) return;
     /* The logo is "home", and home is this very page: scroll up instead of navigating, so no reload, no lost ad parameters and no extra Back-button step. href="./" stays as the no-JS fallback. */
     if (t.hasAttribute('data-top')) { e.preventDefault(); window.scrollTo({ top: 0 }); return; }
@@ -1190,6 +1250,7 @@
     if (t.hasAttribute('data-to-give')) { scrollToGive(); return; }
     if (t.hasAttribute('data-freq')) { setFreq(t.dataset.freq); return; }
     if (t.hasAttribute('data-amount')) { onAmount(t); return; }
+    if (t.hasAttribute('data-dock')) { dockTap(); return; }
     if (t.hasAttribute('data-open')) { openSheet(); return; }
     if (t.hasAttribute('data-close')) { closeSheet(); return; }
     if (t.hasAttribute('data-share-to')) {
@@ -1199,7 +1260,7 @@
     }
     if (t.hasAttribute('data-share')) { share(); return; }
     if (t.hasAttribute('data-photo')) { switchPhoto(Number(t.dataset.photo)); return; }
-    if (t.hasAttribute('data-cycle')) { switchPhoto(photoIndex + Number(t.dataset.cycle)); return; }
+    if (t.hasAttribute('data-cycle')) { cyclePhoto(Number(t.dataset.cycle)); return; }
     if (t.hasAttribute('data-pane')) {
       $$('.tab').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); });
       $$('[data-pane-box]').forEach(function (p) { p.hidden = p.dataset.paneBox !== t.dataset.pane; });
