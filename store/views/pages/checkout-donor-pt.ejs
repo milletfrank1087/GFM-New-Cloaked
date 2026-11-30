@@ -182,8 +182,12 @@
     .skeleton{padding:2.5rem 0;text-align:center;color:var(--fg-muted);font-size:.9375rem}
     .spin{width:2rem;height:2rem;margin:0 auto var(--space-2);border-radius:50%;border:2px solid var(--forest-100);border-top-color:var(--forest-700);animation:rot 1s linear infinite}
     @keyframes rot{to{transform:rotate(360deg)}}
-    .legalbox{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:1rem;background:rgb(var(--ink-rgb)/.55)}
-    .legalbox.open{display:flex}
+    /* A real modal <dialog>: the page behind goes inert, Esc closes it, focus is trapped and restored (same as the campaign page). */
+    .legalbox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:1rem;border:0;background:transparent;color:var(--fg);z-index:9999;align-items:center;justify-content:center}
+    .legalbox:not([open]){display:none}
+    .legalbox[open]{display:flex}
+    .legalbox::backdrop{background:rgb(var(--ink-rgb)/.55)}
+    .legalbox__head h3{outline:none}
     .legalbox__card{background:var(--surface);border-radius:var(--radius-card);max-width:34rem;width:100%;max-height:85dvh;display:flex;flex-direction:column;overflow:hidden}
     .legalbox__head{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid var(--border)}
     .legalbox__body{padding:1rem 1.25rem;overflow-y:auto;font-size:.9375rem}
@@ -225,6 +229,7 @@
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.6 4.6L19 7.6"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m5 8.5 7 5 7-5"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.3 6.3a4.5 4.5 0 0 1 6.4 0l1.3 1.3 1.3-1.3a4.5 4.5 0 1 1 6.4 6.4L12 20.4l-7.7-7.7a4.5 4.5 0 0 1 0-6.4z"/></symbol>
 </defs></svg>
 
@@ -243,15 +248,16 @@
 
       <div id="checkout-card" style="display:contents">
       <aside class="order" id="order" aria-labelledby="order-title">
-        <% if (campaignDisplay && campaignDisplay.image) { %>
+        <%# The photo is decoration; the heading names who is being supported and is what aria-labelledby points at, so it is always rendered. %>
         <div class="order__who">
+          <% if (campaignDisplay && campaignDisplay.image) { %>
           <img class="order__thumb" src="<%= campaignDisplay.image %>" alt="" width="56" height="56" decoding="async">
+          <% } %>
           <div class="order__whotext">
             <h2 class="order__title" id="order-title">Está a apoiar a <%= who %></h2>
             <p class="order__sub"><%= L.subtitle %></p>
           </div>
         </div>
-        <% } %>
         <dl class="order__rows">
           <div class="order__row"><dt><%= L.contributionLabel %><% if (typeof cadence !== 'undefined' && cadence === 'monthly') { %> <%= L.perMonth || '/ mês' %><% } %></dt><dd><%= formattedDonation %></dd></div>
           <% if (showFeeBreakdown) { %>
@@ -328,10 +334,10 @@
           <li><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><%= L.secure %></li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><%= L.ssl %></li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Recibo por e-mail</li>
-          <li><%= paymentProcessor === 'paypal' ? 'Secured by PayPal' : L.poweredBy %></li>
+          <li><%= paymentProcessor === 'paypal' ? L.poweredBy.replace(/Stripe/g, 'PayPal') : L.poweredBy %></li>
         </ul>
 
-        <p class="legal consent-line"><%= L.consent %> <button type="button" onclick="showLegalModal('terms')"><%= L.terms %></button> <%= L.and %> <button type="button" onclick="showLegalModal('privacy')"><%= L.privacy %></button>.</p>
+        <p class="legal consent-line"><%= L.consent %> <button type="button" onclick="showLegalModal('terms')"><%= L.terms %></button>, <button type="button" onclick="showLegalModal('privacy')"><%= L.privacy %></button> <%= L.and %> <button type="button" onclick="showLegalModal('refund')">Política de Reembolso</button>.</p>
       </form>
       </div>
     </div>
@@ -342,38 +348,41 @@
   </footer>
 </div>
 
-<div class="legalbox" id="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+<dialog class="legalbox" id="legal-modal" aria-labelledby="legal-modal-title">
   <div class="legalbox__card">
     <div class="legalbox__head">
-      <h3 id="legal-modal-title" style="font-family:var(--font-display);margin:0"></h3>
-      <button type="button" onclick="closeLegalModal()" aria-label="Fechar" style="display:grid;place-items:center;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:var(--surface-sunk);cursor:pointer"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <h3 id="legal-modal-title" tabindex="-1" style="font-family:var(--font-display);margin:0"></h3>
+      <button type="button" onclick="closeLegalModal()" aria-label="Fechar" style="display:grid;place-items:center;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:var(--surface-sunk);cursor:pointer"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="legalbox__body" id="legal-modal-body"></div>
   </div>
-</div>
+</dialog>
 <script>
   const legalTexts = {
-    terms: {
-      title: "Termos de Utilização",
-      body: '<h4>1. Natureza e Âmbito da Plataforma</h4><p>A HopeRise PT funciona como um registo verificado de apelos médicos, ligando dadores a doentes com necessidade clínica documentada de tratamentos não financiados pelo serviço nacional de saúde. A HopeRise não é uma instituição de caridade, hospital ou prestador médico.</p><h4>2. Obrigações dos Dadores</h4><p>Ao contribuir, confirma que tem pelo menos 18 anos e que o meio de pagamento é seu ou que tem autorização do titular. Os donativos recorrentes podem ser cancelados a qualquer momento.</p><h4>3. Desembolso dos Fundos</h4><p>Os fundos são mantidos numa conta fiduciária segregada e pagos diretamente contra faturas hospitalares proforma do prestador clínico designado. Nenhum valor é entregue à doente, à família ou a intermediários.</p><h4>4. Contributo de Manutenção da Plataforma</h4><p>Pode ser sugerida uma gorjeta opcional de manutenção, claramente separada do fundo clínico, para custos operacionais e de divulgação do apelo.</p><h4>5. Limitação de Responsabilidade</h4><p>A HopeRise facilita apelos verificados mas não garante qualquer resultado médico específico.</p>'
-    },
-    privacy: {
-      title: "Política de Privacidade",
-      body: '<h4>1. Responsável pelo Tratamento</h4><p>A HopeRise PT é responsável pelos dados recolhidos nesta plataforma, nos termos do RGPD da UE.</p><h4>2. Dados que Recolhemos</h4><p>Nome, e-mail e dados de pagamento (processados e tokenizados por processador certificado PCI DSS Nível 1). Não armazenamos números de cartão.</p><h4>3. Como Utilizamos os Seus Dados</h4><p>Para processar e emitir recibo do contributo, gerir donativos recorrentes, enviar atualizações autorizadas e cumprir obrigações antifraude. Não vendemos os seus dados.</p><h4>4. Conservação</h4><p>Registos de transações conservados durante 7 anos conforme exigido pela Autoridade Tributária.</p><h4>5. Os Seus Direitos</h4><p>Acesso, retificação, apagamento (quando permitido), limitação, portabilidade e oposição — através de support@hoperise.uk.</p>'
-    }
+    terms: { title: 'Termos de Utilização', body: '<h4>1. Natureza e Âmbito da Plataforma</h4><p>A HopeRise PT funciona como um registo verificado de apelos médicos, ligando dadores a doentes com necessidade clínica documentada de tratamentos não disponíveis ou não financiados pelo serviço nacional de saúde. A HopeRise não é uma instituição de caridade, hospital ou prestador médico. Todos os apelos passam por verificação clínica independente antes da publicação.</p><h4>2. Obrigações dos Dadores</h4><p>Ao contribuir, confirma que tem pelo menos 18 anos e que o meio de pagamento utilizado é seu ou que tem autorização expressa do titular. Os contributos são voluntários e não reembolsáveis, exceto conforme a Política de Reembolso. Os donativos recorrentes podem ser cancelados a qualquer momento.</p><h4>3. Desembolso dos Fundos</h4><p>Os fundos são mantidos numa conta fiduciária segregada e pagos diretamente contra faturas hospitalares proforma emitidas pelo prestador clínico designado. Nenhum valor é entregue à doente, à família ou a intermediários. A HopeRise não retém qualquer percentagem dos fundos clínicos angariados.</p><h4>4. Contributo de Manutenção da Plataforma</h4><p>No pagamento pode ser sugerida uma gorjeta opcional de manutenção da plataforma. Este contributo está claramente separado do fundo clínico e suporta custos operacionais, incluindo processamento de pagamentos, alojamento, comunicações com dadores e divulgação para que o apelo chegue a mais apoiantes.</p><h4>5. Norma de Verificação dos Apelos</h4><p>Cada apelo publicado inclui documentação verificada face a: (a) registos hospitalares de diagnóstico originais, (b) confirmação do médico ou especialista assistente identificado, (c) plano de tratamento emitido pela instituição de destino e (d) documentação de custos segundo a tabela de honorários aplicável (p. ex. GOÄ alemã ou referência tarifária do SNS).</p><h4>6. Limitação de Responsabilidade</h4><p>A HopeRise PT facilita apelos verificados mas não garante qualquer resultado médico específico. Os resultados dependem do prestador clínico e das circunstâncias individuais da doente. A HopeRise não responde por decisões clínicas da instituição de tratamento.</p><h4>7. Lei Aplicável</h4><p>Estes termos regem-se pelas leis de Portugal. Qualquer litígio será submetido à jurisdição exclusiva dos tribunais portugueses.</p>' },
+    privacy: { title: 'Política de Privacidade', body: '<h4>1. Responsável pelo Tratamento</h4><p>A HopeRise PT é a responsável pelo tratamento dos dados pessoais recolhidos através desta plataforma. Estamos empenhados em proteger a sua privacidade nos termos do Regulamento Geral sobre a Proteção de Dados (RGPD) da UE.</p><h4>2. Dados que Recolhemos</h4><p>Recolhemos apenas os dados necessários para processar o seu contributo e manter a sua conta de dador: nome, endereço de e-mail, dados do cartão (processados e tokenizados pelo nosso processador de pagamentos certificado PCI DSS Nível 1) e preferências de apresentação opcionais. Não armazenamos números de cartão nos nossos servidores.</p><h4>3. Como Utilizamos os Seus Dados</h4><p>Os seus dados são utilizados para: (a) processar e emitir recibo do contributo, (b) gerir calendários de donativos recorrentes, (c) enviar atualizações da campanha que tenha autorizado e (d) cumprir obrigações financeiras e antifraude. Não vendemos nem cedemos os seus dados pessoais a terceiros para fins de marketing.</p><h4>4. Donativos Anónimos</h4><p>Se escolher a opção de contributo anónimo, o seu nome não aparecerá em nenhuma parte pública da campanha. Os seus dados serão mantidos internamente para conformidade financeira e recibos, sem divulgação pública.</p><h4>5. Conservação de Dados</h4><p>Os registos de transações são conservados durante 7 anos conforme exigido pela Autoridade Tributária. As preferências de comunicação e dados de conta são mantidos até pedir a eliminação, procedendo-se então ao apagamento de todos os registos não exigidos por lei no prazo de 30 dias.</p><h4>6. Os Seus Direitos</h4><p>Nos termos do RGPD, tem direito a: aceder aos seus dados, retificar dados inexatos, pedir o apagamento (quando legalmente permitido), limitar o tratamento, portabilidade e oposição. Para exercer estes direitos, contacte-nos através de support@hoperise.uk.</p><h4>7. Segurança dos Pagamentos</h4><p>Todas as transações são encriptadas via TLS 1.3 (256 bits) e processadas por entidade certificada PCI DSS Nível 1. Os dados do cartão são tokenizados no ponto de entrada e nunca tocam os nossos servidores. Realizamos auditorias de segurança regulares.</p>' },
+    refund: { title: 'Política de Reembolso', body: '<h4>1. Contributos Únicos</h4><p>Se fez um contributo por engano ou foi cobrado um valor incorreto, pode pedir reembolso total em 14 dias via support@hoperise.uk com o recibo ou referência. Os reembolsos são processados para o meio original em 5-10 dias úteis.</p><h4>2. Cancelamento de Donativos Recorrentes</h4><p>Os donativos mensais podem ser cancelados a qualquer momento com efeito imediato, sem novos débitos, pela ligação no recibo mensal ou junto do apoio. Valores já processados não são reembolsáveis, salvo dentro da janela de 14 dias do débito mais recente.</p><h4>3. Gorjeta de Manutenção</h4><p>A gorjeta opcional é tratada como transação separada e segue a mesma janela de reembolso de 14 dias, podendo ser reembolsada independentemente do contributo clínico.</p><h4>4. Casos sem Reembolso</h4><p>Não há reembolso de contributos já pagos contra fatura hospitalar verificada. Nesses casos aplicam-se as regras da Garantia de Custódia Clínica.</p><h4>5. Resolução de Litígios</h4><p>Se não ficar satisfeito com um pedido de reembolso, pode recorrer ao provedor independente do dador via ombudsman@hoperise.uk. Respondemos a todos os recursos em 10 dias úteis.</p>' }
   };
+  var legalModal = document.getElementById('legal-modal'), legalOpener = null;
   function showLegalModal(type) {
     var data = legalTexts[type] || legalTexts.terms;
     document.getElementById('legal-modal-title').textContent = data.title;
     document.getElementById('legal-modal-body').innerHTML = data.body;
-    document.getElementById('legal-modal').classList.add('open');
+    document.getElementById('legal-modal-body').scrollTop = 0;
+    if (legalModal.open) return;
+    legalOpener = document.activeElement;
     document.body.style.overflow = 'hidden';
+    try { legalModal.showModal(); } catch (e) { legalModal.setAttribute('open', ''); }
+    document.getElementById('legal-modal-title').focus({ preventScroll: true });
   }
-  function closeLegalModal() {
-    document.getElementById('legal-modal').classList.remove('open');
+  function closeLegalModal() { if (legalModal.open) legalModal.close(); }
+  // One place undoes the lock and hands focus back, whichever way the dialog closes: button, backdrop click or Esc.
+  legalModal.addEventListener('close', function () {
     document.body.style.overflow = '';
-  }
-  document.getElementById('legal-modal').addEventListener('click', function(e) { if (e.target === this) closeLegalModal(); });
+    if (legalOpener && legalOpener.focus) legalOpener.focus({ preventScroll: true });
+    legalOpener = null;
+  });
+  legalModal.addEventListener('click', function (e) { if (e.target === legalModal) closeLegalModal(); });
 
   /* Keyboard-safe pay bar (visualViewport), as in the target checkout */
   (function () {
@@ -429,8 +438,6 @@ window.showSuccessScreen = window.showSuccessScreen || function(d) {
   var isMonthly = cadence === 'monthly';
   var currencySymbol = '<%= symbol %>';
   var donationAmount = parseFloat('<%= donationAmount %>');
-  var campaignDisplay = {};
-  try { campaignDisplay = JSON.parse('<%= campaignDisplayJson %>'); } catch(e) {}
   var beneficiary = '<%= who %>';
 
   // Same euro format as the campaign landing page: €25, €26,25, €1.250.
