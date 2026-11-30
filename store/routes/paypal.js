@@ -366,7 +366,8 @@ module.exports = function createPayPalRouter(ctx) {
           reference: donor.ref || orderID.slice(-8).toUpperCase(),
           descriptor: storeConfig.statementDescriptor || storeConfig.name,
           paymentIntentId: orderID,
-          emailTemplate: donor.utm?.emailTemplate || 'default'
+          emailTemplate: donor.utm?.emailTemplate || 'default',
+          lang: donor.lang || 'en'
         });
       }
 

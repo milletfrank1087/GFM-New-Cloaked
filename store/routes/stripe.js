@@ -872,7 +872,8 @@ module.exports = function createStripeRouter(ctx) {
         reference: donationReference,
         descriptor: storeConfig.statementDescriptor,
         paymentIntentId: paymentIntent.id,
-        emailTemplate: donor.utm?.emailTemplate || 'default'
+        emailTemplate: donor.utm?.emailTemplate || 'default',
+        lang: donor.lang || 'en'
       });
     }
 

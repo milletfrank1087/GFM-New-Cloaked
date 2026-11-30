@@ -32,28 +32,45 @@ function firstNameOf(name) {
   return raw.split(/\s+/)[0];
 }
 
-function paymentMethodLabel(source, brand, last4) {
+// Portuguese donors (donor.lang === 'pt', the same exact key CHECKOUT_LOCALE uses) get a Portuguese receipt on the default
+// template. Every other language, and the 'sanctuary' petition template, is unchanged. `pt` below means "render in Portuguese".
+const isPortuguese = (lang) => lang === 'pt';
+
+const PT_LABELS = { donation: 'Donativo', tip: 'Gorjeta', total: 'Total', method: 'Método de pagamento', reference: 'Referência', date: 'Data' };
+const EN_LABELS = { donation: 'Donation', tip: 'Tip', total: 'Total', method: 'Payment method', reference: 'Reference', date: 'Date' };
+
+// Same style as the Portuguese pages (€26,25 / €1.250), but a receipt always shows cents. Other currencies keep the shared formatter.
+function formatAmountPt(amount, currency) {
+  if (String(currency || 'EUR').toUpperCase() !== 'EUR') return formatAmount(amount, currency);
+  const n = Number(amount) || 0;
+  const cents = Math.round(Math.abs(n) * 100);
+  const whole = String(Math.trunc(cents / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return `${n < 0 && cents ? '-' : ''}€${whole},${String(cents % 100).padStart(2, '0')}`;
+}
+
+function paymentMethodLabel(source, brand, last4, pt) {
   if (source && WALLET_LABELS[source]) {
     const base = WALLET_LABELS[source];
     return last4 ? `${base} (•••• ${last4})` : base;
   }
-  const b = brand ? brand.charAt(0).toUpperCase() + brand.slice(1) : 'Card';
-  return last4 ? `${b} ending in ${last4}` : b;
+  const b = brand ? brand.charAt(0).toUpperCase() + brand.slice(1) : (pt ? 'Cartão' : 'Card');
+  return last4 ? `${b} ${pt ? 'terminado em' : 'ending in'} ${last4}` : b;
 }
 
-function buildRows({ donationFormatted, tipFormatted, totalFormatted, hasTip, method, reference, dateStr }) {
+function buildRows({ donationFormatted, tipFormatted, totalFormatted, hasTip, method, reference, dateStr, pt }) {
+  const L = pt ? PT_LABELS : EN_LABELS;
   const rows = [];
   if (hasTip) {
-    rows.push(['Donation', donationFormatted, false]);
-    rows.push(['Tip', tipFormatted, false]);
-    rows.push(['Total', totalFormatted, true]);
+    rows.push([L.donation, donationFormatted, false]);
+    rows.push([L.tip, tipFormatted, false]);
+    rows.push([L.total, totalFormatted, true]);
   } else {
-    rows.push(['Donation', totalFormatted, true]);
+    rows.push([L.donation, totalFormatted, true]);
   }
   rows.push(['__divider__', '', false]);
-  if (method) rows.push(['Payment method', method, false]);
-  rows.push(['Reference', reference, false]);
-  rows.push(['Date', dateStr, false]);
+  if (method) rows.push([L.method, method, false]);
+  rows.push([L.reference, reference, false]);
+  rows.push([L.date, dateStr, false]);
   return rows;
 }
 
@@ -72,19 +89,27 @@ function rowsToHtml(rows) {
   }).join('');
 }
 
-function rowsToText(rows) {
+function rowsToText(rows, pad = 16) {
   return rows
     .filter(([label]) => label !== '__divider__')
-    .map(([label, value]) => `${(label + ':').padEnd(16)}${value}`)
+    .map(([label, value]) => `${(label + ':').padEnd(pad)}${value}`)
     .join('\n');
 }
 
-function buildDescriptorNotice(descriptor, isSanctuary) {
+function buildDescriptorNotice(descriptor, isSanctuary, pt) {
   const label = isSanctuary ? 'RISEHOPE' : (descriptor || BRAND_NAME);
   if (!label) return { html: '', text: '' };
   const safe = escapeHtml(label);
   const textColor = isSanctuary ? '#646960' : '#6b7280';
   const strongColor = isSanctuary ? '#263e33' : '#374151';
+  if (pt) {
+    return {
+      html: `<p style="margin:14px 28px 0 28px;font-size:12px;line-height:1.5;color:${textColor};text-align:center;">
+        No extrato bancário, esta transação aparecerá como <strong style="color:${strongColor};">${safe}</strong> &mdash; é a designação do nosso processamento de pagamentos seguro.
+      </p>`,
+      text: `No extrato bancário, esta transação aparecerá como ${label} -- é a designação do nosso processamento de pagamentos seguro.`
+    };
+  }
   return {
     html: `<p style="margin:14px 28px 0 28px;font-size:12px;line-height:1.5;color:${textColor};text-align:center;">
         On your bank statement, this transaction will appear as <strong style="color:${strongColor};">${safe}</strong> &mdash; that&rsquo;s our secure payment processing descriptor.
@@ -130,14 +155,39 @@ const EMAIL_TEMPLATES = {
   }
 };
 
-function getTemplate(templateId) {
+// Portuguese counterpart of EMAIL_TEMPLATES.default: same structure and meaning, no new claims.
+const PT_DEFAULT_TEMPLATE = {
+  subject: 'Obrigado pelo seu donativo',
+  brandColor: '#00a85a',
+  tagline: 'Confirmação do seu donativo',
+  heading: (g) => `Obrigado${g ? ', ' + g : ''}.`,
+  body: [
+    'O seu donativo chegou &mdash; e comove-nos verdadeiramente. É a generosidade de quem nos apoia, muitas vezes pessoas que nunca chegaremos a conhecer, que ajuda as famílias a atravessar os dias mais difíceis.',
+    'Cada contributo, seja qual for o valor, transforma-se em conforto e esperança reais para quem mais precisa. Obrigado por fazer parte disto.'
+  ],
+  signoff: `Com sincera gratidão,<br>A equipa ${escapeHtml(BRAND_NAME)}`,
+  footerText: 'Esta é a confirmação de um pagamento que efetuou. Guarde-a para os seus registos.',
+  textBody: [
+    'O seu donativo chegou -- e comove-nos verdadeiramente. É a generosidade de quem nos apoia, muitas vezes pessoas que nunca chegaremos a conhecer, que ajuda as famílias a atravessar os dias mais difíceis.',
+    'Cada contributo, seja qual for o valor, transforma-se em conforto e esperança reais para quem mais precisa. Obrigado por fazer parte disto.'
+  ],
+  textSignoff: `Com sincera gratidão,\nA equipa ${BRAND_NAME}`
+};
+
+// `pt` only ever applies to the default template; the 'sanctuary' petition receipts stay English.
+function usePortuguese(templateId, lang) {
+  return isPortuguese(lang) && templateId !== 'sanctuary';
+}
+
+function getTemplate(templateId, pt) {
+  if (pt) return PT_DEFAULT_TEMPLATE;
   return EMAIL_TEMPLATES[templateId] || EMAIL_TEMPLATES.default;
 }
 
-function buildHtml({ greeting, rows, descriptor, templateId }) {
+function buildHtml({ greeting, rows, descriptor, templateId, pt }) {
   const isSanctuary = templateId === 'sanctuary';
-  const notice = buildDescriptorNotice(descriptor, isSanctuary);
-  const t = getTemplate(templateId);
+  const notice = buildDescriptorNotice(descriptor, isSanctuary, pt);
+  const t = getTemplate(templateId, pt);
   const safeGreeting = escapeHtml(greeting);
 
   if (isSanctuary) {
@@ -177,7 +227,7 @@ function buildHtml({ greeting, rows, descriptor, templateId }) {
   }
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${pt ? 'pt' : 'en'}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
 <body style="margin:0;padding:0;background:#f4f6f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#1f2937;">
   <div style="max-width:540px;margin:0 auto;padding:32px 20px;">
@@ -211,15 +261,15 @@ function buildHtml({ greeting, rows, descriptor, templateId }) {
 </html>`;
 }
 
-function buildText({ greeting, rows, descriptor, templateId }) {
-  const notice = buildDescriptorNotice(descriptor);
-  const t = getTemplate(templateId);
+function buildText({ greeting, rows, descriptor, templateId, pt }) {
+  const notice = buildDescriptorNotice(descriptor, false, pt);
+  const t = getTemplate(templateId, pt);
   const headingText = t.heading(greeting || '').replace(/&mdash;/g, '--').replace(/&[a-z]+;/g, '');
   const lines = [headingText, ''];
   for (const p of t.textBody) {
     lines.push(p, '');
   }
-  lines.push(rowsToText(rows), '', t.textSignoff);
+  lines.push(rowsToText(rows, pt ? 22 : 16), '', t.textSignoff);
   if (notice.text) {
     lines.push('', notice.text);
   }
@@ -232,7 +282,7 @@ function buildEmail(opts) {
     name, currency, reference,
     donationAmount, tip, total,
     cardBrand, cardLast4, paymentSource,
-    descriptor, emailTemplate
+    descriptor, emailTemplate, lang
   } = opts || {};
   const ref = reference || '---';
   const cur = currency || 'EUR';
@@ -241,23 +291,26 @@ function buildEmail(opts) {
   const totalNum = Number(total) || (Number.isFinite(donationNum) ? donationNum + tipNum : 0);
   const hasTip = tipNum > 0;
   const templateId = emailTemplate || 'default';
+  const pt = usePortuguese(templateId, lang);
+  const money = pt ? formatAmountPt : formatAmount;
 
   const rows = buildRows({
-    donationFormatted: formatAmount(Number.isFinite(donationNum) ? donationNum : totalNum, cur),
-    tipFormatted: formatAmount(tipNum, cur),
-    totalFormatted: formatAmount(totalNum, cur),
+    donationFormatted: money(Number.isFinite(donationNum) ? donationNum : totalNum, cur),
+    tipFormatted: money(tipNum, cur),
+    totalFormatted: money(totalNum, cur),
     hasTip,
-    method: paymentMethodLabel(paymentSource, cardBrand, cardLast4),
+    method: paymentMethodLabel(paymentSource, cardBrand, cardLast4, pt),
     reference: ref,
-    dateStr: new Date().toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' })
+    dateStr: new Date().toLocaleDateString(pt ? 'pt-PT' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' }),
+    pt
   });
 
   const greeting = firstNameOf(name);
-  const t = getTemplate(templateId);
+  const t = getTemplate(templateId, pt);
   return {
     subject: t.subject,
-    html: buildHtml({ greeting, rows, descriptor, templateId }),
-    text: buildText({ greeting, rows, descriptor, templateId })
+    html: buildHtml({ greeting, rows, descriptor, templateId, pt }),
+    text: buildText({ greeting, rows, descriptor, templateId, pt })
   };
 }
 
