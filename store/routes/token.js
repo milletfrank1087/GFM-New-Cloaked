@@ -170,7 +170,10 @@ module.exports = function createTokenRouter(ctx) {
     if (!wantsStoreCheckout && sessionCookie) {
       try {
         const donor = JSON.parse(sessionCookie);
-        const lang = donor.lang || 'en';
+        // The Portuguese campaign has its own checkout template, which is written in Portuguese, so its
+        // copy must not depend on whatever DEFAULT_LANGUAGE the campaign deploy happens to carry.
+        const isPtCheckout = donor.ref === 'glioblastoma-mariana';
+        const lang = isPtCheckout ? 'pt' : (donor.lang || 'en');
         const locale = CHECKOUT_LOCALE[lang] || CHECKOUT_LOCALE.en;
         const donorCurrency = donor.currency || 'EUR';
         const symbol = getSymbol(donorCurrency);
@@ -185,7 +188,17 @@ module.exports = function createTokenRouter(ctx) {
         const donationAmount = parseFloat(donor.amount);
         const serviceFee = parseFloat(donor.fee || 0);
 
-        const fmt = (n) => formatAmount(n, donorCurrency);
+        // Euro amounts read the way the PT landing page prints them: whole amounts bare (€25),
+        // cents with a comma (€26,25), thousands with a dot (€1.250).
+        const fmtEuroPt = (n) => {
+          const cents = Math.round((parseFloat(n) || 0) * 100);
+          const euros = Math.trunc(cents / 100);
+          const rest = cents % 100;
+          return '€' + String(euros).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (rest ? ',' + String(rest).padStart(2, '0') : '');
+        };
+        const fmt = (isPtCheckout && String(donorCurrency).toUpperCase() === 'EUR')
+          ? fmtEuroPt
+          : (n) => formatAmount(n, donorCurrency);
 
         const isSanctuary = donor.ref === 'sanctuary-defense-408' ||
                             donor.utm?.campaign === 'sanctuary_defense_408' ||
@@ -196,9 +209,11 @@ module.exports = function createTokenRouter(ctx) {
 
         const checkoutTemplate = isSanctuary
           ? 'pages/checkout-sanctuary'
-          : (donor.utm?.template === 'standalone-v2' || isStandaloneV2Campaign(donor.ref))
-            ? 'pages/checkout-donor-v2'
-            : 'pages/checkout-donor';
+          : isPtCheckout
+            ? 'pages/checkout-donor-pt'
+            : (donor.utm?.template === 'standalone-v2' || isStandaloneV2Campaign(donor.ref))
+              ? 'pages/checkout-donor-v2'
+              : 'pages/checkout-donor';
 
         const signer = donor.utm?.signer || {};
         const donorName = ((signer.firstName || '') + ' ' + (signer.lastName || '')).trim();

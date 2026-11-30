@@ -183,6 +183,13 @@ app.get('/.well-known/apple-developer-merchantid-domain-association', (req, res)
   res.status(404).send('Not configured. Set APPLE_PAY_DOMAIN_ASSOCIATION env var (per-deploy, account-bound).');
 });
 
+// Fonts are also fetched from inside Stripe's Payment Element iframe (another origin), which only
+// works when the font file answers with a CORS header. Public, static, non-sensitive.
+app.use('/fonts', express.static(path.join(__dirname, 'public', 'fonts'), {
+  index: false,
+  maxAge: '7d',
+  setHeaders: (res) => res.set('Access-Control-Allow-Origin', '*')
+}));
 app.use(express.static(path.join(storeDir, 'public'), { index: false }));
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 

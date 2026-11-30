@@ -280,13 +280,16 @@ async function initCheckout() {
   try {
     var isSanctuaryCheckout = document.querySelector('.sanctuary-card') !== null;
     var isV2Checkout = document.body.dataset.checkoutVersion === 'v2';
+    // Portuguese campaign checkout (views/pages/checkout-donor-pt.ejs): its own palette, type and radius.
+    var isPtCheckout = document.body.dataset.checkoutVersion === 'pt';
     var checkoutFont = isSanctuaryCheckout ? "'DM Sans', sans-serif"
+      : isPtCheckout ? "'Atkinson Hyperlegible Next', system-ui, sans-serif"
       : isV2Checkout ? "'Plus Jakarta Sans', system-ui, sans-serif"
       : 'Inter, system-ui, -apple-system, sans-serif';
-    var checkoutRadius = isSanctuaryCheckout ? '6px' : isV2Checkout ? '10px' : '8px';
+    var checkoutRadius = isSanctuaryCheckout ? '6px' : isPtCheckout ? '14px' : isV2Checkout ? '10px' : '8px';
 
     var elementsMode = isSanctuaryCheckout ? 'payment' : (isSubscriptionMode ? 'subscription' : 'payment');
-    elements = stripe.elements({
+    var elementsOptions = {
       mode: elementsMode,
       amount: paymentAmountUnits,
       currency: paymentCurrency,
@@ -294,21 +297,48 @@ async function initCheckout() {
       locale: stripeLocale,
       appearance: {
         theme: 'stripe',
-        variables: {
+        variables: Object.assign({
           colorPrimary: brandPrimaryColor,
           borderRadius: checkoutRadius,
           fontFamily: checkoutFont,
           spacingUnit: '4px'
-        },
-        rules: {
+        }, isPtCheckout ? {
+          colorText: '#241E15',
+          colorBackground: '#FFFDF8',
+          colorDanger: '#A63A24',
+          colorTextSecondary: '#5F5545',
+          colorTextPlaceholder: '#7A6F5D'
+        } : {}),
+        rules: Object.assign({
           '.Input': { border: '1px solid #828c7c', boxShadow: 'none', padding: '10px 12px' },
           '.Input:focus': { border: `1px solid ${brandPrimaryColor}`, boxShadow: `0 0 0 2px ${brandPrimaryColor}24` },
           '.Tab': { border: '1px solid #d8dccf', boxShadow: 'none' },
           '.Tab--selected': { border: `1px solid ${brandPrimaryColor}`, boxShadow: `0 0 0 1px ${brandPrimaryColor}` },
           '.TermsText': { display: 'none' }
-        }
+        }, isPtCheckout ? {
+          '.Input': { border: '1.5px solid #D5C7AC', boxShadow: 'none', padding: '12px 14px' },
+          '.Input:focus': { border: `1.5px solid ${brandPrimaryColor}`, boxShadow: '0 0 0 4px #DDE7D4' },
+          '.Tab': { border: '1.5px solid #E9DFCC', boxShadow: 'none' },
+          '.Label': { fontWeight: '700', color: '#241E15' }
+        } : {})
       }
-    });
+    };
+    if (isPtCheckout) {
+      // The Payment Element lives in a cross-origin iframe, so it cannot see the page's @font-face:
+      // hand it the same self-hosted files (served with CORS by server.js). If Stripe refuses the
+      // custom fonts for any reason, mount without them instead of losing the payment form.
+      var ptFonts = [
+        { family: 'Atkinson Hyperlegible Next', src: "url('" + window.location.origin + "/fonts/atkinson-400.woff2') format('woff2')", weight: '400' },
+        { family: 'Atkinson Hyperlegible Next', src: "url('" + window.location.origin + "/fonts/atkinson-700.woff2') format('woff2')", weight: '700' }
+      ];
+      try {
+        elements = stripe.elements(Object.assign({ fonts: ptFonts }, elementsOptions));
+      } catch (fontErr) {
+        elements = stripe.elements(elementsOptions);
+      }
+    } else {
+      elements = stripe.elements(elementsOptions);
+    }
 
     paymentElement = elements.create('payment', {
       layout: 'tabs',
