@@ -11,6 +11,8 @@
   <meta property="og:description" content="A Mariana queria ser neuro-oncologista. Agora luta contra um tumor cerebral de Grau IV. Ajuda a financiar imunoterapia privada na Alemanha.">
   <meta property="og:image" content="/images/campaigns/glioblastoma-mariana/1.jpg">
   <meta name="theme-color" content="#FBF7EF">
+  <!-- Inline icon: no file to host, and it stops every visit from requesting a /favicon.ico that does not exist (404). -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232C4A38'/%3E%3Cpath d='M16 25V12M16 18C6 18 6 7 6 7s10 0 10 11ZM16 14C16 6 26 6 26 6s0 8-10 8Z' fill='none' stroke='%23FBF7EF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <!-- Server-injected tracking pixels (Meta + TikTok) -->
   <!-- TRACKING_PIXELS_PLACEHOLDER -->
   <!-- CAMPAIGN_DATA_PLACEHOLDER -->
@@ -292,15 +294,36 @@
     .tip__totalrow{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);font-weight:700;color:var(--fg)}
     .tip__totalrow strong{font:400 var(--text-2xl)/1 var(--font-display);font-variant-numeric:lining-nums;color:var(--forest-700);white-space:nowrap}
     .tip__break{margin-top:var(--space-1);font-size:var(--text-sm);color:var(--fg-muted)}
-    .legalbox{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:var(--space-4);background:rgb(var(--ink-rgb)/.55)}
-    .legalbox.open{display:flex}
+    /* Legal text is a native modal <dialog>: focus stays inside, the page behind is inert, Esc closes it, and it shares the sheet's scroll lock. */
+    .legalbox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:var(--space-4);border:0;background:transparent;color:var(--fg-body);align-items:center;justify-content:center}
+    .legalbox:not([open]){display:none}
+    .legalbox[open]{display:flex}
+    .legalbox::backdrop{background:rgb(var(--ink-rgb)/.55)}
+    .legalbox__head h3{outline:none}
     .legalbox__card{background:var(--surface);border-radius:var(--radius-card);max-width:34rem;width:100%;max-height:85dvh;display:flex;flex-direction:column;box-shadow:var(--shadow-modal)}
     .legalbox__head{display:flex;align-items:center;justify-content:space-between;padding:var(--space-4) var(--space-5);border-bottom:1px solid var(--border)}
     .legalbox__body{padding:var(--space-4) var(--space-5);overflow-y:auto;font-size:var(--text-sm)}
     .legalbox__body h4{color:var(--fg);margin:var(--space-4) 0 var(--space-1)}
     .legalbox__body h4:first-child{margin-top:0}
-    .toast{position:fixed;left:50%;bottom:calc(var(--space-6) + env(safe-area-inset-bottom));z-index:90;max-width:calc(100% - 2rem);padding:var(--space-3) var(--space-5);border-radius:var(--radius-chip);background:var(--n-900);color:var(--n-50);font-size:var(--text-sm);font-weight:700;transform:translate(-50%,1rem);opacity:0;pointer-events:none;transition:opacity var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-out)}
+    /* width:max-content matters: with left:50% an auto-width box is capped at half the viewport and a sentence wraps into a tall narrow pill. */
+    .toast{position:fixed;left:50%;bottom:calc(var(--space-6) + env(safe-area-inset-bottom));z-index:90;width:max-content;max-width:calc(100% - 2rem);padding:var(--space-3) var(--space-5);border-radius:var(--radius-chip);background:var(--n-900);color:var(--n-50);font-size:var(--text-sm);font-weight:700;line-height:1.35;text-align:center;transform:translate(-50%,1rem);opacity:0;pointer-events:none;transition:opacity var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-out)}
     .toast.is-on{opacity:1;transform:translate(-50%,0)}
+    /* Thank-you dialog: opened by showThankYouOverlay() when the store sends the donor back with ?status=complete. */
+    .thanks{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:var(--space-4);border:0;background:transparent;overflow-y:auto;overscroll-behavior:contain;color:var(--fg-body)}
+    .thanks:not([open]){display:none}
+    .thanks[open]{display:flex}
+    .thanks::backdrop{background:rgb(var(--ink-rgb)/.55)}
+    .thanks__card{width:100%;max-width:27rem;margin:auto;padding:var(--space-6) var(--space-5) var(--space-4);border-radius:var(--radius-sheet);background:var(--bg);box-shadow:var(--shadow-modal);text-align:center}
+    .thanks[open] .thanks__card{animation:thanksIn var(--dur-slow) var(--ease-out)}
+    @keyframes thanksIn{from{opacity:0;transform:translateY(.75rem) scale(.98)}}
+    .thanks__mark{display:grid;place-items:center;width:3.5rem;height:3.5rem;margin:0 auto var(--space-3);border-radius:50%;background:var(--forest-100);color:var(--forest-700)}
+    .thanks__mark .icon{width:1.75rem;height:1.75rem}
+    .thanks__eyebrow{font-size:var(--text-xs);font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--clay-700)}
+    .thanks__title{margin-top:var(--space-1);font-size:var(--text-2xl);outline:none}
+    .thanks__text{margin-top:var(--space-3);font-size:var(--text-base)}
+    .thanks__lead{margin-top:var(--space-5);padding-top:var(--space-4);border-top:1px solid var(--border);font-weight:700;color:var(--fg)}
+    .thanks .share{margin-top:var(--space-3)}
+    .thanks__close{margin-top:var(--space-2)}
     /* Larger screens */
     @media(min-width:34rem){
       :root{--page-max:40rem;--gutter:1.5rem;--hero-h:clamp(12rem,30svh,18rem)}
@@ -684,12 +707,28 @@
   </div>
 </dialog>
 
-<div class="legalbox" id="legalbox" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+<dialog class="legalbox" id="legalbox" aria-labelledby="legal-title">
   <div class="legalbox__card">
-    <div class="legalbox__head"><h3 id="legal-title">Termos</h3><button class="iconbtn" type="button" id="legal-close" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="legalbox__head"><h3 id="legal-title" tabindex="-1">Termos</h3><button class="iconbtn" type="button" id="legal-close" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="legalbox__body" id="legal-body"></div>
   </div>
-</div>
+</dialog>
+
+<dialog class="thanks" id="thank-you-overlay" aria-labelledby="thanks-title" aria-describedby="thanks-text">
+  <div class="thanks__card">
+    <span class="thanks__mark" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+    <p class="thanks__eyebrow">Contributo recebido</p>
+    <h2 class="thanks__title" id="thanks-title" tabindex="-1">Obrigado por estar ao lado da Mariana</h2>
+    <p class="thanks__text" id="thanks-text">O seu contributo foi processado com sucesso e destina-se ao tratamento da Mariana.</p>
+    <p class="thanks__lead">Ajude a espalhar o apelo</p>
+    <div class="share">
+      <button class="btn btn--forest" type="button" data-share>Partilhar</button>
+      <button class="btn btn--ghost" type="button" data-share-to="whatsapp">WhatsApp</button>
+      <button class="btn btn--ghost" type="button" data-share-to="copy">Copiar ligação</button>
+    </div>
+    <button class="linkbtn thanks__close" type="button" data-thanks-close>Fechar</button>
+  </div>
+</dialog>
 
 <script>
 (function () {
@@ -976,9 +1015,11 @@
 
   /* ---------- Share, toast, supporters, sticky bar ---------- */
   function toast(msg) {
-    var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
-    document.body.appendChild(t);
-    requestAnimationFrame(function () { t.classList.add('is-on'); });
+    /* A modal <dialog> sits in the browser's top layer and covers everything outside it, so while one is open the toast must live inside it or it is invisible. */
+    var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status');
+    (document.querySelector('dialog[open]') || document.body).appendChild(t);
+    /* Text goes in a frame after the live region exists, so screen readers announce it. */
+    requestAnimationFrame(function () { t.textContent = msg; t.classList.add('is-on'); });
     setTimeout(function () { t.classList.remove('is-on'); setTimeout(function () { t.remove(); }, 300); }, 2400);
   }
   function share() {
@@ -1027,17 +1068,36 @@
     var d = legalTexts[type] || legalTexts.terms;
     $('#legal-title').textContent = d.title;
     $('#legal-body').innerHTML = d.body;
-    legalbox.classList.add('open'); document.body.style.overflow = 'hidden';
+    $('#legal-body').scrollTop = 0;
+    if (legalbox.open) return;
+    lockScroll();
+    try { legalbox.showModal(); } catch (e) { legalbox.setAttribute('open', ''); }
+    $('#legal-title').focus({ preventScroll: true });
   }
-  function closeLegal() { legalbox.classList.remove('open'); if (!state.open) document.body.style.overflow = ''; }
+  function closeLegal() { if (legalbox.open) legalbox.close(); }
+  /* One place releases the lock whichever way the dialog closes: button, backdrop click or Esc. */
+  legalbox.addEventListener('close', unlockScroll);
   $('#legal-close').addEventListener('click', closeLegal);
   legalbox.addEventListener('click', function (e) { if (e.target === legalbox) closeLegal(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLegal(); });
+
+  /* ---------- Thank-you dialog (the store returns the donor with ?status=complete) ---------- */
+  var thanks = $('#thank-you-overlay');
+  function closeThanks() { if (thanks.open) thanks.close(); }
+  window.showThankYouOverlay = function () {
+    if (thanks.open) return;
+    if (state.open) closeSheet();
+    lockScroll();
+    try { thanks.showModal(); } catch (e) { thanks.setAttribute('open', ''); }
+    $('#thanks-title').focus({ preventScroll: true });
+  };
+  thanks.addEventListener('close', unlockScroll);
+  thanks.addEventListener('click', function (e) { if (e.target === thanks) closeThanks(); });
 
   /* ---------- Delegated clicks ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-amount],[data-open],[data-to-give],[data-freq],[data-close],[data-share],[data-share-to],[data-photo],[data-cycle],[data-pane],[data-legal]');
+    var t = e.target.closest('[data-amount],[data-open],[data-to-give],[data-freq],[data-close],[data-share],[data-share-to],[data-photo],[data-cycle],[data-pane],[data-legal],[data-thanks-close]');
     if (!t || !document.body.contains(t)) return;
+    if (t.hasAttribute('data-thanks-close')) { closeThanks(); return; }
     if (t.hasAttribute('data-to-give')) { scrollToGive(); return; }
     if (t.hasAttribute('data-freq')) { setFreq(t.dataset.freq); return; }
     if (t.hasAttribute('data-amount')) { onAmount(t); return; }
@@ -1101,7 +1161,6 @@
 </script>
 <script src="/js/tracking.js"></script>
 <script src="/js/ab-tracker.js"></script>
-<script src="/js/thank-you-overlay.js"></script>
 <script>
   (function initTracking() {
     if (typeof Tracking === 'undefined') return;
