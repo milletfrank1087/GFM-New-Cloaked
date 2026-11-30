@@ -456,9 +456,9 @@
         </div>
         <div class="gallery__thumbs" id="gallery-thumbs">
           <button class="gallery__thumb" type="button" data-photo="0" aria-pressed="true" aria-label="Fotografia 1"><img src="/images/campaigns/glioblastoma-mariana/1.jpg" onerror="this.onerror=null;this.src='campaign/public/images/campaigns/glioblastoma-mariana/1.jpg';" alt="" loading="lazy" decoding="async"></button>
-          <button class="gallery__thumb" type="button" data-photo="1" aria-pressed="false" aria-label="Fotografia 2"><img src="/images/campaigns/glioblastoma-mariana/2.jpg" onerror="this.onerror=null;this.src='campaign/public/images/campaigns/glioblastoma-mariana/2.jpg';" alt="" loading="lazy" decoding="async"></button>
-          <button class="gallery__thumb" type="button" data-photo="2" aria-pressed="false" aria-label="Fotografia 3"><img src="/images/campaigns/glioblastoma-mariana/3.jpg" onerror="this.onerror=null;this.src='campaign/public/images/campaigns/glioblastoma-mariana/3.jpg';" alt="" loading="lazy" decoding="async"></button>
-          <button class="gallery__thumb" type="button" data-photo="3" aria-pressed="false" aria-label="Fotografia 4"><img src="/images/campaigns/glioblastoma-mariana/4.jpg" onerror="this.onerror=null;this.src='campaign/public/images/campaigns/glioblastoma-mariana/4.jpg';" alt="" loading="lazy" decoding="async"></button>
+          <button class="gallery__thumb" type="button" data-photo="1" aria-pressed="false" aria-label="Fotografia 2"><img src="/images/campaigns/glioblastoma-mariana/gallery/2-thumb.jpg" onerror="this.onerror=null;this.src='/images/campaigns/glioblastoma-mariana/2.jpg';" width="320" height="320" alt="" loading="lazy" decoding="async"></button>
+          <button class="gallery__thumb" type="button" data-photo="2" aria-pressed="false" aria-label="Fotografia 3"><img src="/images/campaigns/glioblastoma-mariana/gallery/3-thumb.jpg" onerror="this.onerror=null;this.src='/images/campaigns/glioblastoma-mariana/3.jpg';" width="320" height="320" alt="" loading="lazy" decoding="async"></button>
+          <button class="gallery__thumb" type="button" data-photo="3" aria-pressed="false" aria-label="Fotografia 4"><img src="/images/campaigns/glioblastoma-mariana/gallery/4-thumb.jpg" onerror="this.onerror=null;this.src='/images/campaigns/glioblastoma-mariana/4.jpg';" width="320" height="320" alt="" loading="lazy" decoding="async"></button>
         </div>
       </div>
     </section>
@@ -749,9 +749,9 @@
   var round2 = function (n) { return Math.round(n * 100) / 100; };
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Serving from the campaign service gives /images/...; opening the file from disk gives campaign/public/... */
-  var served = window.location.pathname.indexOf('/mariana') === 0 || window.location.port === '3000';
-  var imgPrefix = served ? '/images/campaigns/glioblastoma-mariana/' : 'campaign/public/images/campaigns/glioblastoma-mariana/';
+  /* Over http(s) the photos live at /images/... whatever host or path the page is on (the campaign service serves this page at the host root).
+     Only a file opened straight from disk needs the repo-relative path. */
+  var imgPrefix = window.location.protocol === 'file:' ? 'campaign/public/images/campaigns/glioblastoma-mariana/' : '/images/campaigns/glioblastoma-mariana/';
 
   var impacts = {
     10: '€10 financiam material de infusão laboratorial estéril durante os ciclos de vacina em ambulatório.',
@@ -769,10 +769,14 @@
 
   /* ---------- Gallery (below the story) ---------- */
   var photoIndex = 0;
+  /* Photo 1 is the hero (already cached). Photos 2-4 are 1200 px copies in /gallery: the originals are 1-1.4 MB and far larger than any screen shows.
+     If a copy is missing the original is used, so a deploy that lacks the folder still shows the photo. */
+  function photoSrc(i) { return i === 0 ? imgPrefix + '1.jpg' : imgPrefix + 'gallery/' + (i + 1) + '.jpg'; }
   function switchPhoto(idx) {
     photoIndex = ((idx % 4) + 4) % 4;
     var img = $('#gallery-img');
-    img.src = imgPrefix + (photoIndex + 1) + '.jpg';
+    img.onerror = function () { img.onerror = null; img.src = imgPrefix + (photoIndex + 1) + '.jpg'; };
+    img.src = photoSrc(photoIndex);
     $('#gallery-pill').textContent = (photoIndex + 1) + ' / 4';
     $$('#gallery-thumbs .gallery__thumb').forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === photoIndex)); });
   }
