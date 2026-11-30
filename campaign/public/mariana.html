@@ -738,10 +738,11 @@
   /* One money format on every screen: €25, €1,25, €22.187 (symbol first, comma decimals, dot thousands, as the page's own prose writes it).
      Intl 'pt-PT' would print "25 €" and skip the grouping dot on four-digit numbers, so it is written out. */
   var groupInt = function (n) { return String(Math.trunc(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+  /* Works from whole cents, so a float sum such as 22187.999999999996 prints €22.188 (not €22.187), exactly as the store's formatter does. */
   var fmt = function (n) {
     n = Number(n) || 0;
-    var cents = Math.round(Math.abs(n) * 100) % 100;
-    return (n < 0 ? '-' : '') + '€' + groupInt(n) + (cents ? ',' + (cents < 10 ? '0' : '') + cents : '');
+    var c = Math.round(Math.abs(n) * 100), cents = c % 100;
+    return (n < 0 && c ? '-' : '') + '€' + groupInt(Math.trunc(c / 100)) + (cents ? ',' + (cents < 10 ? '0' : '') + cents : '');
   };
   var round2 = function (n) { return Math.round(n * 100) / 100; };
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -776,8 +777,27 @@
 
   /* ---------- Amounts ---------- */
   var input = { card: $('#other-amount'), sheet: $('#sheet-other-amount'), tip: $('#tip-other'), email: $('#donor-email') };
-  function parseMoney(v) { var n = Number(String(v).replace(/[^\d.,]/g, '').replace(',', '.')); return Number.isFinite(n) && String(v).trim() !== '' ? round2(n) : NaN; }
-  function amountError(v) { var n = parseMoney(v); if (Number.isNaN(n)) return 'Introduza um valor em euros.'; if (n < 1) return 'Introduza ' + fmt(1) + ' ou mais.'; return ''; }
+  /* The largest single EUR charge Stripe accepts; above it the payment step fails, so it is refused here with a clear message. */
+  var MAX_MONEY = 999999.99;
+  /* Portuguese donors write 1.000 or 1.000,50 (dot groups thousands, comma is the decimal) and some type 1,000.50. A lone separator followed by exactly three digits
+     is a thousands group (three decimals are not money); otherwise it is the decimal point. Anything that fits no pattern is NaN, so the donor is asked again instead of guessed at. */
+  function parseMoney(v) {
+    var s = String(v).replace(/[^\d.,]/g, ''), m, n;
+    if (!/\d/.test(s)) return NaN;
+    if ((m = /^[1-9]\d{0,2}([.,])\d{3}(?:\1\d{3})*$/.exec(s))) n = Number(s.replace(/[.,]/g, ''));                                  /* 1.000  2,500  1.000.000 */
+    else if ((m = /^([1-9]\d{0,2}(?:\.\d{3})+),(\d{1,2})$/.exec(s))) n = Number(m[1].replace(/\./g, '') + '.' + m[2]);              /* 1.000,50 */
+    else if ((m = /^([1-9]\d{0,2}(?:,\d{3})+)\.(\d{1,2})$/.exec(s))) n = Number(m[1].replace(/,/g, '') + '.' + m[2]);               /* 1,000.50 */
+    else if ((m = /^(\d+)(?:[.,](\d*))?$/.exec(s))) n = Number(m[1] + '.' + (m[2] || '0'));                                          /* 25  25,5  25.50 */
+    else return NaN;
+    return Number.isFinite(n) ? round2(n) : NaN;
+  }
+  function amountError(v) {
+    var n = parseMoney(v);
+    if (Number.isNaN(n)) return 'Introduza um valor em euros.';
+    if (n < 1) return 'Introduza ' + fmt(1) + ' ou mais.';
+    if (n > MAX_MONEY) return 'O valor máximo é ' + fmt(MAX_MONEY) + '.';
+    return '';
+  }
   function cleanMoney(el) { el.value = el.value.replace(/[^\d.,]/g, ''); return el.value; }
   function showErr(field, sel, msg) {
     var err = $(sel); if (!err) return;
@@ -847,8 +867,16 @@
   /* ---------- Tip ---------- */
   function tipValue() {
     if (state.tip === null) return null;
-    if (state.tip === 'custom') { var n = parseMoney(state.tipText); return Number.isNaN(n) || n < 0 ? null : n; }
-    return round2((state.amount || 0) * state.tip / 100);
+    var t;
+    if (state.tip === 'custom') { t = parseMoney(state.tipText); if (Number.isNaN(t) || t < 0) return null; }
+    else t = round2((state.amount || 0) * state.tip / 100);
+    return round2((state.amount || 0) + t) > MAX_MONEY ? null : t;
+  }
+  /* Why tipValue() is null, in words the donor can act on. */
+  function tipError() {
+    if (state.tip === null) return 'Escolha uma opção para continuar. “Sem gorjeta” também serve.';
+    if (state.tip === 'custom') { var n = parseMoney(state.tipText); if (Number.isNaN(n) || n < 0) return 'Introduza a gorjeta em euros, ou escolha “Sem gorjeta”.'; }
+    return 'O total não pode ultrapassar ' + fmt(MAX_MONEY) + '.';
   }
   function renderTip() {
     var a = state.amount || 0, monthly = state.freq === 'monthly';
@@ -875,7 +903,7 @@
     showErr(input.tip, '#tip-err', ''); renderTip(); renderGo();
   });
   $('#tip-other-toggle').addEventListener('click', function () { state.tip = 'custom'; renderTip(); renderGo(); input.tip.focus(); });
-  input.tip.addEventListener('input', function () { state.tipText = cleanMoney(input.tip); renderTip(); renderGo(); });
+  input.tip.addEventListener('input', function () { state.tipText = cleanMoney(input.tip); showErr(input.tip, '#tip-err', ''); renderTip(); renderGo(); });
   input.tip.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); proceed(); } });
 
   /* ---------- Sheet ---------- */
@@ -946,23 +974,31 @@
       return;
     }
     var t = tipValue();
-    if (t === null) { showErr(input.tip, '#tip-err', 'Escolha uma opção para continuar. “Sem gorjeta” também serve.'); return; }
+    if (t === null) { showErr(input.tip, '#tip-err', tipError()); return; }
     executePledge(t);
   }
   goBtn.addEventListener('click', proceed);
 
   /* ---------- Checkout handoff: unchanged contract with /api/init-donation ---------- */
   var submitting = false;
+  /* Back from the checkout can bring this page back from the browser's back-forward cache exactly as the donor left it: sheet open, button busy,
+     the hand-off guard still set. Without this the "A ligar…" button would be dead and the donor could not try again. */
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    submitting = false; goBtn.removeAttribute('aria-busy'); renderGo();
+  });
   function executePledge(tipAmount) {
     if (submitting) return;
     var email = (input.email.value || '').trim();
     var isAnon = $('#anon-check').checked;
     showErr(input.email, '#email-err', '');
-    if (state.freq === 'monthly' && (!email || email.indexOf('@') === -1)) {
+    /* name@domain.tld with no spaces. Strict enough to catch "a@", "@" and "a b@c.pt"; the payment step still does the real check. */
+    var emailOk = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)*\.[^\s@.]{2,}$/.test(email) && email.length <= 254;
+    if (state.freq === 'monthly' && !email) {
       showErr(input.email, '#email-err', 'O e-mail é obrigatório para donativos mensais — precisamos dele para recibos e cancelamento em 1 clique.');
       input.email.focus(); return;
     }
-    if (email && email.indexOf('@') === -1) { showErr(input.email, '#email-err', 'Verifique o e-mail. Deve parecer nome@exemplo.pt.'); input.email.focus(); return; }
+    if (email && !emailOk) { showErr(input.email, '#email-err', 'Verifique o e-mail. Deve parecer nome@exemplo.pt.'); input.email.focus(); return; }
 
     submitting = true;
     goBtn.setAttribute('aria-busy', 'true');

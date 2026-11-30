@@ -245,6 +245,10 @@ app.use('/locales', express.static(path.join(__dirname, 'locales'), {
   }
 }));
 
+// Self-hosted fonts (SIL OFL, used by the PT page) never change in place. Without this they fall through to the
+// generic static handler below, which sends max-age=0, so every page view re-asks the server for three font files.
+app.use('/fonts', express.static(path.join(__dirname, 'public', 'fonts'), { index: false, maxAge: '7d' }));
+
 app.use(express.static(path.join(__dirname, 'public'), {
   index: false
 }));
