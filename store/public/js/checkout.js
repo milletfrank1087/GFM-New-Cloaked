@@ -283,10 +283,10 @@ async function initCheckout() {
     // Portuguese campaign checkout (views/pages/checkout-donor-pt.ejs): its own palette, type and radius.
     var isPtCheckout = document.body.dataset.checkoutVersion === 'pt';
     var checkoutFont = isSanctuaryCheckout ? "'DM Sans', sans-serif"
-      : isPtCheckout ? "'Atkinson Hyperlegible Next', system-ui, sans-serif"
+      : isPtCheckout ? "'Albert Sans', system-ui, sans-serif"
       : isV2Checkout ? "'Plus Jakarta Sans', system-ui, sans-serif"
       : 'Inter, system-ui, -apple-system, sans-serif';
-    var checkoutRadius = isSanctuaryCheckout ? '6px' : isPtCheckout ? '14px' : isV2Checkout ? '10px' : '8px';
+    var checkoutRadius = isSanctuaryCheckout ? '6px' : isPtCheckout ? '12px' : isV2Checkout ? '10px' : '8px';
 
     var elementsMode = isSanctuaryCheckout ? 'payment' : (isSubscriptionMode ? 'subscription' : 'payment');
     var elementsOptions = {
@@ -303,11 +303,11 @@ async function initCheckout() {
           fontFamily: checkoutFont,
           spacingUnit: '4px'
         }, isPtCheckout ? {
-          colorText: '#241E15',
-          colorBackground: '#FFFDF8',
-          colorDanger: '#A63A24',
-          colorTextSecondary: '#5F5545',
-          colorTextPlaceholder: '#7A6F5D'
+          colorText: '#232323',
+          colorBackground: '#FFFFFF',
+          colorDanger: '#B3261E',
+          colorTextSecondary: '#6F6F6F',
+          colorTextPlaceholder: '#6F6F6F'
         } : {}),
         rules: Object.assign({
           '.Input': { border: '1px solid #828c7c', boxShadow: 'none', padding: '10px 12px' },
@@ -316,10 +316,10 @@ async function initCheckout() {
           '.Tab--selected': { border: `1px solid ${brandPrimaryColor}`, boxShadow: `0 0 0 1px ${brandPrimaryColor}` },
           '.TermsText': { display: 'none' }
         }, isPtCheckout ? {
-          '.Input': { border: '1.5px solid #D5C7AC', boxShadow: 'none', padding: '12px 14px' },
-          '.Input:focus': { border: `1.5px solid ${brandPrimaryColor}`, boxShadow: '0 0 0 4px #DDE7D4' },
-          '.Tab': { border: '1.5px solid #E9DFCC', boxShadow: 'none' },
-          '.Label': { fontWeight: '700', color: '#241E15' }
+          '.Input': { border: '1px solid #B7B7B6', boxShadow: 'none', padding: '12px 14px' },
+          '.Input:focus': { border: `1px solid ${brandPrimaryColor}`, boxShadow: `0 0 0 1px ${brandPrimaryColor}` },
+          '.Tab': { border: '1px solid #D8D8D8', boxShadow: 'none' },
+          '.Label': { fontWeight: '700', color: '#232323' }
         } : {})
       }
     };
@@ -328,8 +328,8 @@ async function initCheckout() {
       // hand it the same self-hosted files (served with CORS by server.js). If Stripe refuses the
       // custom fonts for any reason, mount without them instead of losing the payment form.
       var ptFonts = [
-        { family: 'Atkinson Hyperlegible Next', src: "url('" + window.location.origin + "/fonts/atkinson-400.woff2') format('woff2')", weight: '400' },
-        { family: 'Atkinson Hyperlegible Next', src: "url('" + window.location.origin + "/fonts/atkinson-700.woff2') format('woff2')", weight: '700' }
+        { family: 'Albert Sans', src: "url('" + window.location.origin + "/fonts/albert-sans-400.woff2') format('woff2')", weight: '400' },
+        { family: 'Albert Sans', src: "url('" + window.location.origin + "/fonts/albert-sans-700.woff2') format('woff2')", weight: '700' }
       ];
       try {
         elements = stripe.elements(Object.assign({ fonts: ptFonts }, elementsOptions));

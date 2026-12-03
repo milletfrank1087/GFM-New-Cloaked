@@ -97,6 +97,9 @@ module.exports = function createDonationRouter(ctx) {
         title: campaign.title,
         organizer: campaign.organizer?.name,
         image: absoluteImage,
+        raised: campaign.raised || 0,
+        goal: campaign.goal || 0,
+        donorCount: campaign.donorCount || 0,
         beneficiary: campaign.beneficiary || (campaign.title || '').replace(/^(Help|Aidez|Ajude|Aiuta|Pomóż|Ayuda)\s+/i, '').split(/\s+(Fight|à|a|contro|walczyć|luchar)/i)[0].trim()
       } : {};
 

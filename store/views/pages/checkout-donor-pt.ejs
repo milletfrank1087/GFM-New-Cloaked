@@ -1,32 +1,31 @@
 <!DOCTYPE html>
 <%
-  // Portuguese-from-Portugal copy for this campaign. It matches the landing page ("Doar agora", "Termos de
-  // Utilização") and replaces the shared pt locale's Brazilian / Title Case strings. Anything not overridden
-  // here still comes from the shared locale.
+  // Portuguese-from-Portugal copy for this campaign. Anything not overridden here still comes from the shared locale.
   const L = Object.assign({}, locale, {
-    pageTitle: 'Concluir pagamento', title: 'Concluir pagamento',
+    pageTitle: 'Doar', title: 'Concluir pagamento',
     subtitle: 'Pagamento seguro e encriptado',
     pay: 'Doar agora', processing: 'A processar…',
     email: 'E-mail', terms: 'Termos de Utilização',
-    consent: 'Ao concluir este pagamento, concorda com os',
+    consent: 'Ao clicar em',
     loading: 'A carregar o pagamento seguro…',
     emailError: 'Introduza um endereço de e-mail válido.'
   });
-  // campaignDisplay.beneficiary is derived from the title by a regex that returns "Ajuda" for this campaign,
-  // and this template only ever serves this campaign.
+  // campaignDisplay.beneficiary is "Ajuda" for this campaign (the title regex strips only "Ajude"); name her explicitly.
   const who = 'Mariana';
+  const campTitle = 'Ajuda a Mariana a aceder à imunoterapia na Alemanha';
+  const raisedNum = (campaignDisplay && campaignDisplay.raised) || 22187;
+  const goalNum = (campaignDisplay && campaignDisplay.goal) || 90000;
+  const ringPct = goalNum > 0 ? Math.ceil(raisedNum / goalNum * 100) : 0;
 -%>
 <html lang="pt">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title><%= L.pageTitle %></title>
+  <title><%= L.pageTitle %> · <%= campTitle %></title>
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="theme-color" content="#FBF7EF">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232C4A38'/%3E%3Cpath d='M16 25V12M16 18C6 18 6 7 6 7s10 0 10 11ZM16 14C16 6 26 6 26 6s0 8-10 8Z' fill='none' stroke='%23FBF7EF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="preload" href="/fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/atkinson-700.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23274A34'/%3E%3Cpath d='M16 25V12M16 18C6 18 6 7 6 7s10 0 10 11ZM16 14C16 6 26 6 26 6s0 8-10 8Z' fill='none' stroke='%23CCF88E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="/fonts/albert-sans-700.woff2" as="font" type="font/woff2" crossorigin>
   <% if (paymentProcessor === 'stripe') { %>
   <script src="https://js.stripe.com/v3/"></script>
   <% } %>
@@ -67,310 +66,393 @@
   </script>
   <% } %>
   <style>
-    /* Self-hosted type, the same files as the campaign landing page (SIL OFL, Latin subset).
-       No Tailwind and no third-party font host: /js/checkout.js and the PayPal scripts only need `.hidden`,
-       which is defined below. Fallbacks are metric-matched so text does not jump when the fonts arrive. */
-    @font-face{font-family:"Young Serif";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/young-serif-400.woff2) format("woff2")}
-    @font-face{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/atkinson-400.woff2) format("woff2")}
-    @font-face{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/atkinson-700.woff2) format("woff2")}
-    @font-face{font-family:"Young Serif Fallback";src:local("Georgia");size-adjust:113.6%;ascent-override:92.08%;descent-override:32.22%;line-gap-override:0%}
-    @font-face{font-family:"Atkinson Fallback";src:local("Arial");font-weight:400;size-adjust:99.42%;ascent-override:98.98%;descent-override:31.79%;line-gap-override:0%}
-    @font-face{font-family:"Atkinson Fallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:700;size-adjust:100.22%;ascent-override:98.18%;descent-override:31.53%;line-gap-override:0%}
-    /* Checkout design in PT tokens. All functional IDs/classes used by /js/checkout.js are preserved. */
+    /* PT checkout on the replica design (white / Albert Sans / lime + forest).
+       All functional IDs/classes used by /js/checkout.js and the PayPal scripts are preserved. */
+    @font-face{font-family:"Albert Sans";src:url(/fonts/albert-sans-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+    @font-face{font-family:"Albert Sans";src:url(/fonts/albert-sans-500.woff2) format("woff2");font-weight:500 600;font-style:normal;font-display:swap}
+    @font-face{font-family:"Albert Sans";src:url(/fonts/albert-sans-700.woff2) format("woff2");font-weight:700 900;font-style:normal;font-display:swap}
     :root{
-      --font-display:"Young Serif","Young Serif Fallback",Georgia,serif; --font-body:"Atkinson Hyperlegible Next","Atkinson Fallback",Arial,sans-serif;
-      --n-50:#FBF7EF;--n-100:#F4EDE0;--n-200:#E9DFCC;--n-300:#D5C7AC;--n-500:#5F5545;--n-700:#41382B;--n-900:#241E15;--ink-rgb:36 30 21;
-      --forest-100:#DDE7D4;--forest-700:#2C4A38;--forest-900:#1B3023;
-      --accent:#F2AE3D;--accent-hover:#F6BF62;--accent-deep:#D9921F;--accent-soft:#FCEBC8;--accent-on:#1B3023;
-      --clay-700:#A85A38;--success:#2F6B45;--danger:#A63A24;--danger-soft:#F8E1D8;
-      --bg:var(--n-50);--surface:#FFFDF8;--surface-sunk:var(--n-100);--border:var(--n-200);--border-strong:var(--n-300);
-      --fg:var(--n-900);--fg-body:var(--n-700);--fg-muted:var(--n-500);
-      --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;
-      --gutter:1rem;--page-max:30rem;--radius-input:.875rem;--radius-button:1.125rem;--radius-card:1.5rem;--radius-chip:999px;
-      --shadow-sm:0 1px 2px rgb(var(--ink-rgb)/.10);--shadow-md:0 10px 24px -12px rgb(var(--ink-rgb)/.28),0 2px 4px rgb(var(--ink-rgb)/.06);
-      --kb:0px;--bar-h:5.25rem;
+      --text:#232323;--muted:#6f6f6f;--lime:#ccf88e;--lime-hover:#e9fcce;--forest:#274a34;--forest-hover:#2d6339;--deep:#0b291a;
+      --line:#f5f5f5;--card-line:#d8d8d8;--field-line:#b7b7b6;--chip:#e9e9e9;--chip-text:#424242;--teal:#a7e3e3;--teal-text:#1c456b;
+      --green:#4a9d44;--ctl:#8d8c8b;--error:#b3261e;--focus:#1c456b;
+      --font:"Albert Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--pill:9999px;
+      --vw-span:calc(100vw - 375px);
+      --fs-display-md:clamp(40px,calc(40px + var(--vw-span)*24/1065),64px);
+      --fs-heading-xl:clamp(28px,calc(28px + var(--vw-span)*4/1065),32px);
+      --fs-heading-lg:clamp(24px,calc(24px + var(--vw-span)*4/1065),28px);
+      /* aliases the thank-you / upsell builders (inline script below) were written against */
+      --forest-700:#274a34;--forest-900:#0b291a;--forest-100:#eef7dc;--surface:#ffffff;--surface-sunk:#f5f5f5;
+      --border:#d8d8d8;--border-strong:#b7b7b6;--accent:#ccf88e;--accent-soft:#eef7dc;--danger:#b3261e;--danger-soft:#fdecea;--success:#2f6b45;
+      --kb:0px;
     }
-    *,::before,::after{box-sizing:border-box}
-    html{height:100%;background:var(--bg);color-scheme:light;-webkit-text-size-adjust:100%;scroll-padding-bottom:calc(var(--bar-h) + var(--space-4))}
-    body{min-height:100%;background:var(--bg);color:var(--fg-body);font-family:var(--font-body);font-size:1rem;line-height:1.5;margin:0;padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased;text-wrap:pretty;overflow-wrap:anywhere}
-    /* Prose may break a word that cannot fit (enlarged text, long e-mail addresses); control labels and money never split mid-word. */
-    button,.btn,.chip,.back,.upsell-chip,.share a,.order__row dd{overflow-wrap:normal}
-    h1,h2,h3,h4,p,dl,dd,ul,figure{margin:0}
-    h1,h2,h3,h4{text-wrap:balance;font-weight:400}
-    ul{padding:0}
+    *,*::before,*::after{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    body{margin:0;font:400 16px/24px var(--font);color:var(--text);background:#fff;-webkit-font-smoothing:antialiased}
     img,svg{display:block;max-width:100%}
-    button,input{font:inherit;color:inherit}
-    ::selection{background:var(--accent-soft);color:var(--n-900)}
+    h1,h2,h3,p,ul,dl,dd,fieldset{margin:0;padding:0}
+    ul{list-style:none}
+    button,input,select{font:inherit;color:inherit}
+    button{cursor:pointer}
+    a{color:inherit}
+    :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
     [hidden],.hidden{display:none!important}
+    .sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .icon{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .icon--sm{width:16px;height:16px}
     .animate-spin{animation:rot 1s linear infinite}
-    .opacity-25{opacity:.25}.opacity-75{opacity:.75}
-    .pp-slot{margin-bottom:.5rem}
-    .pp-sep{display:flex;align-items:center;gap:.5rem;margin:.75rem 0;font-size:.8125rem;font-weight:700;color:var(--fg-muted)}
-    .pp-sep::before,.pp-sep::after{content:"";flex:1;height:1px;background:var(--border-strong)}
-    .pp-fields{display:grid;gap:.625rem}
-    .pp-fields>div,.pp-fields__row>div{min-height:2.75rem;border-radius:var(--radius-input)}
-    .pp-fields__row{display:grid;grid-template-columns:1fr 1fr;gap:.625rem}
-    .icon{width:1.25rem;height:1.25rem;flex:none;stroke:currentColor;fill:none}
-    /* One visible, on-brand ring for every keyboard-focused control (same 3px forest ring as the campaign page).
-       Text inputs keep their own border + halo below, which is more specific and so wins. */
-    :focus-visible{outline:3px solid var(--forest-700);outline-offset:2px}
-    input:focus,.StripeElement--focus{border-color:var(--forest-700)!important;box-shadow:0 0 0 3px rgba(44,74,56,.14)!important}
-    /* Opacity only, and no `forwards` fill: any lingering transform on .page would become the containing
-       block of the position:fixed pay bar and pin it to the page bottom instead of the screen. */
-    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-    .fade-up{animation:fadeIn .35s ease-out}
-    @media(prefers-reduced-motion:reduce){.fade-up,.live-dot{animation:none}}
-    @keyframes pulse-glow{0%,100%{box-shadow:0 0 0 0 rgba(47,107,69,.35)}50%{box-shadow:0 0 0 6px rgba(47,107,69,0)}}
-    .live-dot{animation:pulse-glow 2s ease-in-out infinite}
-    .page{max-width:var(--page-max);margin:0 auto;min-height:100dvh}
-    .topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-1) var(--gutter);min-height:3rem}
-    .back{display:inline-flex;align-items:center;gap:.15rem;min-height:2.75rem;padding:0 var(--space-2);border:0;background:none;color:var(--forest-700);font-weight:700;font-size:1rem;cursor:pointer}
-    .back .icon{width:1.5rem;height:1.5rem}
-    .chip{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .65rem;border-radius:var(--radius-chip);font-size:.8125rem;font-weight:700;color:var(--forest-700)}
-    .chip .icon{width:1rem;height:1rem}
-    .co{padding:var(--space-2) var(--gutter) 0}
-    .co__grid{display:block}
-    .co__head{padding-bottom:var(--space-3)}
-    .co__step{font-size:.8125rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--clay-700);margin:0}
-    .co__title{margin:.25rem 0 0;font-family:var(--font-display);font-weight:400;font-size:min(1.875rem,10vw);color:var(--fg);outline:none}
-    .co__campaign{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4)}
-    .co__campaign img{width:3.5rem;height:3.5rem;border-radius:var(--radius-input);object-fit:cover;background:var(--forest-100)}
-    .co__campaign p{margin:0}
-    .order{padding:var(--space-4);background:var(--surface);border-radius:var(--radius-card);box-shadow:inset 0 0 0 1px var(--border),var(--shadow-sm)}
-    .order__who{display:flex;align-items:center;gap:var(--space-3)}
-    .order__thumb{flex:none;width:2.75rem;height:2.75rem;border-radius:var(--radius-input);object-fit:cover;background:var(--forest-100)}
-    .order__whotext{flex:1 1 auto;min-width:0}
-    .order__title{font-family:var(--font-display);font-weight:400;font-size:1.25rem;color:var(--fg);margin:0}
-    .order__sub{font-size:.8125rem;color:var(--fg-muted);margin:0}
-    .order__rows{margin:var(--space-2) 0 0}
-    /* Label and amount share a line; at enlarged text the amount drops under the label (6rem basis keeps normal rows on one line). */
-    .order__row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--space-4);padding:.25rem 0}
-    .order__row dt{flex:1 1 6rem;min-width:0;color:var(--fg-body)}
-    .order__row dd{flex:0 1 auto;max-width:100%;margin:0 0 0 auto;font-weight:700;color:var(--fg);white-space:nowrap;text-align:right}
-    .order__row--total{margin-top:var(--space-2);padding-top:var(--space-3);border-top:1px solid var(--border)}
-    .order__row--total dt{font-weight:700;color:var(--fg)}
-    /* Young Serif's default digits are old-style (they sit at different heights); money must read as lining figures. */
-    .order__row--total dd{font-family:var(--font-display);font-weight:400;font-size:1.5rem;line-height:1.2;color:var(--forest-700);font-variant-numeric:lining-nums}
-    /* /js/checkout.js appends this to the total for a monthly gift. */
-    .cadence-suffix{display:inline-block;font:700 .875rem/1 var(--font-body);color:var(--fg-muted);margin-left:.25rem;font-variant-numeric:normal}
-    /* The total may break between the figure and "/mês" (never inside the figure). */
-    .order__row--total dd{white-space:normal}
-    .order__then{margin-top:.25rem;font-size:.9375rem;color:var(--fg-muted)}
-    .order__promise{display:flex;align-items:flex-start;gap:.4rem;margin-top:var(--space-3);font-size:.9375rem;font-weight:700;color:var(--forest-700)}
-    .order__promise .icon{width:1.125rem;height:1.125rem;margin-top:.1rem}
-    .field{margin-top:var(--space-4)}
-    .field label{display:block;margin-bottom:.35rem;font-size:.9375rem;font-weight:700;color:var(--fg)}
-    .input{display:block;width:100%;min-height:3.25rem;padding:.75rem .9rem;border:1.5px solid var(--border-strong);border-radius:var(--radius-input);background:var(--surface);color:var(--fg);font-size:1rem;line-height:1.3;box-sizing:border-box}
-    .input:focus{outline:none;border-color:var(--forest-700);box-shadow:0 0 0 4px var(--forest-100)}
-    .field-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
-    .pay-sep{display:flex;align-items:center;gap:var(--space-3);margin-top:var(--space-5);font-size:.9375rem;color:var(--fg-muted)}
-    .pay-sep::before,.pay-sep::after{content:"";flex:1;height:1px;background:var(--border-strong)}
-    .paybar{position:fixed;inset:auto 0 var(--kb) 0;z-index:20;display:flex;justify-content:center;pointer-events:none}
-    .paybar__inner{width:100%;max-width:var(--page-max);padding:var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -10px 24px -14px rgb(var(--ink-rgb)/.35),0 -1px 0 var(--border);pointer-events:auto}
-    html.kb-open .paybar__inner{padding-bottom:var(--space-3)}
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.5rem;padding:0 var(--space-5);border:0;border-radius:var(--radius-button);font-weight:700;font-size:1.0625rem;width:100%;cursor:pointer}
-    .btn--primary{background:var(--accent);color:var(--accent-on);box-shadow:0 2px 0 var(--accent-deep),var(--shadow-sm)}
-    @media(hover:hover) and (pointer:fine){.btn--primary:hover{background:var(--accent-hover)}}
-    .btn--primary:active{background:var(--accent-deep);transform:translateY(2px)}
-    .btn--primary:disabled{opacity:.45;cursor:not-allowed;transform:none}
-    .trust{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem var(--space-4);list-style:none;margin:var(--space-4) 0 0;padding:0;font-size:.8125rem;color:var(--fg-muted)}
-    .trust li{display:inline-flex;align-items:center;gap:.3rem}
-    .trust .icon{width:1rem;height:1rem;color:var(--forest-700)}
-    .protected{margin-top:var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius-card);background:var(--surface);box-shadow:inset 0 0 0 1px var(--border)}
-    .protected__head{display:flex;align-items:center;gap:.5rem;font-weight:700;color:var(--fg);font-size:.9375rem}
-    .protected__head .dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--success);flex:none}
-    .protected p{margin:.35rem 0 0;font-size:.8125rem;color:var(--fg-muted);line-height:1.45}
-    .legal{margin-top:var(--space-4);font-size:.8125rem;line-height:1.4;color:var(--fg-muted)}
-    .legal button{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--forest-700);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-    .foot{padding:var(--space-8) var(--gutter) var(--space-6);font-size:.9375rem;color:var(--fg-muted)}
-    .foot strong{color:var(--fg)}
-    .errorbox{margin-top:var(--space-3);padding:var(--space-3);border-radius:var(--radius-input);background:var(--danger-soft);color:var(--danger);font-size:.9375rem;font-weight:700}
-    /* "Try again" button that /js/checkout.js injects when Stripe cannot load. */
-    .errorbox button{display:block;width:100%;min-height:2.75rem;margin-top:var(--space-2);border:0;border-radius:var(--radius-button);background:var(--forest-700);color:#fff;font-weight:700;cursor:pointer}
-    .skeleton{padding:2.5rem 0;text-align:center;color:var(--fg-muted);font-size:.9375rem}
-    .spin{width:2rem;height:2rem;margin:0 auto var(--space-2);border-radius:50%;border:2px solid var(--forest-100);border-top-color:var(--forest-700);animation:rot 1s linear infinite}
     @keyframes rot{to{transform:rotate(360deg)}}
-    /* A real modal <dialog>: the page behind goes inert, Esc closes it, focus is trapped and restored (same as the campaign page). */
-    .legalbox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:1rem;border:0;background:transparent;color:var(--fg);z-index:9999;align-items:center;justify-content:center}
+    .opacity-25{opacity:.25}.opacity-75{opacity:.75}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:0;border-radius:var(--pill);font:700 16px/20px var(--font);text-decoration:none;text-align:center;cursor:pointer}
+    .btn--lime{background:var(--lime);color:var(--forest)}
+    .btn--lime:hover{background:var(--lime-hover)}
+    .btn--forest,.btn--primary{background:var(--forest);color:var(--lime)}
+    .btn--forest:hover,.btn--primary:hover{background:var(--forest-hover)}
+    .btn--outline{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--field-line)}
+    .btn--block{display:flex;width:100%}
+    .btn--primary:disabled{opacity:.45;cursor:not-allowed}
+    .textbtn{background:none;border:0;padding:0;color:var(--text);font:400 16px/24px var(--font);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+    .iconbtn{width:40px;height:40px;display:inline-grid;place-items:center;border:0;border-radius:var(--pill);background:none;color:var(--text);cursor:pointer;text-decoration:none}
+    .iconbtn:hover{background:var(--line)}
+    .brand{display:inline-flex;align-items:center;gap:6px;color:var(--forest);font:800 23px/1 var(--font);letter-spacing:-.03em;text-decoration:none}
+    .brand svg{width:26px;height:26px;color:var(--green)}
+    .brand b{font-weight:800;color:var(--green)}
+    .ring{position:relative;width:64px;height:64px;flex:none}
+    .ring svg{display:block;width:100%;height:100%}
+    .ring__track{fill:none;stroke:rgba(35,35,35,.05)}
+    .tk{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:4px;max-width:100%;white-space:nowrap;opacity:0;transform:translateY(10px)}
+    .tk__t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+    .tk .icon{width:16px;height:16px;stroke-width:2.2}
+    .toast{position:fixed;left:50%;bottom:24px;z-index:100;max-width:calc(100% - 32px);padding:12px 20px;border-radius:12px;background:#232323;color:#fff;font:400 14px/20px var(--font);transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+    .toast.is-on{opacity:1;transform:translate(-50%,0)}
+    /* checkout frame */
+    .co-hdr{position:relative;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 24px 0 16px;background:#fff}
+    .co-hdr__brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+    .co-hdr__backtxt{display:none}
+    .co-card{padding:24px 24px 35px;background:#fff}
+    .co-summary{text-align:center}
+    .co-summary .ring{display:none}
+    .co-title{margin:0}
+    .co-title__lead{display:block;font:700 16px/24px var(--font)}
+    .co-title__name{display:block;padding-top:0;font:700 var(--fs-heading-xl)/1.1 var(--font);letter-spacing:-.01em}
+    .co-label{margin:0;font:700 16px/24px var(--font)}
+    fieldset{padding:0;border:0;min-width:0}
+    legend{padding:0}
+    .amount{margin-top:24px}
+    .amount .co-label{margin-bottom:16px}
+    .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .tile{position:relative;width:100%;height:56px;padding:0;border:0;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 1px var(--field-line);color:var(--text);font:700 16px/20px var(--font);transition:background-color .15s ease,box-shadow .15s ease,color .15s ease;-webkit-tap-highlight-color:transparent;cursor:pointer}
+    .tile:hover{background:var(--line)}
+    .tile[aria-pressed="true"]{background:var(--forest);color:var(--lime)}
+    .tile__tag{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:2px;height:16px;padding:0 3px;border-radius:4px;background:var(--lime);color:var(--forest);font:700 10px/10px var(--font);text-transform:uppercase;letter-spacing:0;white-space:nowrap;pointer-events:none}
+    .amount-field{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 12px;border:1px solid var(--field-line);border-radius:12px;background:#fff;transition:box-shadow .15s ease,border-color .15s ease}
+    .amount-field:focus-within{border-color:var(--forest);box-shadow:0 0 0 1px var(--forest)}
+    .amount-field.has-err{border-color:var(--error);box-shadow:0 0 0 1px var(--error)}
+    .amount-field__cur{display:flex;flex-direction:column;align-items:flex-start;width:26px;flex:none}
+    .amount-field__sym{font:700 var(--fs-heading-lg)/1.5 var(--font)}
+    .amount-field__code{margin-top:0;font:700 14px/21px var(--font);text-transform:uppercase}
+    .amount-field input{flex:1;min-width:0;height:calc(var(--fs-display-md)*1.5);padding:0;border:0;outline:0;background:transparent;text-align:right;font:700 var(--fs-display-md)/1.5 var(--font);letter-spacing:-.02em;color:var(--text)}
+    .field-err,.form-err{margin-top:6px;font:400 14px/20px var(--font);color:var(--error)}
+    .field-err[hidden],.form-err[hidden]{display:none}
+    .form-err{margin:16px 0 0;padding:12px 16px;border-radius:12px;background:#fdecea}
+    .co-ticker{display:flex;align-items:center;gap:16px;margin-top:12px;min-height:32px}
+    .co-ticker[hidden]{display:none}
+    .co-ticker__text{position:relative;flex:1;height:20px;font:400 14px/20px var(--font)}
+    .co-ticker__x{width:29px;height:32px}
+    /* tip slider */
+    .tip{margin-top:32px}
+    .tip__copy{margin-top:16px;font:400 14px/20px var(--font);color:var(--muted)}
+    .tip__slider{--p:.5;position:relative;height:84px;margin-top:10px}
+    .tip__tooltip{position:absolute;top:0;left:calc(16px + var(--p)*(100% - 30px));transform:translateX(-75%);min-width:57px;height:40px;padding:8px;border-radius:4px;background:#fff;box-shadow:0 2px 6px rgba(35,35,35,.1);text-align:center;font:700 16px/24px var(--font);white-space:nowrap}
+    .tip__track{position:absolute;left:0;right:0;top:70px;height:4px;border-radius:4px;background:var(--chip);overflow:hidden}
+    .tip__fill{position:absolute;left:0;top:0;bottom:0;width:calc(100%*var(--p));background:var(--green);transition:background-color .2s ease}
+    .tip__seg{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/30 - 1px),#fff calc(100%/30 - 1px),#fff calc(100%/30))}
+    .tip__slider.is-idle .tip__fill{background:var(--card-line)}
+    .tip__slider input[type="range"]{position:absolute;left:0;right:0;top:62px;width:100%;height:20px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+    .tip__slider input[type="range"]::-webkit-slider-runnable-track{height:20px;background:transparent}
+    .tip__slider input[type="range"]::-moz-range-track{height:20px;background:transparent}
+    .tip__slider input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border:0;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(74,157,68,.22)}
+    .tip__slider input[type="range"]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(74,157,68,.22)}
+    .tip__slider.is-idle input[type="range"]::-webkit-slider-thumb{background:#b8b8b8;box-shadow:none}
+    .tip__slider.is-idle input[type="range"]::-moz-range-thumb{background:#b8b8b8;box-shadow:none}
+    .tip__slider input[type="range"]:focus-visible{outline:none}
+    .tip__slider input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--focus)}
+    .tip__custom{margin-top:16px}
+    .tip__linkrow{display:flex;justify-content:center;margin-top:13px}
+    .tip__link{font-size:14px;line-height:20px}
+    /* floating-label fields */
+    .f{position:relative;height:56px;margin-top:16px;border:1px solid var(--field-line);border-radius:12px;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+    .f:focus-within{border-color:var(--forest);box-shadow:0 0 0 1px var(--forest)}
+    .f.has-err{border-color:var(--error);box-shadow:0 0 0 1px var(--error)}
+    .f input,.f select{position:absolute;inset:0;width:100%;height:100%;padding:22px 16px 6px;border:0;border-radius:12px;outline:0;background:transparent;font:400 16px/24px var(--font);color:var(--text)}
+    .f label{position:absolute;left:16px;top:15px;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 16px/24px var(--font);color:var(--muted);pointer-events:none;transform-origin:left top;transition:transform .15s ease,top .15s ease}
+    .f input:focus + label,.f input:not(:placeholder-shown) + label{top:6px;transform:scale(.75)}
+    .f--prefix input{padding-left:32px}
+    .f--prefix label{left:32px}
+    .f__prefix{position:absolute;left:16px;top:22px;z-index:1;font:400 16px/24px var(--font)}
+    /* checkboxes */
+    input[type="checkbox"],input[type="radio"]{-webkit-appearance:none;appearance:none;flex:none;width:20px;height:20px;margin:0;background:#fff;cursor:pointer}
+    input[type="checkbox"]{border:2px solid var(--ctl);border-radius:4px;display:inline-grid;place-content:center}
+    input[type="checkbox"]:checked{background:var(--green);border-color:var(--green)}
+    input[type="checkbox"]:checked::after{content:"";width:10px;height:5px;margin-top:-2px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg)}
+    input[type="checkbox"]:focus-visible,input[type="radio"]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+    .chk-wrap{display:grid;gap:8px;margin-top:24px;padding:0 2px}
+    .chk{display:flex;align-items:flex-start;gap:2px}
+    .chk input{margin-top:2px}
+    .chk label{flex:0 1 auto;min-width:0;padding-left:16px;cursor:pointer;font:400 16px/24px var(--font)}
+    .chk__info{flex:none;align-self:center;width:40px;height:40px;margin:-8px 0;color:var(--muted)}
+    .chk__info .icon{width:24px;height:24px;stroke-width:1.5}
+    .pop{position:fixed;left:0;top:0;z-index:1000;width:240px;box-sizing:border-box;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease-in-out,visibility 0s linear .25s}
+    .pop.is-open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s ease-in-out}
+    .pop__in{position:relative;display:flex;align-items:flex-start;padding:16px;border-radius:8px;background:#232323;color:#fff;font:400 16px/24px var(--font);text-align:left}
+    .pop__in::after{content:"";position:absolute;left:var(--ax,50%);bottom:-7px;width:16px;height:16px;background:#232323;border-radius:0 0 3px 0;transform:translateX(-50%) rotate(45deg)}
+    .pop--below .pop__in::after{bottom:auto;top:-7px;border-radius:3px 0 0 0}
+    .pop__txt{flex:1;min-width:0}
+    .pop__txt button{padding:0;border:0;background:none;font:inherit;color:#fff;text-decoration:underline;cursor:pointer}
+    .pop__x{flex:none;display:grid;place-items:center;width:24px;height:40px;margin:-8px 0;padding:0;border:0;border-radius:12px;background:none;color:#fff;cursor:pointer}
+    .pop__x .icon{stroke-width:1.5}
+    /* payment */
+    .pay{margin-top:34px}
+    .paywrap{margin-top:15px}
+    #payment-element{background:#fff}
+    .skeleton{padding:40px 0;text-align:center;color:var(--muted);font-size:14px}
+    .spin{width:32px;height:32px;margin:0 auto 8px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--forest);animation:rot 1s linear infinite}
+    .errorbox{margin-top:16px;padding:12px 16px;border-radius:12px;background:#fdecea;color:var(--error);font-size:14px;line-height:20px;font-weight:700}
+    .errorbox button{display:block;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:var(--pill);background:var(--forest);color:var(--lime);font-weight:700;cursor:pointer}
+    .pp-slot{margin-bottom:8px}
+    .pp-sep{display:flex;align-items:center;gap:8px;margin:12px 0;font-size:13px;font-weight:700;color:var(--muted)}
+    .pp-sep::before,.pp-sep::after{content:"";flex:1;height:1px;background:var(--card-line)}
+    .pp-fields{display:grid;gap:10px}
+    .pp-fields>div,.pp-fields__row>div{min-height:44px;border-radius:12px}
+    .pp-fields__row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .co-rule{height:1px;margin-top:24px;background:var(--line)}
+    .sum{margin-top:24px}
+    .sum__list{margin-top:16px}
+    .sum__row{display:flex;justify-content:space-between;gap:16px;margin-bottom:8px;color:var(--muted)}
+    .sum__row--total{margin:12px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--text)}
+    .sum__row dd{margin:0}
+    .pay-btn{display:flex;align-items:center;justify-content:center;width:100%;height:50px;margin-top:32px;padding:0 24px;border:0;border-radius:var(--pill);background:var(--forest);color:var(--lime);font:700 16px/20px var(--font);transition:background-color .15s ease,opacity .15s ease;cursor:pointer}
+    .pay-btn:hover{background:var(--forest-hover)}
+    .pay-btn[disabled]{opacity:.65;cursor:progress}
+    .legal{margin-top:24px;font:400 14px/20px var(--font);color:var(--muted)}
+    .legal button{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--forest);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+    .guarantee{display:grid;grid-template-columns:40px 1fr;column-gap:16px;margin-top:25px}
+    .guarantee > .icon{width:40px;height:40px;color:var(--forest);stroke-width:1.5}
+    .guarantee h3{margin:0;font:700 16px/24px var(--font)}
+    .guarantee p{margin-top:5px;font:400 14px/21px var(--font);color:var(--muted)}
+    .guarantee button{padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+    /* legal dialog */
+    .legalbox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;background:transparent;color:var(--text);z-index:9999}
     .legalbox:not([open]){display:none}
-    .legalbox[open]{display:flex}
-    .legalbox::backdrop{background:rgb(var(--ink-rgb)/.55)}
-    .legalbox__head h3{outline:none}
-    .legalbox__card{background:var(--surface);border-radius:var(--radius-card);max-width:34rem;width:100%;max-height:85dvh;display:flex;flex-direction:column;overflow:hidden}
-    .legalbox__head{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid var(--border)}
-    .legalbox__body{padding:1rem 1.25rem;overflow-y:auto;font-size:.9375rem}
-    .legalbox__body h4{color:var(--fg);margin:1rem 0 .25rem}
+    .legalbox[open]{display:flex;align-items:center;justify-content:center}
+    .legalbox::backdrop{background:rgba(35,35,35,.55)}
+    .legalbox__card{background:#fff;border-radius:24px;max-width:544px;width:100%;max-height:85dvh;display:flex;flex-direction:column;overflow:hidden}
+    .legalbox__head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+    .legalbox__head h3{font:700 20px/24px var(--font);outline:none}
+    .legalbox__body{padding:16px 20px;overflow-y:auto;font-size:14px;line-height:20px}
+    .legalbox__body h4{margin:16px 0 4px}
     .legalbox__body h4:first-child{margin-top:0}
-    /* Success screen (injected into #checkout-card by the inline script below) */
-    .thanks{text-align:center;padding:2rem 1.5rem}
-    .thanks__icon{width:4.5rem;height:4.5rem;margin:0 auto 1rem;border-radius:50%;background:var(--forest-100);display:grid;place-items:center;color:var(--forest-700)}
-    .thanks__title{font-family:var(--font-display);font-weight:400;font-size:min(2.25rem,12vw);color:var(--fg);margin:0;outline:none}
-    .thanks__lead{margin-top:.5rem;color:var(--fg-body)}
-    .offer{margin-top:1.25rem;padding:1.25rem;border-radius:var(--radius-card);background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent-deep);text-align:center}
-    .offer h2{font-family:var(--font-display);font-weight:400;font-size:1.25rem;color:var(--fg);margin:0 0 .5rem}
-    .offer p{font-size:.9375rem;color:var(--fg-body);margin:.25rem 0;text-wrap:balance}
-    .offer .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.5rem,1fr));gap:.5rem;margin:1rem 0 .75rem}
-    .share{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(7rem,calc((100% - .5rem) / 2 - .5px)),1fr));gap:.5rem;margin-top:1rem}
-    .share a{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:3rem;border-radius:var(--radius-button);background:var(--surface);color:var(--forest-700);box-shadow:inset 0 0 0 1.5px var(--border-strong);font-weight:700;font-size:.9375rem;text-decoration:none}
-    .thanks .btn{margin-top:var(--space-4)}
-    .thanks__lead strong{color:var(--forest-700);font-variant-numeric:lining-nums}
-    @media(min-width:34rem){:root{--page-max:40rem;--gutter:1.5rem}.page{max-width:34rem}}
-    @media(min-width:48rem){
-      .paybar{position:static;display:block}
-      .paybar__inner{max-width:none;margin-top:1.25rem;padding:0;background:none;box-shadow:none}
-      body{padding-bottom:0}
-      .co__title{font-size:2.25rem}
+    /* success screens (built by the inline script into #checkout-card) */
+    .thanks{padding-top:24px;text-align:center;outline:none}
+    .thanks__icon,.thanks__badge{width:64px;height:64px;margin:0 auto 16px;display:grid;place-items:center;border-radius:50%;background:var(--lime);color:var(--forest)}
+    .thanks__title{font:800 28px/31px var(--font);letter-spacing:-.012em;outline:none}
+    .thanks__lead{margin-top:8px;color:var(--muted)}
+    .thanks__lead strong{color:var(--text)}
+    .offer{margin-top:24px;padding:24px;border-radius:24px;background:var(--line);text-align:center}
+    .offer h2{font:700 20px/24px var(--font);margin:0 0 8px}
+    .offer p{font-size:14px;line-height:20px;color:var(--muted);margin:4px 0}
+    .offer .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin:16px 0 12px}
+    .share{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px}
+    .share a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:var(--pill);background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--field-line);font-weight:700;font-size:14px;text-decoration:none}
+    .protected{margin-top:24px;padding:16px;border-radius:16px;background:var(--line);text-align:left}
+    .protected__head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
+    .protected p{margin:6px 0 0;font-size:14px;line-height:20px;color:var(--muted)}
+    @media(min-width:768px){
+      body.page-checkout{background:var(--line)}
+      .co-hdr{height:80px;padding:0 max(24px,calc((100% - 1104px)/2))}
+      .co-hdr__back{display:none}
+      .co-hdr__backtxt{display:inline-flex;align-items:center;gap:0;color:var(--text);text-decoration:none;font:400 14px/20px var(--font)}
+      .co-hdr__backtxt:hover{text-decoration:underline}
+      .tip__tooltip{left:calc(16px + var(--p)*100%)}
+      .tip__linkrow{justify-content:flex-start;margin-top:10px}
+      .co-card{width:655px;max-width:calc(100% - 32px);margin:24px auto 32px;padding:32px 48px 64px;border-radius:40px}
+      .co-summary{display:flex;align-items:flex-start;gap:24px;text-align:left}
+      .co-summary .ring{display:block;margin-top:0;flex:none}
+      .co-title{min-width:0;padding-bottom:18px}
+      .amount{margin-top:24px}
+      .tiles{grid-template-columns:repeat(6,1fr)}
     }
-    @media(min-width:64rem){
-      .page{max-width:66rem}
-      .co__grid{display:grid;grid-template-columns:minmax(0,1fr) 22rem;column-gap:3.5rem;align-items:start}
-      .co__head{grid-column:1;grid-row:1}
-      .pay{grid-column:1;grid-row:2;max-width:34rem}
-      .order{grid-column:2;grid-row:1/span 2;position:sticky;top:1.5rem}
-    }
-    /* Windows High Contrast (forced-colors) discards box-shadow and author colours. The upsell chips mark the chosen amount with a
-       border colour, which would then vanish, so use border width and system colours instead. Nothing outside forced-colors changes. */
-    @media(forced-colors:active){
-      .upsell-chip{border:2px solid ButtonText!important}
-      .upsell-chip[aria-pressed="true"]{border:4px solid Highlight!important}
-      .btn--primary{border:2px solid ButtonText}
-      .btn--primary:disabled{border-color:GrayText;color:GrayText}
-      /* The text fields keep their real border, but their focus ring is a box-shadow with outline:none. */
-      .input:focus{outline:3px solid Highlight;outline-offset:2px}
-    }
+    @media(min-width:768px) and (max-width:860px){.co-card{padding-inline:32px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    @media(forced-colors:active){.tile,.pay-btn,.btn{border:2px solid ButtonText}.tile[aria-pressed="true"]{border:4px solid Highlight}.f{border:2px solid ButtonText}}
   </style>
 </head>
-<body class="checkout" data-checkout-version="pt">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.2c0 4.6-2.9 8.1-7 9.8-4.1-1.7-7-5.2-7-9.8V6l7-3z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.6 4.6L19 7.6"/></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m5 8.5 7 5 7-5"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
-  <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.3 6.3a4.5 4.5 0 0 1 6.4 0l1.3 1.3 1.3-1.3a4.5 4.5 0 1 1 6.4 6.4L12 20.4l-7.7-7.7a4.5 4.5 0 0 1 0-6.4z"/></symbol>
+<body class="page-checkout checkout" data-checkout-version="pt">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-heart-hand" viewBox="0 0 24 24"><path d="M12 11.2c-1.5-2.7-5-1.4-3.9 1.2.6 1.3 2.4 2.4 3.9 3.5 1.5-1.1 3.3-2.2 3.9-3.5 1.1-2.6-2.4-3.9-3.9-1.2z"/><path d="M2.5 15.5H6l3.2 1.6h4.3a1.5 1.5 0 0 1 0 3H9.2"/><path d="M13.5 19.6l5.2-2.6a1.7 1.7 0 0 1 2 2.7L15 22H7.5L2.5 19.8"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></symbol>
 </defs></svg>
 
-<div class="page fade-up">
-  <header class="topbar">
-    <button class="back" type="button" onclick="window.location.href='<%= typeof campaignOrigin !== 'undefined' && campaignOrigin ? campaignOrigin : '/' %>'"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg><span>Voltar</span></button>
-    <span class="chip"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Seguro</span>
+<div class="co">
+  <header class="co-hdr">
+    <a class="iconbtn co-hdr__back" href="<%= typeof campaignOrigin !== 'undefined' && campaignOrigin ? campaignOrigin : '/' %>" aria-label="Voltar ao apelo"><svg class="icon"><use href="#i-chev-l"/></svg></a>
+    <a class="co-hdr__backtxt" href="<%= typeof campaignOrigin !== 'undefined' && campaignOrigin ? campaignOrigin : '/' %>"><svg class="icon icon--sm"><use href="#i-chev-l"/></svg>Apelo</a>
+    <a class="brand co-hdr__brand" href="<%= typeof campaignOrigin !== 'undefined' && campaignOrigin ? campaignOrigin : '/' %>" aria-label="HopeRise PT, voltar ao apelo"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg><span>Hope<b>Rise</b>&nbsp;PT</span></a>
   </header>
 
-  <main class="co" id="main">
-    <div class="co__grid" id="co-grid">
-      <div class="co__head">
-        <p class="co__step">Passo 2 de 2</p>
-        <h1 class="co__title" id="co-title"><%= L.title %></h1>
+  <main class="co-page">
+    <div class="co-card" id="checkout-card">
+
+      <div class="co-summary">
+        <div class="ring" data-ring data-pct="<%= ringPct %>"></div>
+        <h1 class="co-title">
+          <span class="co-title__lead">Faça o seu donativo para</span>
+          <span class="co-title__name"><%= campTitle %></span>
+        </h1>
       </div>
 
-      <div id="checkout-card" style="display:contents">
-      <aside class="order" id="order" aria-labelledby="order-title">
-        <%# The photo is decoration; the heading names who is being supported and is what aria-labelledby points at, so it is always rendered. %>
-        <div class="order__who">
-          <% if (campaignDisplay && campaignDisplay.image) { %>
-          <img class="order__thumb" src="<%= campaignDisplay.image %>" alt="" width="56" height="56" decoding="async">
-          <% } %>
-          <div class="order__whotext">
-            <h2 class="order__title" id="order-title">Está a apoiar a <%= who %></h2>
-            <p class="order__sub"><%= L.subtitle %></p>
+      <form id="donate-form" novalidate autocomplete="off">
+
+        <fieldset class="amount">
+          <legend class="co-label">Escolha o seu donativo</legend>
+          <ul class="tiles" id="tiles">
+            <% [10,20,25,50,100,250].forEach(function(v){ %>
+            <li><button type="button" class="tile" data-v="<%= v %>" aria-pressed="<%= parseFloat(donationAmount) === v ? 'true' : 'false' %>">€<%= v %><% if (v === 25) { %><span class="tile__tag">Sugerido</span><% } %></button></li>
+            <% }); %>
+          </ul>
+          <div class="amount-field" id="amount-field">
+            <span class="amount-field__cur" aria-hidden="true"><span class="amount-field__sym">€</span><span class="amount-field__code">EUR</span></span>
+            <input id="amount" name="amount" type="text" inputmode="decimal" autocomplete="off" aria-label="Valor do donativo em euros" aria-describedby="amount-err">
           </div>
-        </div>
-        <dl class="order__rows">
-          <div class="order__row"><dt><%= L.contributionLabel %><% if (typeof cadence !== 'undefined' && cadence === 'monthly') { %> <%= L.perMonth || '/ mês' %><% } %></dt><dd><%= formattedDonation %></dd></div>
-          <% if (showFeeBreakdown) { %>
-          <div class="order__row"><dt><%= L.feeLabel %></dt><dd><%= formattedFee %></dd></div>
-          <% } %>
-          <div class="order__row order__row--total"><dt><%= L.totalLabel %><% if (typeof cadence !== 'undefined' && cadence === 'monthly') { %> hoje<% } %></dt><dd class="text-2xl font-bold text-brand-primary"><%= formattedTotal %></dd></div>
-        </dl>
-        <% if (typeof cadence !== 'undefined' && cadence === 'monthly') { %>
-        <p class="order__then" id="cadence-checkout-note"><%= L.monthlyNote || 'Monthly gift · cancel anytime' %></p>
-        <% } %>
-        <p class="order__promise"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>100% do seu donativo vai para o tratamento. A gorjeta, se a escolheu, é separada.</span></p>
-      </aside>
+          <p class="field-err" id="amount-err" hidden></p>
+        </fieldset>
 
-      <form class="pay" id="pay-form" novalidate>
-        <div class="field">
-          <label for="billing-name"><%= L.fullName %></label>
-          <input class="input" type="text" id="billing-name" value="<%= typeof donorName !== 'undefined' ? donorName : '' %>" placeholder="<%= L.namePlaceholder %>" autocomplete="name">
-        </div>
-        <div class="field">
-          <label for="billing-email"><%= L.email %></label>
-          <input class="input" type="email" id="billing-email" value="<%= donor.email || '' %>" placeholder="voce@exemplo.pt" autocomplete="email">
+        <div class="co-ticker" id="co-ticker">
+          <svg class="icon" aria-hidden="true"><use href="#i-heart-hand"/></svg>
+          <div class="co-ticker__text" id="co-ticker-text" aria-hidden="true"></div>
+          <button class="iconbtn co-ticker__x" id="co-ticker-x" type="button" aria-label="Ocultar donativos recentes"><svg class="icon icon--sm"><use href="#i-x"/></svg></button>
         </div>
 
-        <div class="pay-sep"><span><%= L.paymentMethod %></span></div>
-
-        <div id="payment-element-wrapper">
-          <div id="payment-loading" class="skeleton">
-            <div class="spin"></div>
-            <p><%= L.loading %></p>
+        <section class="tip" aria-labelledby="tip-h">
+          <h2 class="co-label" id="tip-h">Gorjeta para os serviços da HopeRise</h2>
+          <p class="tip__copy">A HopeRise não cobra comissão sobre os fundos clínicos: 100% do seu donativo vai para o tratamento da Mariana. Apenas a taxa de transação é deduzida de cada donativo. Isto é possível através de gorjetas opcionais dos dadores:</p>
+          <div class="tip__slider is-idle" id="tip-slider">
+            <div class="tip__tooltip" id="tip-tooltip" aria-hidden="true">15%</div>
+            <div class="tip__track"><div class="tip__fill"></div><div class="tip__seg"></div></div>
+            <input type="range" id="tip-range" min="0" max="30" step="0.5" value="15" aria-label="Gorjeta, em percentagem do seu donativo">
           </div>
-          <% if (paymentProcessor === 'stripe') { %>
-          <div id="payment-element"></div>
-          <% } else { %>
-          <div id="apple-pay-container" class="pp-slot"></div>
-          <div id="google-pay-container" class="pp-slot"></div>
-          <div id="paypal-button-container" class="pp-slot"></div>
-          <div id="venmo-button-container" class="pp-slot"></div>
-          <div class="pp-sep"><span>ou pague com cartão</span></div>
-          <div class="pp-fields">
-            <div id="card-name-field"></div>
-            <div id="card-number-field"></div>
-            <div class="pp-fields__row">
-              <div id="card-expiry-field"></div>
-              <div id="card-cvv-field"></div>
+          <div class="tip__custom" id="tip-custom" hidden>
+            <div class="f f--prefix">
+              <span class="f__prefix" aria-hidden="true">€</span>
+              <input id="tip-custom-input" type="text" inputmode="decimal" autocomplete="off" placeholder=" " aria-describedby="tip-err">
+              <label for="tip-custom-input">Valor da gorjeta</label>
+            </div>
+            <p class="field-err" id="tip-err" hidden></p>
+          </div>
+          <div class="tip__linkrow"><button class="textbtn tip__link" id="tip-mode" type="button" aria-pressed="false">Introduzir gorjeta personalizada</button></div>
+        </section>
+
+        <section class="pay" aria-labelledby="pay-h">
+          <h2 class="co-label" id="pay-h"><%= L.paymentMethod %></h2>
+          <div class="f"><input id="billing-name" type="text" autocomplete="name" placeholder=" " value="<%= typeof donorName !== 'undefined' ? donorName : '' %>"><label for="billing-name"><%= L.fullName %></label></div>
+          <div class="f"><input id="billing-email" type="email" inputmode="email" autocomplete="email" placeholder=" " value="<%= donor.email || '' %>"><label for="billing-email"><%= L.email %></label></div>
+
+          <div class="paywrap" id="payment-element-wrapper">
+            <div id="payment-loading" class="skeleton">
+              <div class="spin"></div>
+              <p><%= L.loading %></p>
+            </div>
+            <% if (paymentProcessor === 'stripe') { %>
+            <div id="payment-element"></div>
+            <% } else { %>
+            <div id="apple-pay-container" class="pp-slot"></div>
+            <div id="google-pay-container" class="pp-slot"></div>
+            <div id="paypal-button-container" class="pp-slot"></div>
+            <div id="venmo-button-container" class="pp-slot"></div>
+            <div class="pp-sep"><span>ou pague com cartão</span></div>
+            <div class="pp-fields">
+              <div id="card-name-field"></div>
+              <div id="card-number-field"></div>
+              <div class="pp-fields__row">
+                <div id="card-expiry-field"></div>
+                <div id="card-cvv-field"></div>
+              </div>
+            </div>
+            <% } %>
+          </div>
+
+          <div id="payment-error" class="hidden errorbox" role="alert"></div>
+        </section>
+
+        <div class="chk-wrap">
+          <div class="chk">
+            <input type="checkbox" id="checkout-optional-anonymous" name="anonymous"<%= donor.guest ? ' checked' : '' %>>
+            <label for="checkout-optional-anonymous">Não mostrar o meu nome publicamente neste apelo.</label>
+            <button class="iconbtn chk__info" type="button" aria-label="Dúvidas sobre doar anonimamente?" aria-controls="anon-pop" aria-expanded="false"><svg class="icon icon--sm"><use href="#i-info"/></svg></button>
+            <div class="pop" id="anon-pop" role="status">
+              <div class="pop__in">
+                <div class="pop__txt">Ao assinalar esta opção, aparece como “Anónimo” para os outros dadores e o seu nome não é ligado publicamente ao donativo. A organizadora e a clínica podem mesmo assim receber os dados necessários ao recibo, como descrito na <button type="button" onclick="showLegalModal('privacy')">Política de Privacidade</button>.</div>
+                <button class="pop__x" type="button" aria-label="Fechar"><svg class="icon"><use href="#i-x"/></svg></button>
+              </div>
             </div>
           </div>
-          <% } %>
         </div>
 
-        <div id="payment-error" class="hidden errorbox" role="alert"></div>
+        <div class="co-rule"></div>
 
-        <div class="paybar" id="paybar">
-          <div class="paybar__inner">
-            <button id="submit-payment" type="button" disabled
-              class="btn btn--primary"
-              data-paytext="<%= L.pay %> <%= formattedTotal %>"
-              data-processing="<%= L.processing %>">
-              <svg id="payment-spinner" class="hidden animate-spin" style="width:1.25rem;height:1.25rem" viewBox="0 0 24 24" fill="none">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-              </svg>
-              <svg class="icon" aria-hidden="true" style="width:1rem;height:1rem"><use href="#i-lock"/></svg>
-              <span id="btn-text"><%= L.pay %> <%= formattedTotal %></span>
-            </button>
+        <section class="sum" aria-labelledby="sum-h">
+          <h2 class="co-label" id="sum-h">O seu donativo</h2>
+          <dl class="sum__list">
+            <div class="sum__row"><dt>O seu donativo</dt><dd id="sum-don"><%= formattedDonation %></dd></div>
+            <div class="sum__row"><dt>Gorjeta HopeRise</dt><dd id="sum-tip"><%= formattedFee %></dd></div>
+            <div class="sum__row sum__row--total"><dt>Total devido hoje</dt><dd id="sum-total"><%= formattedTotal %></dd></div>
+          </dl>
+        </section>
+
+        <p class="form-err" id="form-err" role="alert" hidden></p>
+
+        <button class="pay-btn" id="submit-payment" type="button" disabled
+          data-paytext="<%= L.pay %> <%= formattedTotal %>"
+          data-processing="<%= L.processing %>">
+          <svg id="payment-spinner" class="hidden animate-spin" style="width:1.25rem;height:1.25rem" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+          </svg>
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg>
+          <span id="btn-text"><%= L.pay %> <%= formattedTotal %></span>
+        </button>
+
+        <p class="legal consent-line"><%= L.consent %> ‘<span id="legal-action"><%= L.pay %></span>’, concorda com os <button type="button" onclick="showLegalModal('terms')"><%= L.terms %></button> e a <button type="button" onclick="showLegalModal('privacy')"><%= L.privacy %></button> da HopeRise. Conheça também a <button type="button" onclick="showLegalModal('refund')">Política de Reembolso</button>.</p>
+
+        <div class="co-rule"></div>
+
+        <div class="guarantee">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+          <div>
+            <h3>A HopeRise protege o seu donativo</h3>
+            <p>Os fundos ficam numa conta fiduciária segregada e são pagos diretamente à clínica, contra faturas verificadas. Se fez um contributo por engano, peça reembolso total em 14 dias. <button type="button" onclick="showLegalModal('escrow')">Ver a Garantia de Custódia Clínica.</button></p>
           </div>
         </div>
-
-        <div class="protected">
-          <p class="protected__head"><span class="dot live-dot" aria-hidden="true"></span><svg class="icon" aria-hidden="true" style="width:1rem;height:1rem;color:var(--forest-700)"><use href="#i-shield"/></svg><%= L.protectedTitle %></p>
-          <p><%= paymentProcessor === 'paypal' ? L.protectedDesc.replace(/Stripe/g, 'PayPal') : L.protectedDesc %></p>
-        </div>
-
-        <ul class="trust">
-          <li><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><%= L.secure %></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><%= L.ssl %></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Recibo por e-mail</li>
-          <li><%= paymentProcessor === 'paypal' ? L.poweredBy.replace(/Stripe/g, 'PayPal') : L.poweredBy %></li>
-        </ul>
-
-        <p class="legal consent-line"><%= L.consent %> <button type="button" onclick="showLegalModal('terms')"><%= L.terms %></button>, <button type="button" onclick="showLegalModal('privacy')"><%= L.privacy %></button> <%= L.and %> <button type="button" onclick="showLegalModal('refund')">Política de Reembolso</button>.</p>
       </form>
-      </div>
+
     </div>
   </main>
-
-  <footer class="foot">
-    <p><strong>HopeRise PT</strong> — plataforma de apelos médicos verificados.</p>
-  </footer>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr-only" id="co-status" role="status" aria-live="polite"></div>
 
 <dialog class="legalbox" id="legal-modal" aria-labelledby="legal-modal-title">
   <div class="legalbox__card">
     <div class="legalbox__head">
-      <h3 id="legal-modal-title" tabindex="-1" style="font-family:var(--font-display);margin:0"></h3>
-      <button type="button" onclick="closeLegalModal()" aria-label="Fechar" style="display:grid;place-items:center;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:var(--surface-sunk);cursor:pointer"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <h3 id="legal-modal-title" tabindex="-1"></h3>
+      <button class="iconbtn" type="button" onclick="closeLegalModal()" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="legalbox__body" id="legal-modal-body" tabindex="0" role="region" aria-labelledby="legal-modal-title"></div>
   </div>
@@ -379,7 +461,8 @@
   const legalTexts = {
     terms: { title: 'Termos de Utilização', body: '<h4>1. Natureza e Âmbito da Plataforma</h4><p>A HopeRise PT funciona como um registo verificado de apelos médicos, ligando dadores a doentes com necessidade clínica documentada de tratamentos não disponíveis ou não financiados pelo serviço nacional de saúde. A HopeRise não é uma instituição de caridade, hospital ou prestador médico. Todos os apelos passam por verificação clínica independente antes da publicação.</p><h4>2. Obrigações dos Dadores</h4><p>Ao contribuir, confirma que tem pelo menos 18 anos e que o meio de pagamento utilizado é seu ou que tem autorização expressa do titular. Os contributos são voluntários e não reembolsáveis, exceto conforme a Política de Reembolso. Os donativos recorrentes podem ser cancelados a qualquer momento.</p><h4>3. Desembolso dos Fundos</h4><p>Os fundos são mantidos numa conta fiduciária segregada e pagos diretamente contra faturas hospitalares proforma emitidas pelo prestador clínico designado. Nenhum valor é entregue à doente, à família ou a intermediários. A HopeRise não retém qualquer percentagem dos fundos clínicos angariados.</p><h4>4. Contributo de Manutenção da Plataforma</h4><p>No pagamento pode ser sugerida uma gorjeta opcional de manutenção da plataforma. Este contributo está claramente separado do fundo clínico e suporta custos operacionais, incluindo processamento de pagamentos, alojamento, comunicações com dadores e divulgação para que o apelo chegue a mais apoiantes.</p><h4>5. Norma de Verificação dos Apelos</h4><p>Cada apelo publicado inclui documentação verificada face a: (a) registos hospitalares de diagnóstico originais, (b) confirmação do médico ou especialista assistente identificado, (c) plano de tratamento emitido pela instituição de destino e (d) documentação de custos segundo a tabela de honorários aplicável (p. ex. GOÄ alemã ou referência tarifária do SNS).</p><h4>6. Limitação de Responsabilidade</h4><p>A HopeRise PT facilita apelos verificados mas não garante qualquer resultado médico específico. Os resultados dependem do prestador clínico e das circunstâncias individuais da doente. A HopeRise não responde por decisões clínicas da instituição de tratamento.</p><h4>7. Lei Aplicável</h4><p>Estes termos regem-se pelas leis de Portugal. Qualquer litígio será submetido à jurisdição exclusiva dos tribunais portugueses.</p>' },
     privacy: { title: 'Política de Privacidade', body: '<h4>1. Responsável pelo Tratamento</h4><p>A HopeRise PT é a responsável pelo tratamento dos dados pessoais recolhidos através desta plataforma. Estamos empenhados em proteger a sua privacidade nos termos do Regulamento Geral sobre a Proteção de Dados (RGPD) da UE.</p><h4>2. Dados que Recolhemos</h4><p>Recolhemos apenas os dados necessários para processar o seu contributo e manter a sua conta de dador: nome, endereço de e-mail, dados do cartão (processados e tokenizados pelo nosso processador de pagamentos certificado PCI DSS Nível 1) e preferências de apresentação opcionais. Não armazenamos números de cartão nos nossos servidores.</p><h4>3. Como Utilizamos os Seus Dados</h4><p>Os seus dados são utilizados para: (a) processar e emitir recibo do contributo, (b) gerir calendários de donativos recorrentes, (c) enviar atualizações da campanha que tenha autorizado e (d) cumprir obrigações financeiras e antifraude. Não vendemos nem cedemos os seus dados pessoais a terceiros para fins de marketing.</p><h4>4. Donativos Anónimos</h4><p>Se escolher a opção de contributo anónimo, o seu nome não aparecerá em nenhuma parte pública da campanha. Os seus dados serão mantidos internamente para conformidade financeira e recibos, sem divulgação pública.</p><h4>5. Conservação de Dados</h4><p>Os registos de transações são conservados durante 7 anos conforme exigido pela Autoridade Tributária. As preferências de comunicação e dados de conta são mantidos até pedir a eliminação, procedendo-se então ao apagamento de todos os registos não exigidos por lei no prazo de 30 dias.</p><h4>6. Os Seus Direitos</h4><p>Nos termos do RGPD, tem direito a: aceder aos seus dados, retificar dados inexatos, pedir o apagamento (quando legalmente permitido), limitar o tratamento, portabilidade e oposição. Para exercer estes direitos, contacte-nos através de support@hoperise.uk.</p><h4>7. Segurança dos Pagamentos</h4><p>Todas as transações são encriptadas via TLS 1.3 (256 bits) e processadas por entidade certificada PCI DSS Nível 1. Os dados do cartão são tokenizados no ponto de entrada e nunca tocam os nossos servidores. Realizamos auditorias de segurança regulares.</p>' },
-    refund: { title: 'Política de Reembolso', body: '<h4>1. Contributos Únicos</h4><p>Se fez um contributo por engano ou foi cobrado um valor incorreto, pode pedir reembolso total em 14 dias via support@hoperise.uk com o recibo ou referência. Os reembolsos são processados para o meio original em 5-10 dias úteis.</p><h4>2. Cancelamento de Donativos Recorrentes</h4><p>Os donativos mensais podem ser cancelados a qualquer momento com efeito imediato, sem novos débitos, pela ligação no recibo mensal ou junto do apoio. Valores já processados não são reembolsáveis, salvo dentro da janela de 14 dias do débito mais recente.</p><h4>3. Gorjeta de Manutenção</h4><p>A gorjeta opcional é tratada como transação separada e segue a mesma janela de reembolso de 14 dias, podendo ser reembolsada independentemente do contributo clínico.</p><h4>4. Casos sem Reembolso</h4><p>Não há reembolso de contributos já pagos contra fatura hospitalar verificada. Nesses casos aplicam-se as regras da Garantia de Custódia Clínica.</p><h4>5. Resolução de Litígios</h4><p>Se não ficar satisfeito com um pedido de reembolso, pode recorrer ao provedor independente do dador via ombudsman@hoperise.uk. Respondemos a todos os recursos em 10 dias úteis.</p>' }
+    escrow: { title: 'Garantia de Custódia Clínica', body: '<h4>1. Governação Fiduciária Dedicada</h4><p>Cada euro angariado para a Mariana destina-se exclusivamente ao seu plano clínico aprovado no Immun-Onkologisches Zentrum Köln (IOZK), Alemanha. Os fundos cobrem: síntese da vacina de células dendríticas IO-VAC, radioterapia de feixe de protões estereotáxica, sessões de hipertermia e monitorização clínica e imagiológica associada.</p><h4>2. Verificação de Faturas Proforma</h4><p>Nenhum pagamento ocorre sem fatura hospitalar proforma emitida pelo IOZK segundo a tabela de honorários médicos alemã (GOÄ), conferida face aos registos da doente e ao orçamento clínico aprovado publicado nesta página.</p><h4>3. Pagamento Direto ao Hospital</h4><p>Os fundos são transferidos diretamente da conta fiduciária segregada para a conta hospitalar designada do IOZK. Em nenhum momento são entregues à doente, familiares ou intermediários não clínicos.</p><h4>4. Excedente e Insuficiência</h4><p>Se o apelo ultrapassar o objetivo, o excedente destina-se a monitorização prolongada e avaliações imunológicas pós-tratamento. Se o objetivo não for atingido, os fundos aplicam-se às componentes prioritárias definidas pela equipa clínica.</p><h4>5. Cancelamento do Tratamento</h4><p>Se o tratamento não puder avançar, os fundos permanecem protegidos: os dadores são notificados em 14 dias e os valores são reafectos a uma via alternativa aprovada ou disponibilizados para reembolso mediante pedido.</p><h4>6. Relatórios de Transparência</h4><p>As atualizações são publicadas nesta página após cada marco clínico relevante, com estado do tratamento e resumos da aplicação dos fundos.</p>' },
+    refund: { title: 'Política de Reembolso', body: '<h4>1. Contributos Únicos</h4><p>Se fez um contributo por engano ou foi cobrado um valor incorreto, pode pedir reembolso total em 14 dias via support@hoperise.uk com o recibo ou referência. Os reembolsos são processados para o meio original em 5-10 dias úteis.</p><h4>2. Gorjeta de Manutenção</h4><p>A gorjeta opcional segue a mesma janela de reembolso de 14 dias, podendo ser reembolsada independentemente do contributo clínico.</p><h4>3. Casos sem Reembolso</h4><p>Não há reembolso de contributos já pagos contra fatura hospitalar verificada. Nesses casos aplicam-se as regras da Garantia de Custódia Clínica.</p><h4>4. Resolução de Litígios</h4><p>Se não ficar satisfeito com um pedido de reembolso, pode recorrer ao provedor independente do dador via ombudsman@hoperise.uk. Respondemos a todos os recursos em 10 dias úteis.</p>' }
   };
   var legalModal = document.getElementById('legal-modal'), legalOpener = null;
   function showLegalModal(type) {
@@ -394,26 +477,197 @@
     document.getElementById('legal-modal-title').focus({ preventScroll: true });
   }
   function closeLegalModal() { if (legalModal.open) legalModal.close(); }
-  // One place undoes the lock and hands focus back, whichever way the dialog closes: button, backdrop click or Esc.
   legalModal.addEventListener('close', function () {
     document.body.style.overflow = '';
     if (legalOpener && legalOpener.focus) legalOpener.focus({ preventScroll: true });
     legalOpener = null;
   });
   legalModal.addEventListener('click', function (e) { if (e.target === legalModal) closeLegalModal(); });
+</script>
 
-  /* Keyboard-safe pay bar (visualViewport), as in the target checkout */
-  (function () {
-    var vv = window.visualViewport, root = document.documentElement;
-    function sync() {
-      if (!vv) return;
-      // Pinch-zoom also shrinks the visual viewport; only a real keyboard (scale 1) should lift the bar.
-      var kb = vv.scale > 1.01 ? 0 : Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-      root.style.setProperty('--kb', kb + 'px');
-      root.classList.toggle('kb-open', kb > 120);
+<script>
+/* Progress ring (same measured behaviour as the campaign page). */
+(function(){'use strict';var NS='http://www.w3.org/2000/svg',SW=12,R=44,LEN=Math.PI*(100-SW),CORNER=2,LIME='#acf86c',GREEN='#4a9d44',STOP_DEG=332.77,uid=0,gradientUrl=null;var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');function gradientImage(){if(gradientUrl)return gradientUrl;var size=300,c=document.createElement('canvas');c.width=c.height=size;var g=c.getContext('2d');if(!g)return'';var a=hex(LIME),b=hex(GREEN),mid=size/2;for(var deg=0;deg<360;deg++){var t=Math.min(1,deg/STOP_DEG);g.beginPath();g.moveTo(mid,mid);g.arc(mid,mid,mid*1.5,(deg-90-0.6)*Math.PI/180,(deg-90+0.6)*Math.PI/180);g.closePath();g.fillStyle='rgb('+[0,1,2].map(function(i){return Math.round(a[i]+(b[i]-a[i])*t)}).join(',')+')';g.fill()}gradientUrl=c.toDataURL('image/png');return gradientUrl}function hex(h){var n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]}function el(name,attrs,parent){var n=document.createElementNS(NS,name);for(var k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n}function corner(side,edge){var top=edge==='top',s=CORNER,dir=side==='start'?s:-s;var y0=top?s:SW-s,dy=top?-s:s;var sweep=side==='start'?(top?0:1):(top?1:0);return'M 50 '+y0+' l 0 '+dy+' l '+dir+' 0 a '+s+' '+s+' 0 0 '+sweep+' '+(-dir)+' '+(-dy)+' Z'}var SEAM='M 50 0 l 0 '+SW+' l 1 0 l 0 -'+SW+' Z';function build(root){var id='ring'+(++uid),p={id:id};root.textContent='';p.svg=el('svg',{viewBox:'0 0 100 100','aria-hidden':'true',focusable:'false'},root);el('circle',{cx:50,cy:50,r:R,fill:'none','stroke-width':SW,'class':'ring__track'},p.svg);var defs=el('defs',{},p.svg);var mask=el('mask',{id:id+'-m',maskUnits:'userSpaceOnUse',x:0,y:0,width:100,height:100},defs);el('rect',{x:0,y:0,width:100,height:100,fill:'#000'},mask);var arc={cx:50,cy:50,r:R,fill:'none',stroke:'#fff','stroke-width':SW,'stroke-dasharray':LEN,transform:'rotate(-90 50 50)'};p.arc=el('circle',arc,mask);p.full=el('circle',arc,mask);p.startCuts=el('g',{},mask);el('path',{d:corner('start','top'),fill:'#000',stroke:'#000','stroke-width':0.3},p.startCuts);el('path',{d:corner('start','bottom'),fill:'#000',stroke:'#000','stroke-width':0.3},p.startCuts);p.endCuts=el('g',{},mask);el('path',{d:corner('end','top'),fill:'#000',stroke:'#000','stroke-width':0.3},p.endCuts);el('path',{d:corner('end','bottom'),fill:'#000',stroke:'#000','stroke-width':0.3},p.endCuts);el('path',{d:SEAM,fill:'#000'},p.endCuts);p.layer=el('g',{mask:'url(#'+id+'-m)',opacity:0},p.svg);p.img=el('image',{x:0,y:0,width:100,height:100,preserveAspectRatio:'none'},p.layer);p.img.setAttribute('href',gradientImage());p.lead=el('g',{opacity:0},p.svg);el('path',{d:corner('end','top'),fill:LIME,stroke:LIME,'stroke-width':0.3},p.lead);el('path',{d:corner('end','bottom'),fill:LIME,stroke:LIME,'stroke-width':0.3},p.lead);el('path',{d:SEAM,fill:LIME},p.lead);p.sr=document.createElement('span');p.sr.className='sr-only';root.appendChild(p.sr);return p}function draw(p,value){var over=value>=100,y=value%100,deg=y/100*360;p.layer.setAttribute('opacity',1);p.arc.setAttribute('stroke-dashoffset',(100-y)/100*LEN);p.full.setAttribute('opacity',over?1:0);p.startCuts.setAttribute('opacity',y<=0||over?0:1);p.endCuts.setAttribute('opacity',over?0:1);p.endCuts.setAttribute('transform','rotate('+deg+' 50 50)');p.img.setAttribute('transform','rotate('+(over?deg:-((100-y)/100*90))+' 50 50)');p.lead.setAttribute('opacity',over?1:0);p.lead.setAttribute('transform','rotate('+deg+' 50 50)')}var READY_MS=600,HOLD_MS=1350;function tau(r){var k=Math.max(0,Math.min(1,(Math.abs(r)-40)/60));return 470+60*k}function set(root,percent){if(!root)return;var p=root.__ring;var target=Math.max(0,percent);root.setAttribute('role','progressbar');root.setAttribute('aria-valuemin','0');root.setAttribute('aria-valuemax','100');root.setAttribute('aria-valuenow',String(Math.round(target)));root.setAttribute('aria-label','Progresso: '+Math.round(target)+'%');if(!p){p=root.__ring=build(root);p.ready=false;p.value=0;p.target=target;if(reduced&&reduced.matches){p.ready=true;p.value=target;draw(p,Math.max(target,2))}else{setTimeout(function(){draw(p,2);setTimeout(function(){p.ready=true;start(p)},HOLD_MS)},READY_MS)}}p.target=target;p.sr.textContent=Math.round(target)+'% completo';if(p.ready)start(p)}function start(p){cancelAnimationFrame(p.raf);if(reduced&&reduced.matches){p.value=p.target;draw(p,Math.max(p.value,2));return}var last=0;function frame(now){if(!last){last=now;p.raf=requestAnimationFrame(frame);return}var dt=Math.min(20,now-last);last=now;var rest=p.target-p.value;if(Math.abs(rest)<0.02){p.value=p.target;draw(p,Math.max(p.value,2));return}p.value+=rest*(1-Math.exp(-dt/tau(rest)));draw(p,Math.max(p.value,2));p.raf=requestAnimationFrame(frame)}draw(p,Math.max(p.value,2));p.raf=requestAnimationFrame(frame)}window.__setRing=set})();
+</script>
+<script>
+/* Amount + tip chosen here (replica tiles + tip slider, 15% default). Every change is written back through
+   /api/checkout-amount (session cookie + checkout_sessions row) and into the Stripe Elements
+   amount, so what is charged, what is recorded and what the summary shows always agree. */
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.from((r || document).querySelectorAll(s)); };
+  function groupInt(n) { return String(Math.trunc(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function fmt(n) { n = Number(n) || 0; var c = Math.round(Math.abs(n) * 100), cents = c % 100; return (n < 0 && c ? '-' : '') + '€' + groupInt(Math.trunc(c / 100)) + (cents ? ',' + (cents < 10 ? '0' : '') + cents : ''); }
+  function fmtInput(n) { n = Number(n) || 0; var c = Math.round(n * 100), cents = c % 100; return groupInt(Math.trunc(c / 100)) + (cents ? ',' + (cents < 10 ? '0' : '') + cents : ''); }
+  function round2(n) { return Math.round(n * 100) / 100; }
+  function parseMoney(v) {
+    var s = String(v).replace(/[^\d.,]/g, ''), m, n;
+    if (!/\d/.test(s)) return NaN;
+    if ((m = /^[1-9]\d{0,2}([.,])\d{3}(?:\1\d{3})*$/.exec(s))) n = Number(s.replace(/[.,]/g, ''));
+    else if ((m = /^([1-9]\d{0,2}(?:\.\d{3})+),(\d{1,2})$/.exec(s))) n = Number(m[1].replace(/\./g, '') + '.' + m[2]);
+    else if ((m = /^([1-9]\d{0,2}(?:,\d{3})+)\.(\d{1,2})$/.exec(s))) n = Number(m[1].replace(/,/g, '') + '.' + m[2]);
+    else if ((m = /^(\d+)(?:[.,](\d*))?$/.exec(s))) n = Number(m[1] + '.' + (m[2] || '0'));
+    else return NaN;
+    return Number.isFinite(n) ? round2(n) : NaN;
+  }
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var amountEl = $('#amount'), amountBox = $('#amount-field'), amountErr = $('#amount-err'), tilesEl = $('#tiles');
+  var range = $('#tip-range'), slider = $('#tip-slider'), tooltip = $('#tip-tooltip');
+  var tipModeBtn = $('#tip-mode'), tipCustom = $('#tip-custom'), tipInput = $('#tip-custom-input'), tipErr = $('#tip-err');
+  var formErr = $('#form-err'), status = $('#co-status'), anonEl = $('#checkout-optional-anonymous');
+  var submitBtn = $('#submit-payment'), btnText = $('#btn-text');
+
+  var initAmount = parseFloat('<%= donationAmount %>') || 0;
+  var initFee = parseFloat('<%= serviceFee %>') || 0;
+  var pct0 = initAmount > 0 ? Math.round((initFee / initAmount * 100) * 2) / 2 : 15;
+  var state = { amount: initAmount, tipPct: Math.max(0, Math.min(30, pct0)), tipMode: 'slider', custom: false, busy: false };
+  if (pct0 > 30) { state.tipMode = 'custom'; state.custom = true; }
+  window.__ptCheckout = { amount: state.amount, tip: initFee };
+
+  function tipAmount() {
+    if (state.amount <= 0) return 0;
+    if (state.tipMode === 'custom') { var t = parseMoney(tipInput.value); return Number.isNaN(t) || t < 0 ? NaN : t; }
+    return round2(state.amount * state.tipPct / 100);
+  }
+  function syncTiles() { $$('.tile', tilesEl).forEach(function (t) { t.setAttribute('aria-pressed', String(Number(t.getAttribute('data-v')) === state.amount)); }); }
+  function amountError() {
+    if (!state.amount || Number.isNaN(state.amount)) return 'Introduza um valor em euros.';
+    if (state.amount < 1) return 'Introduza ' + fmt(1) + ' ou mais.';
+    if (state.amount > 999999.99) return 'O valor máximo é ' + fmt(999999.99) + '.';
+    return '';
+  }
+  function paint() {
+    var tip = tipAmount(), bad = amountError();
+    var tipOk = !Number.isNaN(tip), total = tipOk ? round2(state.amount + tip) : state.amount;
+    $('#sum-don').textContent = fmt(state.amount || 0);
+    $('#sum-tip').textContent = tipOk ? fmt(tip) : '—';
+    $('#sum-total').textContent = fmt(total || 0);
+    slider.classList.toggle('is-idle', !(state.amount > 0));
+    slider.style.setProperty('--p', String(state.tipPct / 30));
+    tooltip.textContent = String(state.tipPct).replace('.', ',') + '%';
+    range.setAttribute('aria-valuetext', String(state.tipPct).replace('.', ',') + ' por cento');
+    var label = 'Doar agora ' + fmt(total || 0);
+    var spinning = !$('#payment-spinner').classList.contains('hidden');
+    if (submitBtn) { submitBtn.dataset.paytext = label; if (btnText && !spinning) btnText.textContent = label; }
+    amountBox.classList.toggle('has-err', !!bad);
+    if (bad) { amountErr.textContent = bad; amountErr.hidden = false; amountEl.setAttribute('aria-invalid', 'true'); }
+    else { amountErr.hidden = true; amountEl.removeAttribute('aria-invalid'); }
+    return { tip: tip, total: total, bad: bad };
+  }
+  /* write the choice back, then update Stripe's deferred amount */
+  var syncTimer = null, elementsWait = null;
+  function applyElements(total, tip) {
+    var payAmt = document.getElementById('payment-amount');
+    if (payAmt) payAmt.value = String(Math.round(total * 100));
+    var tipEl = document.getElementById('selected-tip-amount');
+    if (tipEl) tipEl.value = Number(tip).toFixed(2);
+    if (typeof window.updateCheckoutAmount === 'function') { window.updateCheckoutAmount(total, tip); return; }
+    if (!elementsWait) {
+      elementsWait = setInterval(function () {
+        if (typeof window.updateCheckoutAmount === 'function') { clearInterval(elementsWait); elementsWait = null; var t = tipAmount(); window.updateCheckoutAmount(round2(state.amount + (Number.isNaN(t) ? 0 : t)), Number.isNaN(t) ? 0 : t); }
+      }, 300);
+      setTimeout(function () { if (elementsWait) { clearInterval(elementsWait); elementsWait = null; } }, 10000);
     }
-    if (vv) { vv.addEventListener('resize', sync); vv.addEventListener('scroll', sync); sync(); }
+  }
+  function syncNow() {
+    var p = paint();
+    if (p.bad || Number.isNaN(p.tip)) return;
+    if (p.tip > 999999.99 - state.amount) { tipErr.textContent = 'A gorjeta é demasiado elevada para este donativo.'; tipErr.hidden = false; return; }
+    window.__ptCheckout = { amount: state.amount, tip: p.tip };
+    applyElements(p.total, p.tip);
+    fetch('/api/checkout-amount', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: state.amount, tip: p.tip, isAnonymous: !!(anonEl && anonEl.checked) })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (!data || !data.success) throw new Error('update_failed');
+      formErr.hidden = true;
+    }).catch(function () {
+      formErr.textContent = 'Não foi possível atualizar o valor. Verifique a ligação e altere o valor outra vez antes de pagar.';
+      formErr.hidden = false;
+    });
+  }
+  function scheduleSync() { paint(); clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 350); }
+
+  tilesEl.addEventListener('click', function (e) {
+    var t = e.target.closest('.tile'); if (!t) return;
+    state.amount = Number(t.getAttribute('data-v'));
+    amountEl.value = fmtInput(state.amount);
+    syncTiles(); scheduleSync();
+  });
+  amountEl.addEventListener('input', function () {
+    var n = parseMoney(amountEl.value);
+    state.amount = Number.isNaN(n) ? NaN : n;
+    syncTiles(); scheduleSync();
+  });
+  amountEl.addEventListener('blur', function () { if (state.amount && !Number.isNaN(state.amount)) amountEl.value = fmtInput(state.amount); });
+  range.addEventListener('input', function () { state.tipPct = parseFloat(range.value); scheduleSync(); });
+  tipInput.addEventListener('input', function () { tipInput.closest('.f').classList.remove('has-err'); tipErr.hidden = true; scheduleSync(); });
+  tipModeBtn.addEventListener('click', function () {
+    var custom = state.tipMode !== 'custom';
+    state.tipMode = custom ? 'custom' : 'slider'; state.custom = custom;
+    slider.hidden = custom; tipCustom.hidden = !custom;
+    tipModeBtn.textContent = custom ? 'Usar o controlo deslizante' : 'Introduzir gorjeta personalizada';
+    tipModeBtn.setAttribute('aria-pressed', String(custom));
+    if (custom) { var t = tipAmount(); tipInput.value = t && !Number.isNaN(t) ? fmtInput(t) : ''; tipInput.focus(); }
+    scheduleSync();
+  });
+  if (anonEl) anonEl.addEventListener('change', scheduleSync);
+
+  /* donor ticker */
+  var DONORS = [['Ana C.', 20], ['Anónimo', 25], ['Pedro R.', 15], ['Inês V.', 40], ['João G.', 30], ['Anónimo', 50], ['Teresa D.', 10], ['Miguel L.', 35]];
+  function ticker(root) {
+    if (!root) return { stop: function () {} };
+    var lines = DONORS.map(function (d) { return d[0] + ' doou ' + fmt(d[1]); });
+    root.innerHTML = lines.map(function (t) { return '<span class="tk" aria-hidden="true"><span class="tk__t">' + t.replace(/</g, '&lt;') + '</span></span>'; }).join('');
+    var els = Array.from(root.children), i = 0, timer = 0;
+    function put(el, o, y) { el.style.opacity = o; el.style.transform = 'translateY(' + y + 'px)'; }
+    function move(el, o0, y0, o1, y1, done) { if (reduced || !el.animate) { put(el, o1, y1); if (done) done(); return; } var a = el.animate([{ opacity: o0, transform: 'translateY(' + y0 + 'px)' }, { opacity: o1, transform: 'translateY(' + y1 + 'px)' }], { duration: 650, delay: 40, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'both' }); a.onfinish = function () { put(el, o1, y1); a.cancel(); if (done) done(); }; }
+    function step() { if (document.hidden || els.length < 2) return; var cur = els[i], nxt = els[(i + 1) % els.length]; move(cur, 1, 0, 0, -10, function () { put(cur, 0, 10); }); move(nxt, 0, 10, 1, 0); i = (i + 1) % els.length; }
+    put(els[0], 1, 0);
+    var first = setTimeout(function () { step(); timer = setInterval(step, 3000); }, 1800);
+    return { stop: function () { clearTimeout(first); clearInterval(timer); } };
+  }
+  var tick = ticker($('#co-ticker-text'));
+  $('#co-ticker-x').addEventListener('click', function () { $('#co-ticker').hidden = true; tick.stop(); });
+
+  /* anonymous info popover */
+  (function () {
+    var btn = $('.chk__info'), pop = $('#anon-pop');
+    if (!btn || !pop) return;
+    var x = $('.pop__x', pop), W = 240, GAP = 8, EDGE = 8;
+    function place() {
+      var r = btn.getBoundingClientRect(), vw = document.documentElement.clientWidth, cx = r.left + r.width / 2;
+      var h = pop.offsetHeight, left = cx - W / 2;
+      if (left + W > vw - EDGE) left = cx + 24 - W; else if (left < EDGE) left = cx - 24;
+      left = Math.max(EDGE, Math.min(left, vw - W - EDGE));
+      var below = r.top - GAP - h < EDGE && r.bottom + GAP + h < window.innerHeight - EDGE;
+      pop.classList.toggle('pop--below', below);
+      pop.style.left = Math.round(left) + 'px';
+      pop.style.top = Math.round(below ? r.bottom + GAP : r.top - GAP - h) + 'px';
+      pop.style.setProperty('--ax', Math.max(16, Math.min(W - 16, cx - left)) + 'px');
+    }
+    var raf = 0;
+    function follow() { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); }
+    function isOpen() { return pop.classList.contains('is-open'); }
+    function open() { if (isOpen()) return; place(); pop.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); window.addEventListener('resize', follow); window.addEventListener('scroll', follow, true); }
+    function close(refocus) { if (!isOpen()) return; pop.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); window.removeEventListener('resize', follow); window.removeEventListener('scroll', follow, true); if (refocus) btn.focus(); }
+    btn.addEventListener('click', open);
+    x.addEventListener('click', function () { close(true); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen()) close(pop.contains(document.activeElement)); });
+    document.addEventListener('pointerdown', function (e) { if (isOpen() && !pop.contains(e.target) && !btn.contains(e.target)) close(false); });
   })();
+
+  /* init */
+  var ringEl = document.querySelector('[data-ring]');
+  if (ringEl && window.__setRing) window.__setRing(ringEl, parseFloat(ringEl.getAttribute('data-pct') || '0'));
+  amountEl.value = fmtInput(state.amount);
+  if (state.custom) { slider.hidden = true; tipCustom.hidden = false; tipInput.value = fmtInput(initFee); tipModeBtn.textContent = 'Usar o controlo deslizante'; tipModeBtn.setAttribute('aria-pressed', 'true'); }
+  range.value = String(state.tipPct);
+  syncTiles();
+  paint();
+})();
 </script>
 
 <meta name="store-name" content="<%= store.name %>">
@@ -422,9 +676,9 @@
 <input type="hidden" id="payment-decimals" value="<%= currencyDecimals %>">
 <input type="hidden" id="cadence-type" value="<%= typeof cadence !== 'undefined' ? cadence : 'once' %>">
 <input type="hidden" id="selected-tip-amount" value="<%= serviceFee %>">
-<input type="hidden" id="payment-brand-color" value="#2C4A38">
-<input type="hidden" id="locale-per-month" value="<%= L.perMonth || '/ month' %>">
-<input type="hidden" id="locale-monthly-note" value="<%= L.monthlyNote || 'Monthly gift · cancel anytime' %>">
+<input type="hidden" id="payment-brand-color" value="#274A34">
+<input type="hidden" id="locale-per-month" value="<%= L.perMonth || '/ mês' %>">
+<input type="hidden" id="locale-monthly-note" value="<%= L.monthlyNote || 'Donativo mensal · cancele quando quiser' %>">
 <input type="hidden" id="locale-email-error" value="<%= L.emailError %>">
 <% if (metaPixelId) { %>
 <input type="hidden" id="payment-pixel-id" value="<%= metaPixelId %>">
@@ -441,6 +695,7 @@
 <% if (donorEmail) { %>
 <input type="hidden" id="payment-donor-email" value="<%= donorEmail %>">
 <% } %>
+
 <% if (paymentProcessor === 'stripe') { %>
 <input type="hidden" id="stripe-key" value="<%= stripePublishableKey %>">
 <input type="hidden" id="payment-locale" value="<%= L.stripeLocale || donor.lang || 'auto' %>">
@@ -448,7 +703,7 @@
 <script>
 window.showSuccessScreen = window.showSuccessScreen || function(d) {
   var c = document.getElementById('checkout-card');
-  if (c) c.innerHTML = '<div class="thanks"><h1 class="thanks__title">Obrigado</h1><p class="thanks__lead">O seu pagamento foi processado.</p><button onclick="window.location.href=\'' + (d && d.redirectUrl ? d.redirectUrl : '/') + '\'" class="btn btn--primary">Voltar à campanha</button></div>';
+  if (c) c.innerHTML = '<div class="thanks"><h1 class="thanks__title">Obrigado</h1><p class="thanks__lead">O seu pagamento foi processado.</p><button onclick="window.location.href=\'' + (d && d.redirectUrl ? d.redirectUrl : '/') + '\'" class="btn btn--primary btn--block">Voltar à campanha</button></div>';
   else if (d && d.redirectUrl) window.location.href = d.redirectUrl;
 };
 (function() {
@@ -457,8 +712,8 @@ window.showSuccessScreen = window.showSuccessScreen || function(d) {
   var currencySymbol = '<%= symbol %>';
   var donationAmount = parseFloat('<%= donationAmount %>');
   var beneficiary = '<%= who %>';
+  function currentDonation() { return (window.__ptCheckout && window.__ptCheckout.amount) || donationAmount; }
 
-  // Same euro format as the campaign landing page: €25, €26,25, €1.250.
   function money(n) {
     n = Math.abs(Number(n) || 0);
     var cents = Math.round(n * 100) % 100;
@@ -483,46 +738,38 @@ window.showSuccessScreen = window.showSuccessScreen || function(d) {
       return;
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
-    card.style.display = 'block';
     card.innerHTML = isMonthly ? buildThankYouMonthly() : buildThankYouOneTime(confirmData);
-    // The pay button (which had focus) is gone: hand focus to the new heading so keyboard and screen-reader users land on the result.
     var thanksTitle = card.querySelector('.thanks__title');
-    if (thanksTitle) thanksTitle.focus({ preventScroll: true });
-    // The top-bar back link returns to the campaign WITHOUT ?status=complete, which would skip the Purchase
-    // event and thank-you overlay. After payment the only way back is returnToCampaign(); keep the layout.
-    var back = document.querySelector('.topbar .back');
+    if (thanksTitle) { thanksTitle.setAttribute('tabindex', '-1'); thanksTitle.focus({ preventScroll: true }); }
+    // After payment the only way back is returnToCampaign() (with ?status=complete, so Purchase and
+    // the campaign thank-you dialog still run): hide the checkout header's back link.
+    var back = document.querySelector('.co-hdr__back, .co-hdr__backtxt');
     if (back) back.style.visibility = 'hidden';
     var legal = document.querySelector('.consent-line');
     if (legal) legal.style.display = 'none';
-    var foot = document.querySelector('.foot');
-    if (foot) foot.style.display = 'none';
-    var head = document.querySelector('.co__head');
-    if (head) head.style.display = 'none';
-    var order = document.getElementById('order');
-    if (order) order.style.display = 'none';
   };
 
   function buildThankYouMonthly() {
     return '<div class="thanks">'
-      + '<div class="thanks__icon"><svg style="width:2.25rem;height:2.25rem" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.3 6.3a4.5 4.5 0 0 1 6.4 0l1.3 1.3 1.3-1.3a4.5 4.5 0 1 1 6.4 6.4L12 20.4l-7.7-7.7a4.5 4.5 0 0 1 0-6.4z"/></svg></div>'
+      + '<div class="thanks__icon"><svg style="width:2rem;height:2rem" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.3 6.3a4.5 4.5 0 0 1 6.4 0l1.3 1.3 1.3-1.3a4.5 4.5 0 1 1 6.4 6.4L12 20.4l-7.7-7.7a4.5 4.5 0 0 1 0-6.4z"/></svg></div>'
       + '<h1 class="thanks__title" tabindex="-1">Obrigado</h1>'
-      + '<p class="thanks__lead">O seu donativo mensal de <strong>' + money(donationAmount) + '/mês</strong> para a ' + beneficiary + ' está ativo.</p>'
-      + '<div class="protected" style="text-align:left"><p class="protected__head">O que acontece a seguir</p>'
+      + '<p class="thanks__lead">O seu donativo mensal de <strong>' + money(currentDonation()) + '/mês</strong> para a ' + beneficiary + ' está ativo.</p>'
+      + '<div class="protected"><p class="protected__head">O que acontece a seguir</p>'
       + '<p>· Um recibo foi enviado para o seu e-mail.<br>· Pode cancelar a qualquer momento, em 1 clique, a partir de qualquer recibo.<br>· Todos os meses ajuda a cobrir outro ciclo de tratamento.</p></div>'
       + buildShareRow()
-      + '<button onclick="returnToCampaign()" class="btn btn--primary" style="margin-top:1rem">Voltar à campanha</button>'
+      + '<button onclick="returnToCampaign()" class="btn btn--forest btn--block" style="margin-top:24px">Voltar à campanha</button>'
       + '</div>';
   }
 
   function buildThankYouPlain() {
     return '<div class="thanks">'
-      + '<div class="thanks__icon"><svg style="width:2.25rem;height:2.25rem" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 6L9 17l-5-5"/></svg></div>'
+      + '<div class="thanks__icon"><svg style="width:2rem;height:2rem" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 6L9 17l-5-5"/></svg></div>'
       + '<h1 class="thanks__title" tabindex="-1">Obrigado</h1>'
-      + '<p class="thanks__lead">O seu donativo de <strong>' + money(donationAmount) + '</strong> foi recebido e aproxima a ' + beneficiary + ' do tratamento.</p>'
-      + '<div class="protected" style="text-align:left"><p class="protected__head">O que acontece a seguir</p>'
+      + '<p class="thanks__lead">O seu donativo de <strong>' + money(currentDonation()) + '</strong> foi recebido e aproxima a ' + beneficiary + ' do tratamento.</p>'
+      + '<div class="protected"><p class="protected__head">O que acontece a seguir</p>'
       + '<p>· Um recibo foi enviado para o seu e-mail.</p></div>'
       + buildShareRow()
-      + '<button onclick="returnToCampaign()" class="btn btn--primary">Voltar à campanha</button>'
+      + '<button onclick="returnToCampaign()" class="btn btn--forest btn--block" style="margin-top:24px">Voltar à campanha</button>'
       + '</div>';
   }
 
@@ -531,32 +778,33 @@ window.showSuccessScreen = window.showSuccessScreen || function(d) {
     // offer cannot work (and "your card is saved" would be untrue), so show a plain thank-you instead.
     var offered = confirmData && confirmData.upsell;
     if (!offered) return buildThankYouPlain();
-    var amounts = (Array.isArray(offered.amounts) && offered.amounts.length) ? offered.amounts : computeUpsellAmounts(donationAmount);
+    var amt = currentDonation();
+    var amounts = (Array.isArray(offered.amounts) && offered.amounts.length) ? offered.amounts : computeUpsellAmounts(amt);
     var defaultIdx = Math.min(1, amounts.length - 1);
     var defaultAmt = amounts[defaultIdx];
     selectedUpsellAmount = defaultAmt;
     var amountChips = '';
     for (var i = 0; i < amounts.length; i++) {
       var sel = i === defaultIdx;
-      amountChips += '<button type="button" data-upsell-amt="' + amounts[i] + '" onclick="selectUpsellAmount(' + amounts[i] + ')" class="upsell-chip" aria-pressed="' + (sel ? 'true' : 'false') + '" style="padding:.6rem .25rem;border-radius:1rem;border:2px solid ' + (sel ? 'var(--forest-700)' : 'var(--border-strong)') + ';background:' + (sel ? 'var(--forest-100)' : 'var(--surface)') + ';color:var(--forest-700);font-weight:700;cursor:pointer">' + currencySymbol + amounts[i] + '/mês</button>';
+      amountChips += '<button type="button" data-upsell-amt="' + amounts[i] + '" onclick="selectUpsellAmount(' + amounts[i] + ')" class="upsell-chip" aria-pressed="' + (sel ? 'true' : 'false') + '" style="min-height:48px;padding:.6rem .25rem;border-radius:12px;border:0;box-shadow:inset 0 0 0 ' + (sel ? '2px var(--forest)' : '1px var(--field-line)') + ';background:' + (sel ? 'var(--forest)' : '#fff') + ';color:' + (sel ? 'var(--lime)' : 'var(--text)') + ';font-weight:700;cursor:pointer">' + currencySymbol + amounts[i] + '/mês</button>';
     }
     return '<div class="thanks">'
-      + '<div class="thanks__icon"><svg style="width:2.25rem;height:2.25rem" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 6L9 17l-5-5"/></svg></div>'
+      + '<div class="thanks__icon"><svg style="width:2rem;height:2rem" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 6L9 17l-5-5"/></svg></div>'
       + '<h1 class="thanks__title" tabindex="-1">Obrigado</h1>'
-      + '<p class="thanks__lead">O seu donativo de <strong>' + money(donationAmount) + '</strong> foi recebido e aproxima a ' + beneficiary + ' do tratamento.</p>'
+      + '<p class="thanks__lead">O seu donativo de <strong>' + money(amt) + '</strong> foi recebido e aproxima a ' + beneficiary + ' do tratamento.</p>'
 
       + '<div class="offer"><h2>Quer ir mais longe?</h2>'
       + '<p>O tratamento demora meses de ciclos contínuos. Um pequeno donativo mensal permite à equipa médica planear com confiança.</p>'
-      + '<p style="color:var(--fg-muted)">O seu cartão já está guardado. Um toque, sem formulários.</p>'
+      + '<p>O seu cartão já está guardado. Um toque, sem formulários.</p>'
       + '<div class="chips">' + amountChips + '</div>'
-      + '<div style="margin:.5rem 0"><input id="upsell-slider" type="range" min="1" max="' + Math.max(donationAmount, 20) + '" value="' + defaultAmt + '" aria-label="Valor do donativo mensal" aria-valuetext="' + currencySymbol + defaultAmt + ' por mês" style="width:100%;accent-color:var(--forest-700)" oninput="onUpsellSlider(this.value)">'
-      + '<div style="display:flex;justify-content:space-between;font-size:.8125rem;color:var(--fg-muted)"><span>' + currencySymbol + '1/mês</span><span>' + money(Math.max(donationAmount, 20)) + '/mês</span></div></div>'
-      + '<button id="upsell-accept-btn" onclick="acceptUpsell()" class="btn btn--primary"><span id="upsell-btn-label">Doar ' + currencySymbol + defaultAmt + '/mês</span></button>'
-      + '<p style="color:var(--fg-muted)">Cancele a qualquer momento, em 1 clique, a partir de qualquer recibo.</p>'
+      + '<div style="margin:.5rem 0"><input id="upsell-slider" type="range" min="1" max="' + Math.max(amt, 20) + '" value="' + defaultAmt + '" aria-label="Valor do donativo mensal" aria-valuetext="' + currencySymbol + defaultAmt + ' por mês" style="width:100%;accent-color:var(--forest)" oninput="onUpsellSlider(this.value)">'
+      + '<div style="display:flex;justify-content:space-between;font-size:.8125rem;color:var(--muted)"><span>' + currencySymbol + '1/mês</span><span>' + money(Math.max(amt, 20)) + '/mês</span></div></div>'
+      + '<button id="upsell-accept-btn" onclick="acceptUpsell()" class="btn btn--forest btn--block"><span id="upsell-btn-label">Doar ' + currencySymbol + defaultAmt + '/mês</span></button>'
+      + '<p>Cancele a qualquer momento, em 1 clique, a partir de qualquer recibo.</p>'
       + '</div>'
 
       + buildShareRow()
-      + '<button onclick="returnToCampaign()" style="width:100%;min-height:3rem;margin-top:.5rem;border:0;background:none;color:var(--fg-muted);font-weight:700;cursor:pointer">Não, obrigado — voltar à campanha</button>'
+      + '<button onclick="returnToCampaign()" style="width:100%;min-height:48px;margin-top:8px;border:0;background:none;color:var(--muted);font-weight:700;cursor:pointer">Não, obrigado — voltar à campanha</button>'
       + '</div>';
   }
 
@@ -574,8 +822,9 @@ window.showSuccessScreen = window.showSuccessScreen || function(d) {
     selectedUpsellAmount = amt;
     document.querySelectorAll('.upsell-chip').forEach(function(c) {
       var isThis = parseInt(c.dataset.upsellAmt) === amt;
-      c.style.borderColor = isThis ? 'var(--forest-700)' : 'var(--border-strong)';
-      c.style.background = isThis ? 'var(--forest-100)' : 'var(--surface)';
+      c.style.boxShadow = isThis ? 'inset 0 0 0 2px var(--forest)' : 'inset 0 0 0 1px var(--field-line)';
+      c.style.background = isThis ? 'var(--forest)' : '#fff';
+      c.style.color = isThis ? 'var(--lime)' : 'var(--text)';
       c.setAttribute('aria-pressed', isThis ? 'true' : 'false');
     });
     var slider = document.getElementById('upsell-slider');
@@ -589,8 +838,9 @@ window.showSuccessScreen = window.showSuccessScreen || function(d) {
     selectedUpsellAmount = amt;
     document.querySelectorAll('.upsell-chip').forEach(function(c) {
       var isThis = parseInt(c.dataset.upsellAmt) === amt;
-      c.style.borderColor = isThis ? 'var(--forest-700)' : 'var(--border-strong)';
-      c.style.background = isThis ? 'var(--forest-100)' : 'var(--surface)';
+      c.style.boxShadow = isThis ? 'inset 0 0 0 2px var(--forest)' : 'inset 0 0 0 1px var(--field-line)';
+      c.style.background = isThis ? 'var(--forest)' : '#fff';
+      c.style.color = isThis ? 'var(--lime)' : 'var(--text)';
       c.setAttribute('aria-pressed', isThis ? 'true' : 'false');
     });
     var slider = document.getElementById('upsell-slider');

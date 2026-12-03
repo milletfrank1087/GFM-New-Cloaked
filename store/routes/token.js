@@ -139,6 +139,57 @@ module.exports = function createTokenRouter(ctx) {
     }
   });
 
+  // PT checkout (checkout-donor-pt.ejs): the donor chooses the amount and tip on the checkout page
+  // itself, after the campaign has created the token with a seed amount. This endpoint is the only
+  // place that choice is written back: it updates the checkout_sessions row (so the webhook rebuild
+  // agrees) and re-issues the __session cookie (so /api/create-payment and /api/confirm-payment,
+  // which read amount/fee/guest from the cookie, charge and record exactly what the donor picked).
+  // Guarded to the PT campaign so no other checkout can change its amount from the browser.
+  router.post('/api/checkout-amount', async (req, res) => {
+    try {
+      const sessionCookie = req.cookies.__session;
+      if (!sessionCookie) return res.status(400).json({ success: false, error: 'no_session' });
+      const donor = JSON.parse(sessionCookie);
+      if (donor.ref !== 'glioblastoma-mariana') return res.status(403).json({ success: false, error: 'not_allowed' });
+
+      const round2 = (n) => Math.round(n * 100) / 100;
+      const amount = round2(parseFloat(req.body && req.body.amount));
+      const tip = round2(parseFloat(req.body && req.body.tip));
+      if (!Number.isFinite(amount) || amount < 1 || amount > 999999.99) {
+        return res.status(400).json({ success: false, error: 'invalid_amount' });
+      }
+      if (!Number.isFinite(tip) || tip < 0 || round2(amount + tip) > 999999.99) {
+        return res.status(400).json({ success: false, error: 'invalid_tip' });
+      }
+      const hasAnon = req.body && typeof req.body.isAnonymous === 'boolean';
+      const guest = hasAnon ? req.body.isAnonymous : donor.guest;
+
+      if (donor.sid) {
+        const { error } = await supabase.from('checkout_sessions')
+          .update({ amount, service_fee: tip, guest_checkout: !!guest })
+          .eq('id', donor.sid);
+        if (error) {
+          StoreLog.error('db_failed', donor.ref, `checkout_sessions amount update: ${error.message}`);
+          return res.status(503).json({ success: false, error: 'update_failed' });
+        }
+      }
+
+      const updated = Object.assign({}, donor, { amount, fee: tip, guest: !!guest });
+      res.cookie('__session', JSON.stringify(updated), {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'Lax',
+        maxAge: 60 * 60 * 1000,
+        path: '/'
+      });
+      StoreLog.event('checkout_amount', donor.ref, `amount set at checkout · ${fmtAmount(amount, donor.currency || 'EUR')} + ${fmtAmount(tip, donor.currency || 'EUR')} tip${guest ? ' · anonymous' : ''}`);
+      return res.json({ success: true, amount, tip, total: round2(amount + tip) });
+    } catch (err) {
+      StoreLog.error('checkout_amount', '---', err.message);
+      return res.status(500).json({ success: false, error: 'server_error' });
+    }
+  });
+
   router.get('/checkout', (req, res) => {
     try {
       const hints = [
