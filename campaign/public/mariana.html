@@ -787,7 +787,7 @@ body.has-float .toast{bottom:184px}
       <details class="qa"><summary>Posso doar €5 ou €15?<svg class="icon" aria-hidden="true"><use href="#i-chev-d"/></svg></summary><p>Sim — use outro valor na página de pagamento. Mais de 45% dos contributos são de €5, €10 ou €15, de estudantes e colegas de todo o país.</p></details>
       <details class="qa"><summary>Porque na Alemanha?<svg class="icon" aria-hidden="true"><use href="#i-chev-d"/></svg></summary><p>O IOZK de Colónia é uma das principais unidades europeias de terapia celular autóloga, com autorização formal ao abrigo do AMG §13, e os dados revistos por pares (Van Gool et al., Cancers 2023) mostram sobrevivência prolongada neste protocolo.</p></details>
       <details class="qa"><summary>O meu pagamento é seguro? Posso doar anonimamente?<svg class="icon" aria-hidden="true"><use href="#i-chev-d"/></svg></summary><p>Todas as transações são encriptadas (SSL de 256 bits) e processadas por parceiros de pagamento regulados. Se assinalar “Anónimo” na página de pagamento, o seu nome e valor ficam ocultos do registo público.</p></details>
-      <details class="qa"><summary>Como sou informado do progresso da Mariana?<svg class="icon" aria-hidden="true"><use href="#i-chev-d"/></svg></summary><p>A família publica atualizações clínicas verificadas nesta página a cada 2–3 semanas, revistas pelos neurologistas do Hospital de São João.</p></details>
+      <details class="qa"><summary>Como sou informado do progresso da Mariana?<svg class="icon" aria-hidden="true"><use href="#i-chev-d"/></svg></summary><p>A família publica atualizações clínicas verificadas nesta página após cada marco clínico, revistas pelos neurologistas do Hospital de São João.</p></details>
     </section>
 
     <div class="divider"></div>
@@ -1182,21 +1182,14 @@ body.has-float .toast{bottom:184px}
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-thanks-close]') && thanks.open) thanks.close(); });
   thanks.addEventListener('click', function (e) { if (e.target === thanks) thanks.close(); });
 
-  /* live stats from window.__CAMPAIGN_DATA (server-replaced real totals) */
-  (function injectLiveStats() {
-    var d = window.__CAMPAIGN_DATA;
-    if (!d) return;
-    var donated = d.raised || (d._realStats && d._realStats.realRaised);
-    var donors = d.donorCount || (d._realStats && d._realStats.realDonorCount);
-    var goal = d.goal || state.goal;
-    if (!donated) return;
-    state.raised = donated; state.goal = goal; if (donors) state.donations = donors;
+  /* Stats are hardcoded on this page (CAMPAIGN above) so every section always
+     shows the same totals: server-injected live totals are deliberately not
+     adopted. Days left derives from the same hardcoded start + window. */
+  (function pinStats() {
     paintNumbers();
-    var start = Date.parse(d.startDate || '');
-    if (!Number.isNaN(start) && d.daysLeft) {
-      var left = Math.max(0, Math.ceil((start + d.daysLeft * 86400000 - Date.now()) / 86400000));
-      $$('[data-live="daysLeft"]').forEach(function (el) { el.textContent = left > 0 ? (left + ' dias restantes') : ''; });
-    }
+    var start = Date.parse('2026-04-11T00:00:00');
+    var left = Math.max(0, Math.ceil((start + 300 * 86400000 - Date.now()) / 86400000));
+    $$('[data-live="daysLeft"]').forEach(function (el) { el.textContent = left > 0 ? (left + ' dias restantes') : ''; });
   })();
 
   paintNumbers();

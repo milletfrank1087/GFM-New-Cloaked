@@ -52,7 +52,7 @@
     }
   ],
   "story": {
-    "intro": "A Mariana é uma estudante de Medicina de 21 anos do Porto, diagnosticada com Glioblastoma Multiforme (GBM) de grau IV — o tumor cerebral maligno mais agressivo. O tratamento padrão (cirurgia, radioterapia, temozolomida) oferece uma sobrevivência mediana de 14-16 meses. O único tratamento que pode aumentar significativamente a sua sobrevivência — a imunoterapia com células dendríticas — só está disponível em centros especializados na Alemanha e não é coberto por nenhum sistema de saúde pública na Europa. Em Portugal, a situação é agravada pela ausência de centros de protonterapia e pela não comparticipação do dispositivo Optune (Tumor Treating Fields).",
+    "intro": "A Mariana é uma estudante de Medicina de 21 anos do Porto, diagnosticada com Glioblastoma Multiforme (GBM) de grau IV — o tumor cerebral maligno mais agressivo. O tratamento padrão (cirurgia, radioterapia, temozolomida) oferece uma sobrevivência mediana de 12-15 meses. O único tratamento que pode aumentar significativamente a sua sobrevivência — a imunoterapia com células dendríticas — só está disponível em centros especializados na Alemanha e não é coberto por nenhum sistema de saúde pública na Europa. Em Portugal, a situação é agravada pela ausência de centros de protonterapia e pela não comparticipação do dispositivo Optune (Tumor Treating Fields).",
     "sections": [
       {
         "title": "O Diagnóstico",
@@ -62,17 +62,17 @@
       {
         "title": "O Tratamento Padrão e os Seus Limites",
         "icon": "treatment",
-        "content": "A Mariana foi submetida a uma resseção cirúrgica parcial do tumor (exérese subtotal) no dia 15 de novembro de 2025 no Hospital de São João — uma resseção completa não foi possível devido à proximidade do tumor com as áreas funcionais da linguagem. Seguiu o protocolo Stupp: radioterapia concomitante (30 sessões em 6 semanas) com temozolomida diária no IPO do Porto, seguida de ciclos de manutenção com temozolomida.\\n\\nOs médicos foram honestos: com o MGMT não metilado, a resposta à temozolomida é esperada como limitada. A sobrevivência mediana com o tratamento padrão é de 12-15 meses. A RM de controlo de setembro de 2026 mostrou tumor residual estável em tamanho, mas os médicos alertaram que a recorrência é quase certa."
+        "content": "A Mariana foi submetida à resseção máxima segura do tumor no dia 15 de novembro de 2025 no Hospital de São João — uma resseção completa não foi possível devido à proximidade do tumor com as áreas funcionais da linguagem. Seguiu o protocolo Stupp: radioterapia concomitante (30 sessões em 6 semanas) com temozolomida diária no IPO do Porto, seguida de ciclos de manutenção com temozolomida.\\n\\nOs médicos foram honestos: com o MGMT não metilado, a resposta à temozolomida é esperada como limitada. A sobrevivência mediana com o tratamento padrão é de 12-15 meses. A RM de controlo de setembro de 2026 mostrou tumor residual estável em tamanho, mas os médicos alertaram que a recorrência é quase certa."
       },
       {
         "title": "A Esperança: Imunoterapia com Células Dendríticas",
         "icon": "hope",
-        "content": "Após uma investigação exaustiva, a família da Mariana identificou um programa especializado de imunoterapia com células dendríticas num centro oncológico certificado na Alemanha. Um estudo clínico recente (Nature Communications, agosto 2024) demonstrou um aumento de 68% na sobrevivência global mediana em doentes com glioblastoma recorrente que receberam vacinas de células dendríticas.\\n\\nO tratamento funciona assim: são retiradas células do sangue da Mariana, transformadas em células dendríticas no laboratório, «educadas» com antigénios do próprio tumor da Mariana, e reinjetadas para ativar o sistema imunitário contra o cancro. São necessários 4-6 ciclos ao longo de 12 meses.\\n\\nEste tratamento NÃO é coberto por NENHUM sistema de saúde pública na Europa — nem o SNS português, nem o Infarmed, nem nenhuma outra caixa europeia. É classificado como «terapia inovadora» e só está disponível de forma privada."
+        "content": "Após uma investigação exaustiva, a família da Mariana identificou um programa especializado de imunoterapia com células dendríticas num centro oncológico certificado na Alemanha. Os dados revistos por pares (Van Gool et al., Cancers 2023) mostram uma sobrevivência mediana de 22,0 meses com a vacina de células dendríticas, face a 14,6 meses no protocolo Stupp, em doentes com MGMT não metilado.\\n\\nO tratamento funciona assim: são retiradas células do sangue da Mariana, transformadas em células dendríticas no laboratório, «educadas» com antigénios do próprio tumor da Mariana, e reinjetadas para ativar o sistema imunitário contra o cancro. São necessários 4-6 ciclos ao longo de 12 meses.\\n\\nEste tratamento NÃO é coberto por NENHUM sistema de saúde pública na Europa — nem o SNS português, nem o Infarmed, nem nenhuma outra caixa europeia. É classificado como «terapia inovadora» e só está disponível de forma privada."
       },
       {
         "title": "Porque Precisamos da Vossa Ajuda",
         "icon": "help",
-        "content": "Queremos ser totalmente transparentes. O tratamento padrão da Mariana é coberto pelo SNS. O que pedimos é exclusivamente para terapias que não são cobertas por nenhum sistema de saúde pública na Europa — mas que podem dar à Mariana uma oportunidade real de vida além dos 14 meses do prognóstico padrão. Nota importante: ao contrário de outros países europeus, em Portugal o dispositivo Optune (Tumor Treating Fields) não é comparticipado e não existem centros de protonterapia — o primeiro centro só deverá abrir em 2028.",
+        "content": "Queremos ser totalmente transparentes. O tratamento padrão da Mariana é coberto pelo SNS. O que pedimos é exclusivamente para terapias que não são cobertas por nenhum sistema de saúde pública na Europa — mas que podem dar à Mariana uma oportunidade real de vida além do prognóstico padrão de 12–15 meses. Nota importante: ao contrário de outros países europeus, em Portugal o dispositivo Optune (Tumor Treating Fields) não é comparticipado e não existem centros de protonterapia — o primeiro centro só deverá abrir em 2028.",
         "coveredLabel": "Coberto pelo SNS",
         "coveredItems": [
           "Diagnóstico inicial — RM cerebral, biópsia estereotáctica (Hospital de São João)",
@@ -95,24 +95,24 @@
         "totalLabel": "Total",
         "items": [
           {
-            "text": "Imunoterapia com células dendríticas (4-6 ciclos, Alemanha)",
-            "amount": 35000
+            "text": "Vacina de células dendríticas IO-VAC (IOZK) — 4 a 6 ciclos",
+            "amount": 48000
           },
           {
-            "text": "Protonterapia (proton therapy, Alemanha)",
-            "amount": 25000
+            "text": "Protonterapia estereotáxica (Alemanha)",
+            "amount": 22000
           },
           {
-            "text": "Perfilagem molecular NGS e plano terapêutico personalizado",
+            "text": "Sequenciação NGS e monitorização imunitária",
             "amount": 8000
           },
           {
-            "text": "Mudança, alojamento e despesas de acompanhamento na Alemanha (12+ meses)",
-            "amount": 15000
+            "text": "Viagem, logística e alojamento na Alemanha (12 meses)",
+            "amount": 9000
           },
           {
-            "text": "Despesas médicas imprevistas e fundo de reserva",
-            "amount": 7000
+            "text": "Medicação de emergência e contingência",
+            "amount": 3000
           }
         ]
       }
@@ -142,7 +142,7 @@
       "isNew": false
     },
     {
-      "date": "16 Ago 2026",
+      "date": "11 Abr 2026",
       "title": "A campanha começou",
       "content": "Com o coração apertado mas com determinação, lançamos este apelo. Após meses de tratamento intensivo no sistema público, os médicos disseram-nos claramente: o tratamento padrão dá tempo, mas a imunoterapia pode dar vida. Infelizmente, não é coberta em nenhum país da Europa. Acreditamos na solidariedade.",
       "isNew": false
