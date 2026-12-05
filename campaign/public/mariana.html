@@ -985,6 +985,18 @@ body.has-float .toast{bottom:184px}
   ];
   var state = { raised: CAMPAIGN.raised, goal: CAMPAIGN.goal, donations: CAMPAIGN.donations };
 
+  /* ---------- LP micro-telemetry & diagnostics (must init before heroUpdate / openDialog) ---------- */
+  var lpMetrics = { gallerySwipes: 0, maxGallerySlide: 0, storyExpanded: false, faqOpens: 0, proofOpens: 0, shares: 0, donorsDialogOpened: false };
+  window.__LP_METRICS = lpMetrics;
+  var sentLpActions = {};
+  function emitLpAction(action, detail) {
+    if (!window.__abSendEngagement) return;
+    var key = action + '|' + String(detail || '');
+    if (sentLpActions[key]) return;
+    sentLpActions[key] = 1;
+    window.__abSendEngagement('lp_action', Object.assign({ action: action, detail: detail || null }, { vw: window.innerWidth, vh: window.innerHeight }));
+  }
+
   /* toast */
   var toastEl = $('#toast'), toastTimer;
   function toast(msg) { if (!toastEl) return; toastEl.textContent = msg; toastEl.classList.add('is-on'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, 2600); }
@@ -1133,18 +1145,6 @@ body.has-float .toast{bottom:184px}
   /* logo = home = this page: scroll up instead of reloading (no lost ad parameters, no extra Back step) */
   document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-top]'); if (!t) return; e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
 
-  /* ---------- LP micro-telemetry & diagnostics ---------- */
-  var lpMetrics = { gallerySwipes: 0, maxGallerySlide: 0, storyExpanded: false, faqOpens: 0, proofOpens: 0, shares: 0, donorsDialogOpened: false };
-  window.__LP_METRICS = lpMetrics;
-  var sentLpActions = {};
-  function emitLpAction(action, detail) {
-    if (!window.__abSendEngagement) return;
-    var key = action + '|' + String(detail || '');
-    if (sentLpActions[key]) return;
-    sentLpActions[key] = 1;
-    window.__abSendEngagement('lp_action', Object.assign({ action: action, detail: detail || null }, { vw: window.innerWidth, vh: window.innerHeight }));
-  }
-
   /* ---------- Donate: seed a checkout session, choose amount + tip on the checkout page ----------
      The campaign creates the token with the lower-friction PT seed (€20 + 10% tip). The store checkout
      then lets the donor confirm in 1 tap via Express Checkout or adjust amount/tip (tiles + slider)
@@ -1203,8 +1203,10 @@ body.has-float .toast{bottom:184px}
   document.addEventListener('toggle', function (e) {
     var d = e.target;
     if (!d || d.tagName !== 'DETAILS' || !d.open) return;
-    if (d.classList.contains('qa')) { lpMetrics.faqOpens++; emitLpAction('faq_open', (d.querySelector('summary')?.textContent || '').trim().slice(0, 60)); }
-    else if (d.classList.contains('proof')) { lpMetrics.proofOpens++; emitLpAction('proof_open', (d.querySelector('summary')?.textContent || '').trim().slice(0, 60)); }
+    var sum = d.querySelector('summary');
+    var sumTxt = (sum ? sum.textContent : '').trim().slice(0, 60);
+    if (d.classList.contains('qa')) { lpMetrics.faqOpens++; emitLpAction('faq_open', sumTxt); }
+    else if (d.classList.contains('proof')) { lpMetrics.proofOpens++; emitLpAction('proof_open', sumTxt); }
   }, true);
 
   /* ---------- Legal dialog (PT texts) ---------- */

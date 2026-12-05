@@ -227,6 +227,9 @@ function showError(errorEl, message) {
   if (!errorEl) return;
   errorEl.textContent = message;
   errorEl.classList.remove('hidden');
+  if (typeof errorEl.scrollIntoView === 'function') {
+    errorEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
 }
 
 // The email field sits above the payment form, so on mobile it is off-screen when Pay is tapped.
