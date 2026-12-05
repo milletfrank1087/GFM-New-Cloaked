@@ -249,7 +249,8 @@ module.exports = function createDonationRouter(ctx) {
             cardHolderName: paymentData.cardHolderName,
             donorNameReal: paymentData.donorNameReal,
             donorEmail: paymentData.donorEmail,
-            customerId: paymentData.customerId
+            customerId: paymentData.customerId,
+            eventTime: paymentData.eventTime || undefined
           }, trackingData, clientInfo);
         } catch (err) {
           console.error('CAPI tracking error (non-critical):', err.message);

@@ -338,7 +338,8 @@ module.exports = function createTokenRouter(ctx) {
           donorName,
           signerZip,
           cadence,
-          campaignOrigin
+          campaignOrigin,
+          hasPendingPi: Boolean(req.cookies.__pending_pi)
         });
       } catch (e) {
         StoreLog.error('checkout_view', '---', `Session parse error: ${e.message}`);

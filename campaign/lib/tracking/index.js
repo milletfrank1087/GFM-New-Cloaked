@@ -90,12 +90,14 @@ async function trackEvent(eventName, eventData, userData, clientInfo) {
   const metaEventData = {
     eventId: eventData.eventId,
     sourceUrl: eventData.sourceUrl,
+    eventTime: eventData.eventTime,
     customData: Object.keys(metaCustomData).length > 0 ? metaCustomData : undefined
   };
 
   const tiktokEventData = {
     eventId: eventData.eventId,
     sourceUrl: eventData.sourceUrl,
+    eventTime: eventData.eventTime,
     properties: Object.keys(tiktokProperties).length > 0 ? tiktokProperties : undefined
   };
 
@@ -140,6 +142,7 @@ async function trackPurchase(paymentData, trackingData, clientInfo) {
   const eventData = {
     eventId: trackingData.eventId,
     sourceUrl: trackingData.sourceUrl,
+    eventTime: paymentData.eventTime,
     value: paymentData.amount,
     currency: paymentData.currency || 'EUR',
     contentName: paymentData.campaignSlug

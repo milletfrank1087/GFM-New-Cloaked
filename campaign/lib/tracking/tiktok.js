@@ -62,7 +62,8 @@ async function sendTikTokEvent(eventName, eventData, userData, clientInfo, { get
 
   try {
     const tikTokUser = buildTikTokUser(userData, clientInfo, { hashSHA256 });
-    const eventTime = Math.floor(Date.now() / 1000);
+    const rawTime = eventData.eventTime != null ? Number(eventData.eventTime) : NaN;
+    const eventTime = Number.isFinite(rawTime) && rawTime > 0 ? Math.floor(rawTime) : Math.floor(Date.now() / 1000);
 
     const eventPayload = {
       event: eventName,

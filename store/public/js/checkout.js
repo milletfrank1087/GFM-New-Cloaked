@@ -89,8 +89,13 @@ const paymentAmountUnits = parseInt(document.getElementById('payment-amount')?.v
 const paymentCurrency = (document.getElementById('payment-currency')?.value || 'eur').toLowerCase();
 const paymentDecimals = parseInt(document.getElementById('payment-decimals')?.value || '2', 10);
 const paymentDivisor = Math.pow(10, paymentDecimals);
-const paymentValueMajor = paymentAmountUnits / paymentDivisor;
 const paymentPixelId = document.getElementById('payment-pixel-id')?.value || null;
+
+function getPaymentValueMajor() {
+  const units = parseInt(document.getElementById('payment-amount')?.value || String(paymentAmountUnits || 0), 10);
+  const resolved = Number.isFinite(units) && units > 0 ? units : paymentAmountUnits;
+  return resolved / paymentDivisor;
+}
 const localizedEmailError = document.getElementById('locale-email-error')?.value || 'Please enter a valid email address.';
 const cadenceType = document.getElementById('cadence-type')?.value || 'onetime';
 const isSubscriptionMode = cadenceType === 'monthly';
@@ -130,6 +135,24 @@ function applyCadenceChrome() {
 }
 
 let elements, paymentElement;
+let confirmInFlight = false;
+let pendingCheckInFlight = false;
+
+function savePendingPi(piId) {
+  if (!piId) return;
+  try { sessionStorage.setItem('checkout_pending_pi', piId); } catch (_) {}
+}
+function clearPendingPi() {
+  try { sessionStorage.removeItem('checkout_pending_pi'); } catch (_) {}
+}
+function hasPendingPiFlag() {
+  try {
+    if (document.getElementById('has-pending-pi')?.value === '1') return true;
+    return Boolean(sessionStorage.getItem('checkout_pending_pi'));
+  } catch (_) {
+    return document.getElementById('has-pending-pi')?.value === '1';
+  }
+}
 // Checkout monitor (public/js/checkout-monitor.js): furthest step + timeline + browser-side errors.
 const MON = window.CheckoutMonitor || { stage: function () {}, trace: function () {}, setState: function () {}, bump: function () {}, error: function () {}, attempt: function () {}, methods: function () {} };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
@@ -192,7 +215,7 @@ function firePurchaseBrowser() {
   if (!purchaseEventId) return;
   purchaseBrowserFired = true;
   updateAdvancedMatching();
-  const payload = { value: paymentValueMajor, currency: paymentCurrency.toUpperCase() };
+  const payload = { value: getPaymentValueMajor(), currency: paymentCurrency.toUpperCase() };
   if (typeof fbq !== 'undefined') {
     try {
       fbq('track', 'Purchase', payload, { eventID: purchaseEventId });
@@ -210,7 +233,7 @@ function fireAddPaymentInfo() {
   addPaymentInfoFired = true;
   updateAdvancedMatching();
   const eventId = generateEventId('AddPaymentInfo');
-  const payload = { value: paymentValueMajor, currency: paymentCurrency.toUpperCase() };
+  const payload = { value: getPaymentValueMajor(), currency: paymentCurrency.toUpperCase() };
   if (typeof fbq !== 'undefined') {
     try {
       fbq('track', 'AddPaymentInfo', payload, { eventID: eventId });
@@ -420,15 +443,23 @@ async function initCheckout() {
               return;
             }
             paymentIntentId = data.paymentIntentId || null;
+            savePendingPi(paymentIntentId);
             MON.stage('intent_created');
             MON.stage('confirm_started');
-            const confirmResult = await stripe.confirmPayment({
-              elements,
-              clientSecret: data.clientSecret,
-              confirmParams: { return_url: window.location.origin + '/checkout' },
-              redirect: 'if_required'
-            });
+            confirmInFlight = true;
+            let confirmResult;
+            try {
+              confirmResult = await stripe.confirmPayment({
+                elements,
+                clientSecret: data.clientSecret,
+                confirmParams: { return_url: window.location.origin + '/checkout' },
+                redirect: 'if_required'
+              });
+            } finally {
+              confirmInFlight = false;
+            }
             if (confirmResult.error) {
+              clearPendingPi();
               MON.attempt(confirmResult.error.type === 'card_error' ? 'declined' : 'error', Date.now() - confirmStartedAt, paymentIntentId, {
                 method: selectedMethod, decline_code: confirmResult.error.decline_code, code: confirmResult.error.code, error_type: confirmResult.error.type
               });
@@ -438,6 +469,7 @@ async function initCheckout() {
             if (!paymentIntentId && confirmResult.paymentIntent) paymentIntentId = confirmResult.paymentIntent.id;
             const piStatus = confirmResult.paymentIntent && confirmResult.paymentIntent.status;
             if (piStatus && piStatus !== 'succeeded' && piStatus !== 'processing' && piStatus !== 'requires_capture') {
+              clearPendingPi();
               MON.attempt('unapproved', Date.now() - confirmStartedAt, paymentIntentId, { method: selectedMethod, code: piStatus, pi_status: piStatus });
               showError(errorEl, 'O pagamento não foi concluído. Tente novamente ou use MB WAY / cartão.');
               return;
@@ -449,6 +481,7 @@ async function initCheckout() {
             });
             const confirmData = await confirmResponse.json();
             if (confirmData.success) {
+              clearPendingPi();
               MON.attempt('paid', Date.now() - confirmStartedAt, paymentIntentId, { method: selectedMethod, pi_status: piStatus || 'succeeded' });
               MON.stage('paid');
               firePurchaseBrowser();
@@ -651,7 +684,10 @@ async function initCheckout() {
       const submitResult = await elements.submit();
       if (submitResult.error) {
         if (submitResult.error.type !== 'validation_error') MON.error('stripe_submit', submitResult.error.message, { code: submitResult.error.code || submitResult.error.type });
-        else MON.trace('stripe_val_err');
+        else {
+          MON.trace('stripe_val_err');
+          document.getElementById('payment-element')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
         showError(errorEl, submitResult.error.message);
         resetSubmitUI(submitBtn, spinnerEl, btnText);
         return;
@@ -694,6 +730,7 @@ async function initCheckout() {
         consecutiveServerFailures = 0;
 
         let paymentIntentId = data.paymentIntentId || null;
+        savePendingPi(paymentIntentId);
         MON.stage('intent_created');
 
         // 3DS challenges that never finish time out after ~10 min as "failed authentication" with no device
@@ -703,6 +740,7 @@ async function initCheckout() {
         const mbwaySelected = !!document.getElementById('mbway-hint') && !document.getElementById('mbway-hint').classList.contains('hidden');
         if (mbwaySelected) setMbwayHint(true, mbwayText(1));
         const pendingTimer = setTimeout(() => MON.attempt('pending', 90000, paymentIntentId, { method: selectedMethod }), 90000);
+        confirmInFlight = true;
         let confirmResult;
         try {
           confirmResult = await stripe.confirmPayment({
@@ -720,11 +758,13 @@ async function initCheckout() {
             redirect: 'if_required'
           });
         } finally {
+          confirmInFlight = false;
           clearTimeout(pendingTimer);
         }
 
         if (confirmResult.error) {
           // Card declines are already logged server-side (webhook); record them as the exit step only.
+          clearPendingPi();
           if (mbwaySelected) setMbwayHint(true);
           MON.attempt(confirmResult.error.type === 'card_error' ? 'declined' : 'error', Date.now() - confirmStartedAt, paymentIntentId, {
             method: selectedMethod, decline_code: confirmResult.error.decline_code, code: confirmResult.error.code, error_type: confirmResult.error.type
@@ -746,6 +786,7 @@ async function initCheckout() {
         }
         const piStatus = confirmResult.paymentIntent && confirmResult.paymentIntent.status;
         if (piStatus && piStatus !== 'succeeded' && piStatus !== 'processing' && piStatus !== 'requires_capture') {
+          clearPendingPi();
           if (mbwaySelected) setMbwayHint(true);
           MON.attempt('unapproved', Date.now() - confirmStartedAt, paymentIntentId, {
             method: selectedMethod, code: piStatus, pi_status: piStatus
@@ -768,6 +809,7 @@ async function initCheckout() {
         console.log('[checkout] confirmData:', JSON.stringify(confirmData));
         console.log('[checkout] showSuccessScreen available:', typeof window.showSuccessScreen);
         if (confirmData.success) {
+          clearPendingPi();
           MON.attempt('paid', Date.now() - confirmStartedAt, paymentIntentId, { method: selectedMethod, pi_status: piStatus || 'succeeded' });
           MON.stage('paid');
           firePurchaseBrowser();
@@ -831,6 +873,37 @@ async function handle3DSReturn() {
   return false;
 }
 
+async function checkPendingPayment() {
+  if (pendingCheckInFlight || confirmInFlight || !hasPendingPiFlag()) return false;
+  pendingCheckInFlight = true;
+  try {
+    const resp = await fetch('/api/check-pending-payment', { credentials: 'same-origin' });
+    const data = await resp.json();
+    if (data && data.settled && data.success) {
+      clearPendingPi();
+      MON.stage('paid');
+      firePurchaseBrowser();
+      if (typeof window.showSuccessScreen === 'function') {
+        window.showSuccessScreen(data);
+      } else if (data.redirectUrl) {
+        window.location.replace(data.redirectUrl);
+      }
+      return true;
+    }
+    return false;
+  } catch (_) {
+    return false;
+  } finally {
+    pendingCheckInFlight = false;
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !confirmInFlight && hasPendingPiFlag()) {
+    checkPendingPayment();
+  }
+});
+
 async function boot() {
   if (!(await ensureStripe())) {
     if (window.CheckoutMonitor) window.CheckoutMonitor.error('stripe_load', 'Stripe.js failed to load after 2 retries');
@@ -839,7 +912,10 @@ async function boot() {
   }
   const handled = await handle3DSReturn();
   if (!handled) {
-    initCheckout();
+    const settled = await checkPendingPayment();
+    if (!settled) {
+      initCheckout();
+    }
   }
 }
 

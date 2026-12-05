@@ -545,6 +545,14 @@ module.exports = function createStripeRouter(ctx) {
           methods: paymentIntent.payment_method_types || null, lang: donor.lang || null
         });
 
+        res.cookie('__pending_pi', paymentIntent.id, {
+          httpOnly: true,
+          secure: req.secure || req.headers['x-forwarded-proto'] === 'https',
+          sameSite: 'lax',
+          maxAge: 60 * 60 * 1000,
+          path: '/'
+        });
+
         res.json({
           clientSecret: paymentIntent.client_secret,
           paymentIntentId: paymentIntent.id,
@@ -642,7 +650,7 @@ module.exports = function createStripeRouter(ctx) {
 
   async function doFinalize({ paymentIntentId, donor, isSubscription, subscriptionId, via, ip, ua, fallbackEmail, fallbackName }) {
     const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId, {
-      expand: ['payment_method', 'latest_charge.balance_transaction']
+      expand: ['payment_method', 'latest_charge.balance_transaction', 'customer']
     });
 
     if (paymentIntent.status !== 'succeeded') {
@@ -704,7 +712,7 @@ module.exports = function createStripeRouter(ctx) {
     const lineItems = decomposeAmount(parseFloat(donor.amount) + savedTip, storeConfig.products, donor.currency || 'EUR');
 
     let customerId = null;
-    const email = donor.email || charge?.billing_details?.email || pm?.billing_details?.email || (fallbackEmail ? String(fallbackEmail).trim() : null) || null;
+    const email = donor.email || charge?.billing_details?.email || pm?.billing_details?.email || (typeof paymentIntent.customer === 'object' ? paymentIntent.customer?.email : null) || (fallbackEmail ? String(fallbackEmail).trim() : null) || null;
 
     let stripeCustomerId = typeof paymentIntent.customer === 'string'
       ? paymentIntent.customer
@@ -937,6 +945,7 @@ module.exports = function createStripeRouter(ctx) {
                 storeDomain: STORE_DOMAIN, stripeChargeId: charge?.id,
                 cardHolderName, donorNameReal, donorEmail: email,
                 customerId, ipAddress: donor.ip, userAgent: donor.ua,
+                eventTime: paymentIntent.created || undefined,
                 tracking: donor.utm || {}
               }
             })
@@ -955,8 +964,8 @@ module.exports = function createStripeRouter(ctx) {
     return Object.assign(base, { stripeCustomerId, email, donorNameReal, recorded: true });
   }
 
-  // Webhook fallback: 90s after payment_intent.succeeded, record the payment if the browser still hasn't.
-  const RECOVERY_DELAY_MS = 90 * 1000;
+  // Webhook fallback: 45s after payment_intent.succeeded, record the payment if the browser still hasn't.
+  const RECOVERY_DELAY_MS = 45 * 1000;
   function scheduleRecovery(piId) {
     setTimeout(() => {
       recoverPayment(piId).catch((err) => StoreLog.error('confirm_failed', '---', `webhook recovery ${piId.substring(0, 18)}…: ${err.message}`));
@@ -1025,6 +1034,7 @@ module.exports = function createStripeRouter(ctx) {
       const { paymentIntent, pm, stripeCustomerId, email, donorNameReal } = r;
 
       res.clearCookie('__session', { path: '/' });
+      res.clearCookie('__pending_pi', { path: '/' });
 
       // Post-donation monthly upsell: only for one-time card/wallet payments whose card was saved.
       let upsellOffer = null;
@@ -1073,6 +1083,53 @@ module.exports = function createStripeRouter(ctx) {
       }
 
       res.status(500).json({ error: 'Failed to confirm payment' });
+    }
+  });
+
+  // Auto-settle if the donor approved MB WAY / 3DS in a banking app and returned or reloaded /checkout.
+  router.get('/api/check-pending-payment', async (req, res) => {
+    try {
+      const pendingPi = req.cookies.__pending_pi;
+      if (!stripe || !pendingPi || !/^pi_[A-Za-z0-9_]+$/.test(String(pendingPi))) {
+        return res.json({ settled: false });
+      }
+      const pi = await stripe.paymentIntents.retrieve(String(pendingPi));
+      if (!pi || pi.status !== 'succeeded') {
+        if (pi && pi.status === 'canceled') res.clearCookie('__pending_pi', { path: '/' });
+        return res.json({ settled: false, status: pi?.status || null });
+      }
+      let donor = null;
+      try { donor = req.cookies.__session ? JSON.parse(req.cookies.__session) : null; } catch (_) { donor = null; }
+      const piSid = pi.metadata?.[sessionKey()];
+      if (donor && piSid && donor.sid !== piSid) {
+        return res.json({ settled: false });
+      }
+      if (!donor) {
+        donor = await donorFromSession(piSid);
+      }
+      if (!donor) {
+        return res.json({ settled: false });
+      }
+      const r = await finalizePayment({
+        paymentIntentId: pi.id,
+        donor,
+        isSubscription: false,
+        subscriptionId: null,
+        via: 'browser (pending return recovery)',
+        ip: clientIp(req),
+        ua: req.headers['user-agent']
+      });
+      res.clearCookie('__session', { path: '/' });
+      res.clearCookie('__pending_pi', { path: '/' });
+      return res.json({
+        settled: true,
+        success: true,
+        redirectUrl: r.redirectUrl,
+        sessionId: donor.sid || null
+      });
+    } catch (err) {
+      StoreLog.error('confirm_failed', '---', `check-pending-payment: ${err.message}`);
+      return res.json({ settled: false });
     }
   });
 
@@ -1369,7 +1426,7 @@ module.exports = function createStripeRouter(ctx) {
     } else if (body?.t === 'exit' && EXIT_STAGES.has(body.stage)) {
       persistCheckoutEvent(req, 'Checkout_Exit', buildTelemetrySnapshot(body, short));
     } else if (body?.t === 'error') {
-      persistCheckoutEvent(req, 'Checkout_Error', { kind: String(body.kind || '').slice(0, 20), msg: String(body.msg || '').slice(0, 160), code: String(body.code || '').slice(0, 40), stage: String(body.stage || '').slice(0, 24), secs: Number(body.secs) || 0 });
+      persistCheckoutEvent(req, 'Checkout_Error', { kind: String(body.kind || '').slice(0, 20), msg: String(body.msg || '').slice(0, 160), src: short(body.src, 120), line: Number(body.line) || null, code: String(body.code || '').slice(0, 40), stage: String(body.stage || '').slice(0, 24), secs: Number(body.secs) || 0 });
     }
     if (body?.t === 'attempt') {
       // Browser-measured result of one Pay tap: lets us split 3DS waits and outcomes by device.

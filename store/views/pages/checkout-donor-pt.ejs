@@ -222,6 +222,7 @@
     /* payment */
     .pay{margin-top:18px}
     .paywrap{margin-top:12px}
+    .pay-receipt{margin-top:14px}
     .paybar{position:fixed;inset:auto 0 var(--kb) 0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -8px 24px -12px rgba(35,35,35,.22),0 -1px 0 var(--card-line)}
     html.kb-open .paybar{padding-bottom:10px}
     .paybar__meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font:400 12px/16px var(--font);color:var(--muted)}
@@ -337,7 +338,7 @@
         <fieldset class="amount">
           <legend class="co-label">Escolha o seu donativo</legend>
           <ul class="tiles" id="tiles">
-            <% [10,15,20,25,50,100].forEach(function(v){ %>
+            <% [5,10,15,20,50,100].forEach(function(v){ %>
             <li><button type="button" class="tile" data-v="<%= v %>" aria-pressed="<%= parseFloat(donationAmount) === v ? 'true' : 'false' %>">€<%= v %></button></li>
             <% }); %>
           </ul>
@@ -347,6 +348,14 @@
           </div>
           <p class="field-err" id="amount-err" hidden></p>
         </fieldset>
+
+        <% if (paymentProcessor === 'stripe') { %>
+        <div id="express-checkout-section" class="express-wrap" hidden>
+          <p class="express-label">Pagamento rápido (1 toque)</p>
+          <div id="express-checkout-element"></div>
+          <div class="express-sep"><span>ou pague com MB WAY / cartão</span></div>
+        </div>
+        <% } %>
 
         <div class="co-ticker" id="co-ticker">
           <svg class="icon" aria-hidden="true"><use href="#i-heart-hand"/></svg>
@@ -376,20 +385,8 @@
           <div class="tip__linkrow"><button class="textbtn tip__link" id="tip-mode" type="button" aria-pressed="false">Introduzir gorjeta personalizada</button></div>
         </section>
 
-        <% if (paymentProcessor === 'stripe') { %>
-        <div id="express-checkout-section" class="express-wrap" hidden>
-          <p class="express-label">Pagamento rápido (1 toque)</p>
-          <div id="express-checkout-element"></div>
-          <div class="express-sep"><span>ou pague com MB WAY / cartão</span></div>
-        </div>
-        <% } %>
-
         <section class="pay" aria-labelledby="pay-h">
           <h2 class="co-label" id="pay-h"><%= L.paymentMethod %></h2>
-          <div class="f"><input id="billing-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder=" " value="<%= donor.email || '' %>"><label for="billing-email"><%= L.email %> (para o seu recibo)</label></div>
-          <p class="f__hint">Obrigatório para enviar o recibo oficial do donativo.</p>
-          <div class="f"><input id="billing-name" type="text" autocomplete="name" placeholder=" " value="<%= typeof donorName !== 'undefined' ? donorName : '' %>"><label for="billing-name"><%= L.fullName %> (opcional)</label></div>
-
           <div class="paywrap" id="payment-element-wrapper">
             <div id="payment-loading" class="skeleton">
               <div class="spin"></div>
@@ -415,6 +412,12 @@
           </div>
 
           <div id="payment-error" class="hidden errorbox" role="alert"></div>
+
+          <div class="pay-receipt">
+            <div class="f"><input id="billing-email" type="email" inputmode="email" enterkeyhint="done" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder=" " value="<%= donor.email || '' %>"><label for="billing-email"><%= L.email %> (para o seu recibo)</label></div>
+            <p class="f__hint">Para enviar o recibo oficial do donativo.</p>
+            <div class="f"><input id="billing-name" type="text" autocomplete="name" placeholder=" " value="<%= typeof donorName !== 'undefined' ? donorName : '' %>"><label for="billing-name"><%= L.fullName %> (opcional)</label></div>
+          </div>
         </section>
 
         <div class="chk-wrap">
@@ -792,6 +795,7 @@
 
 <meta name="store-name" content="<%= store.name %>">
 <input type="hidden" id="payment-amount" value="<%= paymentAmountUnits %>">
+<input type="hidden" id="has-pending-pi" value="<%= typeof hasPendingPi !== 'undefined' && hasPendingPi ? '1' : '0' %>">
 <input type="hidden" id="payment-currency" value="<%= (donor.currency || 'eur').toLowerCase() %>">
 <input type="hidden" id="payment-decimals" value="<%= currencyDecimals %>">
 <input type="hidden" id="cadence-type" value="<%= typeof cadence !== 'undefined' ? cadence : 'once' %>">

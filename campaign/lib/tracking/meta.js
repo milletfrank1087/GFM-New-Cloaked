@@ -76,7 +76,8 @@ async function sendMetaEvent(eventName, eventData, userData, clientInfo, { getCo
   }
 
   try {
-    const eventTime = Math.floor(Date.now() / 1000);
+    const rawTime = eventData.eventTime != null ? Number(eventData.eventTime) : NaN;
+    const eventTime = Number.isFinite(rawTime) && rawTime > 0 ? Math.floor(rawTime) : Math.floor(Date.now() / 1000);
     const metaUserData = buildMetaUserData(userData, clientInfo, { hashSHA256 });
 
     const payload = {
