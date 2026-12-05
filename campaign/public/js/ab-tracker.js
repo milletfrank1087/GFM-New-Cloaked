@@ -34,8 +34,11 @@
     } catch (_) { return 'unknown'; }
   })();
   const isBootstrap = navType === 'navigate';
-  const isBot = /bot|crawler|spider|slackbot|embedly|headless|facebookexternalhit|meta-externalagent/i
-    .test(navigator.userAgent || '');
+  const ua = navigator.userAgent || '';
+  const iabType = /FBAN|FBAV|FB_IAB|FBIOS/.test(ua)
+    ? (/iPhone|iPad|iPod/.test(ua) ? 'ios_fb' : 'android_fb')
+    : (/Instagram/.test(ua) ? (/iPhone|iPad|iPod/.test(ua) ? 'ios_ig' : 'android_ig') : 'browser');
+  const isBot = /bot|crawler|spider|slackbot|embedly|headless|facebookexternalhit|meta-externalagent/i.test(ua);
 
   function getVariant() {
     if (window.__AB_VARIANT) return window.__AB_VARIANT;
@@ -83,10 +86,10 @@
       maxScrollPct = currentPct;
     }
 
-    [25, 50, 75, 100].forEach(function (threshold) {
+    [5, 10, 15, 25, 40, 50, 75, 100].forEach(function (threshold) {
       if (maxScrollPct >= threshold && !sentDepths.has(threshold)) {
         sentDepths.add(threshold);
-        sendEvent('scroll_depth', { depth: threshold, ms: Date.now() - startTime });
+        sendEvent('scroll_depth', { depth: threshold, exactPct: maxScrollPct, ms: Date.now() - startTime });
       }
     });
   }
@@ -100,7 +103,11 @@
       sendEvent('stay_time', {
         seconds: elapsedSec,
         activeMs: durationMs,
-        maxScroll: maxScrollPct
+        maxScroll: maxScrollPct,
+        iab: iabType,
+        vw: window.innerWidth || 0,
+        vh: window.innerHeight || 0,
+        lp: window.__LP_METRICS || null
       });
     }
   }
@@ -119,11 +126,14 @@
   }
 
   function looksLikeDonate(btn, cta) {
-    if (cta) return true;
-    const text = (btn.textContent || '').toLowerCase();
-    return /doar|donate|donar|don|spenden|donare/.test(text) ||
-      (btn.id && btn.id.indexOf('donate') !== -1);
+    if (cta) return cta !== 'engine_scroll';
+    if (btn.hasAttribute('data-donate')) return true;
+    const href = (btn.getAttribute('href') || '').trim();
+    if (href && href.startsWith('#')) return false;
+    return !!(btn.id && (btn.id === 'give-btn' || btn.id.indexOf('donate') !== -1));
   }
+
+  window.__abSendEngagement = sendEvent;
 
   // Window Listeners
   window.addEventListener('scroll', checkScroll, { passive: true });
@@ -151,7 +161,8 @@
       cta: cta || 'text',
       target: btn.id || null,
       scrollAt: maxScrollPct,
-      ms: Date.now() - startTime
+      ms: Date.now() - startTime,
+      iab: iabType
     });
   }, { passive: true });
 

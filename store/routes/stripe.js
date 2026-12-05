@@ -640,7 +640,7 @@ module.exports = function createStripeRouter(ctx) {
     return campaignOrigin ? `${campaignOrigin}?status=complete${eidParam}${amtParam}${curParam}` : '/';
   }
 
-  async function doFinalize({ paymentIntentId, donor, isSubscription, subscriptionId, via, ip, ua }) {
+  async function doFinalize({ paymentIntentId, donor, isSubscription, subscriptionId, via, ip, ua, fallbackEmail, fallbackName }) {
     const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId, {
       expand: ['payment_method', 'latest_charge.balance_transaction']
     });
@@ -670,7 +670,7 @@ module.exports = function createStripeRouter(ctx) {
       stripeFee = resolvedBt.exchange_rate ? feeInSettlement / resolvedBt.exchange_rate : feeInSettlement;
     }
 
-    let cardHolderName = pm?.billing_details?.name || '';
+    let cardHolderName = pm?.billing_details?.name || fallbackName || '';
     let cardLastDigits = pm?.card?.last4 || null;
     let cardBrand = pm?.card?.brand || null;
     let cardExpiry = pm?.card ? `${String(pm.card.exp_month).padStart(2, '0')}/${pm.card.exp_year}` : null;
@@ -704,7 +704,7 @@ module.exports = function createStripeRouter(ctx) {
     const lineItems = decomposeAmount(parseFloat(donor.amount) + savedTip, storeConfig.products, donor.currency || 'EUR');
 
     let customerId = null;
-    const email = donor.email || charge?.billing_details?.email || pm?.billing_details?.email || null;
+    const email = donor.email || charge?.billing_details?.email || pm?.billing_details?.email || (fallbackEmail ? String(fallbackEmail).trim() : null) || null;
 
     let stripeCustomerId = typeof paymentIntent.customer === 'string'
       ? paymentIntent.customer
@@ -987,7 +987,7 @@ module.exports = function createStripeRouter(ctx) {
         return res.status(400).json({ error: 'Stripe not configured for this store' });
       }
 
-      let { paymentIntentId, isSubscription, subscriptionId } = req.body;
+      const { paymentIntentId, isSubscription, subscriptionId, email: bodyEmail, billingName: bodyName } = req.body;
 
       if (!paymentIntentId && subscriptionId) {
         const sub = await stripe.subscriptions.retrieve(subscriptionId, { expand: ['latest_invoice'] });
@@ -1019,7 +1019,8 @@ module.exports = function createStripeRouter(ctx) {
 
       const r = await finalizePayment({
         paymentIntentId, donor, isSubscription, subscriptionId, via,
-        ip: clientIp(req), ua: req.headers['user-agent']
+        ip: clientIp(req), ua: req.headers['user-agent'],
+        fallbackEmail: bodyEmail || null, fallbackName: bodyName || null
       });
       const { paymentIntent, pm, stripeCustomerId, email, donorNameReal } = r;
 
@@ -1278,8 +1279,13 @@ module.exports = function createStripeRouter(ctx) {
     res.status(204).end();
   });
 
-  // Checkout monitor (public/js/checkout-monitor.js): browser errors + furthest step of unpaid checkouts.
-  const EXIT_STAGES = new Set(['page_loaded', 'form_loading', 'form_ready', 'email', 'card_typing', 'card_complete', 'pay_tapped', 'declined']);
+  // Checkout monitor (public/js/checkout-monitor.js): browser errors + granular timeline + exit state.
+  const EXIT_STAGES = new Set([
+    'page_loaded', 'form_loading', 'form_ready', 'amount_changed', 'tip_changed',
+    'name_focused', 'email_focused', 'email_typing', 'email_valid', 'pe_visible',
+    'method_selected', 'card_typing', 'card_complete', 'pay_tapped',
+    'intent_created', 'confirm_started', 'declined'
+  ]);
   // Persist checkout stages/results so the payment-layer funnel can be queried later (Railway logs reset on every deploy).
   // Uses the campaign funnel_events table; fire-and-forget, never blocks or breaks the checkout.
   function persistCheckoutEvent(req, eventType, extra) {
@@ -1302,27 +1308,68 @@ module.exports = function createStripeRouter(ctx) {
     } catch (_) { /* never break the checkout for telemetry */ }
   }
 
-  router.post('/api/client/report', express.text({ type: '*/*', limit: '4kb' }), (req, res) => {
+  function buildTelemetrySnapshot(body, short) {
+    const cleanNum = (v) => (v != null && Number.isFinite(Number(v)) ? Number(v) : null);
+    const tl = Array.isArray(body.timeline)
+      ? body.timeline.slice(-35).map((item) => Array.isArray(item) ? [Number(item[0]) || 0, String(item[1] || '').slice(0, 32)] : String(item).slice(0, 40))
+      : null;
+    return {
+      stage: String(body.stage || 'page_loaded').slice(0, 24),
+      secs: Number(body.secs) || 0,
+      method: short(body.method, 24),
+      express_wallets: Array.isArray(body.express_wallets) ? body.express_wallets.map((w) => String(w).slice(0, 20)).slice(0, 6) : null,
+      pe_visible_ms: cleanNum(body.pe_visible_ms),
+      max_scroll_pct: cleanNum(body.max_scroll_pct),
+      current_amount: cleanNum(body.current_amount),
+      current_tip: cleanNum(body.current_tip),
+      anon: typeof body.anon === 'boolean' ? body.anon : null,
+      email_state: short(body.email_state, 16),
+      email_errs: Number(body.email_errs) || 0,
+      form_errs: Number(body.form_errs) || 0,
+      pay_taps: Number(body.pay_taps) || 0,
+      amount_changes: Number(body.amount_changes) || 0,
+      tip_changes: Number(body.tip_changes) || 0,
+      iab: short(body.iab, 16),
+      timeline: tl
+    };
+  }
+
+  router.post('/api/client/report', express.text({ type: '*/*', limit: '12kb' }), (req, res) => {
     let body = req.body;
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch (_) { body = {}; } }
     const short = (v, n) => (v == null || v === '' ? null : String(v).slice(0, n));
-    if (body?.t === 'attempt') {
+    if (body?.t === 'loaded') {
+      persistCheckoutEvent(req, 'Checkout_PageLoaded', {
+        vw: Number(body.vw) || null,
+        vh: Number(body.vh) || null,
+        dpr: Number(body.dpr) || null,
+        iab: short(body.iab, 16),
+        stripe_js: !!body.stripe_js,
+        init_amount: body.init_amount != null ? Number(body.init_amount) : null,
+        init_tip: body.init_tip != null ? Number(body.init_tip) : null,
+        perf_ms: Number(body.perf_ms) || null
+      });
+    } else if (body?.t === 'attempt') {
       persistCheckoutEvent(req, 'Checkout_Attempt', {
-        result: String(body.result || '').slice(0, 12), ms: Number(body.ms) || 0, pi: short(body.pi, 40),
+        result: String(body.result || '').slice(0, 24), ms: Number(body.ms) || 0, pi: short(body.pi, 40),
+        pi_status: short(body.pi_status, 32),
         method: short(body.method, 24), decline_code: short(body.decline_code, 40), error_code: short(body.code, 40), error_type: short(body.error_type, 30)
       });
     } else if (body?.t === 'methods') {
       // Once per page: what this browser could pay with (wallet availability) and how long the form took to load.
       const wallets = Array.isArray(body.wallets) ? body.wallets.map((w) => String(w).slice(0, 20)).slice(0, 6) : [];
+      const expressWallets = Array.isArray(body.express_wallets) ? body.express_wallets.map((w) => String(w).slice(0, 20)).slice(0, 6) : null;
       persistCheckoutEvent(req, 'Checkout_Methods', {
-        wallets, payment_request_api: !!body.pr_api, apple_pay_session: !!body.apple_session, ready_ms: Number(body.ready_ms) || 0,
+        wallets, express_wallets: expressWallets, payment_request_api: !!body.pr_api, apple_pay_session: !!body.apple_session, ready_ms: Number(body.ready_ms) || 0,
         wallet_check: short(body.wallet_check, 40), ua: String(req.headers['user-agent'] || '').slice(0, 400)
       });
       StoreLog.paymentForm(wallets, Number(body.ready_ms) || 0);
+    } else if (body?.t === 'progress' && EXIT_STAGES.has(body.stage)) {
+      persistCheckoutEvent(req, 'Checkout_Snapshot', buildTelemetrySnapshot(body, short));
     } else if (body?.t === 'exit' && EXIT_STAGES.has(body.stage)) {
-      persistCheckoutEvent(req, 'Checkout_Exit', { stage: body.stage, secs: Number(body.secs) || 0 });
+      persistCheckoutEvent(req, 'Checkout_Exit', buildTelemetrySnapshot(body, short));
     } else if (body?.t === 'error') {
-      persistCheckoutEvent(req, 'Checkout_Error', { kind: String(body.kind || '').slice(0, 20), msg: String(body.msg || '').slice(0, 160), code: String(body.code || '').slice(0, 40), stage: String(body.stage || '').slice(0, 20), secs: Number(body.secs) || 0 });
+      persistCheckoutEvent(req, 'Checkout_Error', { kind: String(body.kind || '').slice(0, 20), msg: String(body.msg || '').slice(0, 160), code: String(body.code || '').slice(0, 40), stage: String(body.stage || '').slice(0, 24), secs: Number(body.secs) || 0 });
     }
     if (body?.t === 'attempt') {
       // Browser-measured result of one Pay tap: lets us split 3DS waits and outcomes by device.

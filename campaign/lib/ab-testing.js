@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { supabase, fetchRates, convertToBase } = require('./db/client');
+const { logFunnelEvent } = require('./db/funnel');
 const { parseUserAgent } = require('./userAgentParser');
 
 // supabase-js resolves with { error } on DB errors (it only rejects on network failures): report each distinct
@@ -412,9 +413,35 @@ function recordEngagementEvent(variant, eventName, data = {}, ip = '', req = nul
       }
       const activeMs = Math.min(3600000, Math.max(0, parseInt(data.activeMs || 0, 10) || 0));
       if (activeMs > (session.activeMs || 0)) session.activeMs = activeMs;
+    } else if (eventName === 'lp_action') {
+      logFunnelEvent({
+        campaignSlug: session.campaignSlug || process.env.ACTIVE_CAMPAIGN || 'unknown',
+        eventType: 'LP_Action',
+        visitor: { id: sid, ip: cleanIp, city: session.city, country: session.country },
+        deviceType: session.deviceLabel,
+        extra: {
+          action: String(data.action || '').slice(0, 32),
+          detail: data.detail ? String(data.detail).slice(0, 80) : null,
+          vw: data.vw || null,
+          vh: data.vh || null,
+          scroll: session.scrollDepth || 0
+        }
+      });
     } else if (eventName === 'checkout_open') {
       session.checkoutOpened = true;
       if (data.cta) session.cta = String(data.cta).slice(0, 24);
+      logFunnelEvent({
+        campaignSlug: session.campaignSlug || process.env.ACTIVE_CAMPAIGN || 'unknown',
+        eventType: 'LP_CTA_Tap',
+        visitor: { id: sid, ip: cleanIp, city: session.city, country: session.country },
+        deviceType: session.deviceLabel,
+        extra: {
+          cta: session.cta || 'unknown',
+          scrollAt: data.scrollAt ?? null,
+          ms: data.ms ?? null,
+          iab: data.iab || null
+        }
+      });
     } else if (eventName === 'checkout_initiated' || eventName === 'init_checkout') {
       session.checkoutOpened = true;
       session.checkoutInitiated = true;

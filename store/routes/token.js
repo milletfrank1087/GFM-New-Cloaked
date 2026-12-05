@@ -163,6 +163,9 @@ module.exports = function createTokenRouter(ctx) {
       }
       const hasAnon = req.body && typeof req.body.isAnonymous === 'boolean';
       const guest = hasAnon ? req.body.isAnonymous : donor.guest;
+      const prevAmount = round2(parseFloat(donor.amount) || 0);
+      const prevTip = round2(parseFloat(donor.fee || 0) || 0);
+      const prevGuest = !!donor.guest;
 
       if (donor.sid) {
         const { error } = await supabase.from('checkout_sessions')
@@ -172,6 +175,30 @@ module.exports = function createTokenRouter(ctx) {
           StoreLog.error('db_failed', donor.ref, `checkout_sessions amount update: ${error.message}`);
           return res.status(503).json({ success: false, error: 'update_failed' });
         }
+      }
+
+      if (supabase && (prevAmount !== amount || prevTip !== tip || prevGuest !== !!guest)) {
+        supabase.from('funnel_events').insert({
+          campaign_slug: String(donor.ref || 'unknown').slice(0, 60),
+          event_type: 'Checkout_AmountChanged',
+          visitor_id: donor.utm?.visitorId || null,
+          store_domain: STORE_DOMAIN,
+          ip_address: donor.ip || req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || null,
+          country: donor.utm?.clientLocation?.countryCode || null,
+          amount,
+          currency: donor.currency || 'EUR',
+          device_type: deviceLabel(req.headers['user-agent']),
+          extra: {
+            session: String(donor.sid || '').slice(0, 12),
+            from_amount: prevAmount,
+            to_amount: amount,
+            from_tip: prevTip,
+            to_tip: tip,
+            from_guest: prevGuest,
+            to_guest: !!guest,
+            reason: req.body?.reason ? String(req.body.reason).slice(0, 24) : null
+          }
+        }).then(() => {}, () => {});
       }
 
       const updated = Object.assign({}, donor, { amount, fee: tip, guest: !!guest });

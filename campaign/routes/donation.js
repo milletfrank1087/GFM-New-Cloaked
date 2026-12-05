@@ -172,7 +172,7 @@ module.exports = function createDonationRouter(ctx) {
         storeDomain: store.domain,
         eventId: enrichedTracking.eventId,
         deviceType: deviceLabel(clientInfo.userAgent),
-        extra: Object.assign({ ms: Date.now() - t0 }, timings)
+        extra: Object.assign({ ms: Date.now() - t0, cta: tracking?.ctaSource || null, lp: tracking?.lpMetrics || null }, timings)
       });
       JourneyLog.initDonation(visitor.id, Date.now() - t0, null);
 

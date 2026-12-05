@@ -87,7 +87,7 @@
     }
     *,*::before,*::after{box-sizing:border-box}
     html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-    body{margin:0;font:400 16px/24px var(--font);color:var(--text);background:#fff;-webkit-font-smoothing:antialiased}
+    body{margin:0;padding-bottom:92px;font:400 16px/24px var(--font);color:var(--text);background:#fff;-webkit-font-smoothing:antialiased}
     img,svg{display:block;max-width:100%}
     h1,h2,h3,p,ul,dl,dd,fieldset{margin:0;padding:0}
     ul{list-style:none}
@@ -128,29 +128,29 @@
     .co-hdr{position:relative;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 24px 0 16px;background:#fff}
     .co-hdr__brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
     .co-hdr__backtxt{display:none}
-    .co-card{padding:24px 24px 35px;background:#fff}
+    .co-card{padding:16px 16px 28px;background:#fff}
     .co-summary{text-align:center}
     .co-summary .ring{display:none}
     .co-title{margin:0}
-    .co-title__lead{display:block;font:700 16px/24px var(--font)}
-    .co-title__name{display:block;padding-top:0;font:700 var(--fs-heading-xl)/1.1 var(--font);letter-spacing:-.01em}
-    .co-label{margin:0;font:700 16px/24px var(--font)}
+    .co-title__lead{display:block;font:700 14px/20px var(--font);color:var(--muted)}
+    .co-title__name{display:block;padding-top:2px;font:700 22px/1.2 var(--font);letter-spacing:-.01em}
+    .co-label{margin:0;font:700 15px/22px var(--font)}
     fieldset{padding:0;border:0;min-width:0}
     legend{padding:0}
-    .amount{margin-top:24px}
-    .amount .co-label{margin-bottom:16px}
+    .amount{margin-top:16px}
+    .amount .co-label{margin-bottom:10px}
     .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .tile{position:relative;width:100%;height:56px;padding:0;border:0;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 1px var(--field-line);color:var(--text);font:700 16px/20px var(--font);transition:background-color .15s ease,box-shadow .15s ease,color .15s ease;-webkit-tap-highlight-color:transparent;cursor:pointer}
+    .tile{position:relative;width:100%;height:46px;padding:0;border:0;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 1px var(--field-line);color:var(--text);font:700 16px/20px var(--font);transition:background-color .15s ease,box-shadow .15s ease,color .15s ease;-webkit-tap-highlight-color:transparent;cursor:pointer}
     .tile:hover{background:var(--line)}
     .tile[aria-pressed="true"]{background:var(--forest);color:var(--lime)}
     .tile__tag{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:2px;height:16px;padding:0 3px;border-radius:4px;background:var(--lime);color:var(--forest);font:700 10px/10px var(--font);text-transform:uppercase;letter-spacing:0;white-space:nowrap;pointer-events:none}
-    .amount-field{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 12px;border:1px solid var(--field-line);border-radius:12px;background:#fff;transition:box-shadow .15s ease,border-color .15s ease}
+    .amount-field{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 12px;border:1px solid var(--field-line);border-radius:12px;background:#fff;transition:box-shadow .15s ease,border-color .15s ease}
     .amount-field:focus-within{border-color:var(--forest);box-shadow:0 0 0 1px var(--forest)}
     .amount-field.has-err{border-color:var(--error);box-shadow:0 0 0 1px var(--error)}
-    .amount-field__cur{display:flex;flex-direction:column;align-items:flex-start;width:26px;flex:none}
-    .amount-field__sym{font:700 var(--fs-heading-lg)/1.5 var(--font)}
-    .amount-field__code{margin-top:0;font:700 14px/21px var(--font);text-transform:uppercase}
-    .amount-field input{flex:1;min-width:0;height:calc(var(--fs-display-md)*1.5);padding:0;border:0;outline:0;background:transparent;text-align:right;font:700 var(--fs-display-md)/1.5 var(--font);letter-spacing:-.02em;color:var(--text)}
+    .amount-field__cur{display:flex;align-items:baseline;gap:4px;flex:none}
+    .amount-field__sym{font:700 20px/1.2 var(--font)}
+    .amount-field__code{font:700 12px/1 var(--font);text-transform:uppercase;color:var(--muted)}
+    .amount-field input{flex:1;min-width:0;height:38px;padding:0;border:0;outline:0;background:transparent;text-align:right;font:700 26px/1.2 var(--font);letter-spacing:-.02em;color:var(--text)}
     .field-err,.form-err{margin-top:6px;font:400 14px/20px var(--font);color:var(--error)}
     .field-err[hidden],.form-err[hidden]{display:none}
     .form-err{margin:16px 0 0;padding:12px 16px;border-radius:12px;background:#fdecea}
@@ -159,15 +159,17 @@
     .co-ticker__text{position:relative;flex:1;height:20px;font:400 14px/20px var(--font)}
     .co-ticker__x{width:29px;height:32px}
     /* tip slider */
-    .tip{margin-top:32px}
-    .tip__copy{margin-top:16px;font:400 14px/20px var(--font);color:var(--muted)}
-    .tip__slider{--p:.5;position:relative;height:84px;margin-top:10px}
-    .tip__tooltip{position:absolute;top:0;left:calc(16px + var(--p)*(100% - 30px));transform:translateX(-75%);min-width:57px;height:40px;padding:8px;border-radius:4px;background:#fff;box-shadow:0 2px 6px rgba(35,35,35,.1);text-align:center;font:700 16px/24px var(--font);white-space:nowrap}
-    .tip__track{position:absolute;left:0;right:0;top:70px;height:4px;border-radius:4px;background:var(--chip);overflow:hidden}
+    .tip{margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--line)}
+    .tip__head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .tip__pctpill{padding:2px 8px;border-radius:var(--pill);background:#fff;border:1px solid var(--border);font:700 13px/18px var(--font);color:var(--forest);font-variant-numeric:tabular-nums}
+    .tip__copy{margin-top:4px;font:400 13px/18px var(--font);color:var(--muted)}
+    .tip__slider{--p:.333;position:relative;height:52px;margin-top:4px}
+    .tip__tooltip{position:absolute;top:0;left:calc(16px + var(--p)*(100% - 30px));transform:translateX(-75%);min-width:48px;height:28px;padding:3px 6px;border-radius:4px;background:#fff;box-shadow:0 2px 6px rgba(35,35,35,.1);text-align:center;font:700 14px/22px var(--font);white-space:nowrap}
+    .tip__track{position:absolute;left:0;right:0;top:38px;height:4px;border-radius:4px;background:var(--chip);overflow:hidden}
     .tip__fill{position:absolute;left:0;top:0;bottom:0;width:calc(100%*var(--p));background:var(--green);transition:background-color .2s ease}
     .tip__seg{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/30 - 1px),#fff calc(100%/30 - 1px),#fff calc(100%/30))}
     .tip__slider.is-idle .tip__fill{background:var(--card-line)}
-    .tip__slider input[type="range"]{position:absolute;left:0;right:0;top:62px;width:100%;height:20px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+    .tip__slider input[type="range"]{position:absolute;left:0;right:0;top:30px;width:100%;height:20px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
     .tip__slider input[type="range"]::-webkit-slider-runnable-track{height:20px;background:transparent}
     .tip__slider input[type="range"]::-moz-range-track{height:20px;background:transparent}
     .tip__slider input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border:0;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(74,157,68,.22)}
@@ -176,16 +178,23 @@
     .tip__slider.is-idle input[type="range"]::-moz-range-thumb{background:#b8b8b8;box-shadow:none}
     .tip__slider input[type="range"]:focus-visible{outline:none}
     .tip__slider input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--focus)}
-    .tip__custom{margin-top:16px}
-    .tip__linkrow{display:flex;justify-content:center;margin-top:13px}
-    .tip__link{font-size:14px;line-height:20px}
-    /* floating-label fields */
-    .f{position:relative;height:56px;margin-top:16px;border:1px solid var(--field-line);border-radius:12px;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+    .tip__custom{margin-top:10px}
+    .tip__linkrow{display:flex;justify-content:center;margin-top:6px}
+    .tip__link{font-size:13px;line-height:18px}
+    /* express checkout & floating-label fields */
+    .express-wrap{margin-top:18px}
+    .express-wrap[hidden]{display:none!important}
+    .express-label{margin-bottom:8px;font:700 14px/20px var(--font);color:var(--text)}
+    .express-sep{display:flex;align-items:center;gap:10px;margin:16px 0 4px;font:400 13px/18px var(--font);color:var(--muted)}
+    .express-sep::before,.express-sep::after{content:"";flex:1;height:1px;background:var(--card-line)}
+    .f{position:relative;height:52px;margin-top:10px;border:1px solid var(--field-line);border-radius:12px;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
     .f:focus-within{border-color:var(--forest);box-shadow:0 0 0 1px var(--forest)}
+    .f.is-valid{border-color:var(--green)}
     .f.has-err{border-color:var(--error);box-shadow:0 0 0 1px var(--error)}
-    .f input,.f select{position:absolute;inset:0;width:100%;height:100%;padding:22px 16px 6px;border:0;border-radius:12px;outline:0;background:transparent;font:400 16px/24px var(--font);color:var(--text)}
-    .f label{position:absolute;left:16px;top:15px;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 16px/24px var(--font);color:var(--muted);pointer-events:none;transform-origin:left top;transition:transform .15s ease,top .15s ease}
-    .f input:focus + label,.f input:not(:placeholder-shown) + label{top:6px;transform:scale(.75)}
+    .f input,.f select{position:absolute;inset:0;width:100%;height:100%;padding:20px 14px 4px;border:0;border-radius:12px;outline:0;background:transparent;font:400 16px/24px var(--font);color:var(--text)}
+    .f label{position:absolute;left:14px;top:14px;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 15px/22px var(--font);color:var(--muted);pointer-events:none;transform-origin:left top;transition:transform .15s ease,top .15s ease}
+    .f input:focus + label,.f input:not(:placeholder-shown) + label{top:5px;transform:scale(.75)}
+    .f__hint{margin:4px 0 0 2px;font:400 12px/16px var(--font);color:var(--muted)}
     .f--prefix input{padding-left:32px}
     .f--prefix label{left:32px}
     .f__prefix{position:absolute;left:16px;top:22px;z-index:1;font:400 16px/24px var(--font)}
@@ -211,8 +220,12 @@
     .pop__x{flex:none;display:grid;place-items:center;width:24px;height:40px;margin:-8px 0;padding:0;border:0;border-radius:12px;background:none;color:#fff;cursor:pointer}
     .pop__x .icon{stroke-width:1.5}
     /* payment */
-    .pay{margin-top:34px}
-    .paywrap{margin-top:15px}
+    .pay{margin-top:18px}
+    .paywrap{margin-top:12px}
+    .paybar{position:fixed;inset:auto 0 var(--kb) 0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -8px 24px -12px rgba(35,35,35,.22),0 -1px 0 var(--card-line)}
+    html.kb-open .paybar{padding-bottom:10px}
+    .paybar__meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font:400 12px/16px var(--font);color:var(--muted)}
+    .paybar__meta strong{font:700 14px/18px var(--font);color:var(--text)}
     #payment-element{background:#fff}
     .skeleton{padding:40px 0;text-align:center;color:var(--muted);font-size:14px}
     .spin{width:32px;height:32px;margin:0 auto 8px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--forest);animation:rot 1s linear infinite}
@@ -230,7 +243,7 @@
     .sum__row{display:flex;justify-content:space-between;gap:16px;margin-bottom:8px;color:var(--muted)}
     .sum__row--total{margin:12px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--text)}
     .sum__row dd{margin:0}
-    .pay-btn{display:flex;align-items:center;justify-content:center;width:100%;height:50px;margin-top:32px;padding:0 24px;border:0;border-radius:var(--pill);background:var(--forest);color:var(--lime);font:700 16px/20px var(--font);transition:background-color .15s ease,opacity .15s ease;cursor:pointer}
+    .pay-btn{display:flex;align-items:center;justify-content:center;width:100%;height:48px;margin-top:0;padding:0 24px;border:0;border-radius:var(--pill);background:var(--forest);color:var(--lime);font:700 16px/20px var(--font);transition:background-color .15s ease,opacity .15s ease;cursor:pointer}
     .pay-btn:hover{background:var(--forest-hover)}
     .pay-btn[disabled]{opacity:.65;cursor:progress}
     .legal{margin-top:24px;font:400 14px/20px var(--font);color:var(--muted)}
@@ -267,19 +280,21 @@
     .protected__head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
     .protected p{margin:6px 0 0;font-size:14px;line-height:20px;color:var(--muted)}
     @media(min-width:768px){
-      body.page-checkout{background:var(--line)}
+      body.page-checkout{background:var(--line);padding-bottom:0}
       .co-hdr{height:80px;padding:0 max(24px,calc((100% - 1104px)/2))}
       .co-hdr__back{display:none}
       .co-hdr__backtxt{display:inline-flex;align-items:center;gap:0;color:var(--text);text-decoration:none;font:400 14px/20px var(--font)}
       .co-hdr__backtxt:hover{text-decoration:underline}
       .tip__tooltip{left:calc(16px + var(--p)*100%)}
       .tip__linkrow{justify-content:flex-start;margin-top:10px}
-      .co-card{width:655px;max-width:calc(100% - 32px);margin:24px auto 32px;padding:32px 48px 64px;border-radius:40px}
+      .co-card{width:655px;max-width:calc(100% - 32px);margin:24px auto 32px;padding:32px 48px 56px;border-radius:40px}
       .co-summary{display:flex;align-items:flex-start;gap:24px;text-align:left}
       .co-summary .ring{display:block;margin-top:0;flex:none}
-      .co-title{min-width:0;padding-bottom:18px}
-      .amount{margin-top:24px}
+      .co-title{min-width:0;padding-bottom:10px}
+      .amount{margin-top:20px}
       .tiles{grid-template-columns:repeat(6,1fr)}
+      .paybar{position:static;padding:0;margin-top:24px;background:none;box-shadow:none}
+      .paybar__meta{display:none}
     }
     @media(min-width:768px) and (max-width:860px){.co-card{padding-inline:32px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
@@ -322,8 +337,8 @@
         <fieldset class="amount">
           <legend class="co-label">Escolha o seu donativo</legend>
           <ul class="tiles" id="tiles">
-            <% [10,20,25,50,100,250].forEach(function(v){ %>
-            <li><button type="button" class="tile" data-v="<%= v %>" aria-pressed="<%= parseFloat(donationAmount) === v ? 'true' : 'false' %>">€<%= v %><% if (v === 25) { %><span class="tile__tag">Sugerido</span><% } %></button></li>
+            <% [10,15,20,25,50,100].forEach(function(v){ %>
+            <li><button type="button" class="tile" data-v="<%= v %>" aria-pressed="<%= parseFloat(donationAmount) === v ? 'true' : 'false' %>">€<%= v %></button></li>
             <% }); %>
           </ul>
           <div class="amount-field" id="amount-field">
@@ -340,12 +355,15 @@
         </div>
 
         <section class="tip" aria-labelledby="tip-h">
-          <h2 class="co-label" id="tip-h">Gorjeta para os serviços da HopeRise</h2>
-          <p class="tip__copy">A HopeRise não cobra comissão sobre os fundos clínicos: 100% do seu donativo vai para o tratamento da Mariana. Apenas a taxa de transação é deduzida de cada donativo. Isto é possível através de gorjetas opcionais dos dadores:</p>
+          <div class="tip__head">
+            <h2 class="co-label" id="tip-h">Gorjeta opcional</h2>
+            <span class="tip__pctpill" id="tip-pctpill">10% · <%= formattedFee %></span>
+          </div>
+          <p class="tip__copy">100% do seu donativo vai para a Mariana. A gorjeta opcional mantém a plataforma sem comissões:</p>
           <div class="tip__slider is-idle" id="tip-slider">
-            <div class="tip__tooltip" id="tip-tooltip" aria-hidden="true">15%</div>
+            <div class="tip__tooltip" id="tip-tooltip" aria-hidden="true">10%</div>
             <div class="tip__track"><div class="tip__fill"></div><div class="tip__seg"></div></div>
-            <input type="range" id="tip-range" min="0" max="30" step="0.5" value="15" aria-label="Gorjeta, em percentagem do seu donativo">
+            <input type="range" id="tip-range" min="0" max="30" step="0.5" value="10" aria-label="Gorjeta, em percentagem do seu donativo">
           </div>
           <div class="tip__custom" id="tip-custom" hidden>
             <div class="f f--prefix">
@@ -358,10 +376,19 @@
           <div class="tip__linkrow"><button class="textbtn tip__link" id="tip-mode" type="button" aria-pressed="false">Introduzir gorjeta personalizada</button></div>
         </section>
 
+        <% if (paymentProcessor === 'stripe') { %>
+        <div id="express-checkout-section" class="express-wrap" hidden>
+          <p class="express-label">Pagamento rápido (1 toque)</p>
+          <div id="express-checkout-element"></div>
+          <div class="express-sep"><span>ou pague com MB WAY / cartão</span></div>
+        </div>
+        <% } %>
+
         <section class="pay" aria-labelledby="pay-h">
           <h2 class="co-label" id="pay-h"><%= L.paymentMethod %></h2>
-          <div class="f"><input id="billing-name" type="text" autocomplete="name" placeholder=" " value="<%= typeof donorName !== 'undefined' ? donorName : '' %>"><label for="billing-name"><%= L.fullName %></label></div>
-          <div class="f"><input id="billing-email" type="email" inputmode="email" autocomplete="email" placeholder=" " value="<%= donor.email || '' %>"><label for="billing-email"><%= L.email %></label></div>
+          <div class="f"><input id="billing-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder=" " value="<%= donor.email || '' %>"><label for="billing-email"><%= L.email %> (para o seu recibo)</label></div>
+          <p class="f__hint">Obrigatório para enviar o recibo oficial do donativo.</p>
+          <div class="f"><input id="billing-name" type="text" autocomplete="name" placeholder=" " value="<%= typeof donorName !== 'undefined' ? donorName : '' %>"><label for="billing-name"><%= L.fullName %> (opcional)</label></div>
 
           <div class="paywrap" id="payment-element-wrapper">
             <div id="payment-loading" class="skeleton">
@@ -417,16 +444,22 @@
 
         <p class="form-err" id="form-err" role="alert" hidden></p>
 
-        <button class="pay-btn" id="submit-payment" type="button" disabled
-          data-paytext="<%= L.pay %> <%= formattedTotal %>"
-          data-processing="<%= L.processing %>">
-          <svg id="payment-spinner" class="hidden animate-spin" style="width:1.25rem;height:1.25rem" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-          </svg>
-          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg>
-          <span id="btn-text"><%= L.pay %> <%= formattedTotal %></span>
-        </button>
+        <div class="paybar" id="paybar">
+          <div class="paybar__meta">
+            <span id="paybar-split"><%= formattedDonation %> + <%= formattedFee %> gorjeta</span>
+            <strong id="paybar-total">Total <%= formattedTotal %></strong>
+          </div>
+          <button class="pay-btn" id="submit-payment" type="button" disabled
+            data-paytext="<%= L.pay %> <%= formattedTotal %>"
+            data-processing="<%= L.processing %>">
+            <svg id="payment-spinner" class="hidden animate-spin" style="width:1.25rem;height:1.25rem" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg>
+            <span id="btn-text"><%= L.pay %> <%= formattedTotal %></span>
+          </button>
+        </div>
 
         <p class="legal consent-line"><%= L.consent %> ‘<span id="legal-action"><%= L.pay %></span>’, concorda com os <button type="button" onclick="showLegalModal('terms')"><%= L.terms %></button> e a <button type="button" onclick="showLegalModal('privacy')"><%= L.privacy %></button> da HopeRise. Conheça também a <button type="button" onclick="showLegalModal('refund')">Política de Reembolso</button>.</p>
 
@@ -521,10 +554,12 @@
 
   var initAmount = parseFloat('<%= donationAmount %>') || 0;
   var initFee = parseFloat('<%= serviceFee %>') || 0;
-  var pct0 = initAmount > 0 ? Math.round((initFee / initAmount * 100) * 2) / 2 : 15;
+  var pct0 = initAmount > 0 ? Math.round((initFee / initAmount * 100) * 2) / 2 : 10;
   var state = { amount: initAmount, tipPct: Math.max(0, Math.min(30, pct0)), tipMode: 'slider', custom: false, busy: false };
   if (pct0 > 30) { state.tipMode = 'custom'; state.custom = true; }
   window.__ptCheckout = { amount: state.amount, tip: initFee };
+
+  function mon() { return window.CheckoutMonitor || null; }
 
   function tipAmount() {
     if (state.amount <= 0) return 0;
@@ -544,6 +579,10 @@
     $('#sum-don').textContent = fmt(state.amount || 0);
     $('#sum-tip').textContent = tipOk ? fmt(tip) : '—';
     $('#sum-total').textContent = fmt(total || 0);
+    var pbSplit = $('#paybar-split'), pbTotal = $('#paybar-total'), tipPill = $('#tip-pctpill');
+    if (pbSplit) pbSplit.textContent = fmt(state.amount || 0) + ' + ' + (tipOk ? fmt(tip) : '—') + ' gorjeta';
+    if (pbTotal) pbTotal.textContent = 'Total ' + fmt(total || 0);
+    if (tipPill) tipPill.textContent = String(state.tipPct).replace('.', ',') + '% · ' + (tipOk ? fmt(tip) : '—');
     slider.classList.toggle('is-idle', !(state.amount > 0));
     slider.style.setProperty('--p', String(state.tipPct / 30));
     tooltip.textContent = String(state.tipPct).replace('.', ',') + '%';
@@ -554,10 +593,14 @@
     amountBox.classList.toggle('has-err', !!bad);
     if (bad) { amountErr.textContent = bad; amountErr.hidden = false; amountEl.setAttribute('aria-invalid', 'true'); }
     else { amountErr.hidden = true; amountEl.removeAttribute('aria-invalid'); }
+    var m = mon();
+    if (m && typeof m.setState === 'function') {
+      m.setState({ current_amount: state.amount || 0, current_tip: tipOk ? tip : 0, anon: !!(anonEl && anonEl.checked) });
+    }
     return { tip: tip, total: total, bad: bad };
   }
-  /* write the choice back, then update Stripe's deferred amount */
-  var syncTimer = null, elementsWait = null;
+  /* write the choice back (race-free promise), then update Stripe's deferred amount */
+  var syncTimer = null, elementsWait = null, dirty = false, inFlightSync = null, lastReason = null;
   function applyElements(total, tip) {
     var payAmt = document.getElementById('payment-amount');
     if (payAmt) payAmt.value = String(Math.round(total * 100));
@@ -573,37 +616,83 @@
   }
   function syncNow() {
     var p = paint();
-    if (p.bad || Number.isNaN(p.tip)) return;
-    if (p.tip > 999999.99 - state.amount) { tipErr.textContent = 'A gorjeta é demasiado elevada para este donativo.'; tipErr.hidden = false; return; }
+    var m = mon();
+    if (p.bad || Number.isNaN(p.tip)) {
+      if (m && p.bad) m.error('form', p.bad);
+      return Promise.resolve(false);
+    }
+    if (p.tip > 999999.99 - state.amount) {
+      tipErr.textContent = 'A gorjeta é demasiado elevada para este donativo.';
+      tipErr.hidden = false;
+      if (m) m.error('form', 'tip_too_high');
+      return Promise.resolve(false);
+    }
+    dirty = false;
     window.__ptCheckout = { amount: state.amount, tip: p.tip };
     applyElements(p.total, p.tip);
-    fetch('/api/checkout-amount', {
+    var reason = lastReason; lastReason = null;
+    var req = fetch('/api/checkout-amount', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ amount: state.amount, tip: p.tip, isAnonymous: !!(anonEl && anonEl.checked) })
+      body: JSON.stringify({ amount: state.amount, tip: p.tip, isAnonymous: !!(anonEl && anonEl.checked), reason: reason })
     }).then(function (r) { return r.json(); }).then(function (data) {
       if (!data || !data.success) throw new Error('update_failed');
       formErr.hidden = true;
-    }).catch(function () {
-      formErr.textContent = 'Não foi possível atualizar o valor. Verifique a ligação e altere o valor outra vez antes de pagar.';
+      return true;
+    }).catch(function (err) {
+      dirty = true;
+      formErr.textContent = 'Não foi possível atualizar o valor. Verifique a ligação e tente novamente.';
       formErr.hidden = false;
+      if (m) m.error('amount_sync', (err && err.message) || 'checkout-amount failed');
+      return false;
+    }).finally(function () {
+      if (inFlightSync === req) inFlightSync = null;
     });
+    inFlightSync = req;
+    return req;
   }
-  function scheduleSync() { paint(); clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 350); }
+  function scheduleSync(reason) {
+    lastReason = reason || lastReason;
+    dirty = true;
+    var p = paint();
+    if (!p.bad && !Number.isNaN(p.tip) && p.tip <= 999999.99 - state.amount) {
+      window.__ptCheckout = { amount: state.amount, tip: p.tip };
+      applyElements(p.total, p.tip);
+    }
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncNow, 250);
+  }
+  window.__ptSyncReady = function () {
+    clearTimeout(syncTimer);
+    if (dirty) return syncNow();
+    return inFlightSync || Promise.resolve(true);
+  };
 
   tilesEl.addEventListener('click', function (e) {
     var t = e.target.closest('.tile'); if (!t) return;
     state.amount = Number(t.getAttribute('data-v'));
     amountEl.value = fmtInput(state.amount);
-    syncTiles(); scheduleSync();
+    syncTiles();
+    var m = mon(); if (m) { m.stage('amount_changed'); m.bump('amount_changes', 'tile:' + state.amount); }
+    scheduleSync('tile');
   });
   amountEl.addEventListener('input', function () {
     var n = parseMoney(amountEl.value);
     state.amount = Number.isNaN(n) ? NaN : n;
-    syncTiles(); scheduleSync();
+    syncTiles();
+    var m = mon(); if (m) { m.stage('amount_changed'); m.bump('amount_changes', 'amt_input'); }
+    scheduleSync('input');
   });
   amountEl.addEventListener('blur', function () { if (state.amount && !Number.isNaN(state.amount)) amountEl.value = fmtInput(state.amount); });
-  range.addEventListener('input', function () { state.tipPct = parseFloat(range.value); scheduleSync(); });
-  tipInput.addEventListener('input', function () { tipInput.closest('.f').classList.remove('has-err'); tipErr.hidden = true; scheduleSync(); });
+  range.addEventListener('input', function () {
+    state.tipPct = parseFloat(range.value);
+    var m = mon(); if (m) { m.stage('tip_changed'); m.bump('tip_changes', 'tip:' + state.tipPct); }
+    scheduleSync('tip_slider');
+  });
+  tipInput.addEventListener('input', function () {
+    tipInput.closest('.f').classList.remove('has-err'); tipErr.hidden = true;
+    var m = mon(); if (m) { m.stage('tip_changed'); m.bump('tip_changes', 'tip_custom'); }
+    scheduleSync('tip_custom');
+  });
   tipModeBtn.addEventListener('click', function () {
     var custom = state.tipMode !== 'custom';
     state.tipMode = custom ? 'custom' : 'slider'; state.custom = custom;
@@ -611,9 +700,40 @@
     tipModeBtn.textContent = custom ? 'Usar o controlo deslizante' : 'Introduzir gorjeta personalizada';
     tipModeBtn.setAttribute('aria-pressed', String(custom));
     if (custom) { var t = tipAmount(); tipInput.value = t && !Number.isNaN(t) ? fmtInput(t) : ''; tipInput.focus(); }
-    scheduleSync();
+    scheduleSync('tip_mode');
   });
-  if (anonEl) anonEl.addEventListener('change', scheduleSync);
+  if (anonEl) anonEl.addEventListener('change', function () {
+    var m = mon(); if (m) m.trace(anonEl.checked ? 'anon:on' : 'anon:off');
+    scheduleSync('anon');
+  });
+
+  /* Keyboard-safe bottom pay bar (visualViewport) */
+  (function () {
+    var vv = window.visualViewport, root = document.documentElement;
+    function syncKb() {
+      if (!vv) return;
+      var kb = vv.scale > 1.01 ? 0 : Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      root.style.setProperty('--kb', kb + 'px');
+      root.classList.toggle('kb-open', kb > 120);
+    }
+    if (vv) { vv.addEventListener('resize', syncKb); vv.addEventListener('scroll', syncKb); syncKb(); }
+  })();
+
+  /* Measure if/when Payment Element actually enters the mobile viewport */
+  (function () {
+    var pe = document.getElementById('payment-element-wrapper');
+    if (!pe || !('IntersectionObserver' in window)) return;
+    var bootMs = Date.now(), seen = false;
+    var io = new IntersectionObserver(function (entries) {
+      if (!seen && entries.some(function (en) { return en.isIntersecting; })) {
+        seen = true;
+        var m = mon();
+        if (m) { m.stage('pe_visible'); m.setState({ pe_visible_ms: Date.now() - bootMs }); }
+        io.disconnect();
+      }
+    }, { threshold: 0.15 });
+    io.observe(pe);
+  })();
 
   /* donor ticker */
   var DONORS = [['Ana C.', 20], ['Anónimo', 25], ['Pedro R.', 15], ['Inês V.', 40], ['João G.', 30], ['Anónimo', 50], ['Teresa D.', 10], ['Miguel L.', 35]];

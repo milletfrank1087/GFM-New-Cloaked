@@ -494,7 +494,7 @@ body.has-float .toast{bottom:184px}
     <a class="brand hdr__brand" href="./" data-top aria-label="HopeRise PT, início"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg><span>Hope<b>Rise</b>&nbsp;PT</span></a>
     <div class="hdr__end">
       <div class="dd dd--right"><button class="hdr__btn dd__btn" type="button" aria-expanded="false" aria-controls="dd-sobre" data-dd>Sobre<svg class="icon caret"><use href="#i-caret"/></svg></button><div class="dd__panel" id="dd-sobre"><div class="dd__title"><span class="dd__spot"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></span><p>Termos, privacidade e garantias</p></div><ul class="dd__list"><li><button type="button" data-legal="terms"><span class="dd__t">Termos de Utilização</span></button></li><li><button type="button" data-legal="privacy"><span class="dd__t">Política de Privacidade</span></button></li><li><button type="button" data-legal="escrow"><span class="dd__t">Garantia de Custódia Clínica</span></button></li><li><button type="button" data-legal="refund"><span class="dd__t">Política de Reembolso</span></button></li><li><a href="mailto:support@hoperise.uk"><span class="dd__t">Contacto</span><span class="dd__d">support@hoperise.uk</span></a></li></ul></div></div>
-      <button class="btn btn--outline hdr__start" type="button" data-donate data-cta="amount">Doar agora</button>
+      <button class="btn btn--outline hdr__start" type="button" data-donate data-cta="nav_doar">Doar agora</button>
     </div>
     <button class="iconbtn hdr__mobile" type="button" data-open="menu" aria-label="Menu"><svg class="icon"><use href="#i-menu"/></svg></button>
   </div>
@@ -548,7 +548,7 @@ body.has-float .toast{bottom:184px}
       </div>
     </div>
     <div class="overview__actions" id="overview-actions">
-      <button class="btn btn--lime" type="button" data-donate data-cta="amount"><span class="only-m">Doar</span><span class="only-d">Doar agora</span></button>
+      <button class="btn btn--lime" type="button" data-donate data-cta="overview_doar"><span class="only-m">Doar</span><span class="only-d">Doar agora</span></button>
       <button class="btn btn--forest" type="button" data-open="share">Partilhar</button>
     </div>
     <ul class="overview__donors" data-donors="5" aria-label="Donativos recentes"></ul>
@@ -579,7 +579,7 @@ body.has-float .toast{bottom:184px}
       </div>
       <button class="textbtn story__more" id="story-more" type="button" aria-expanded="false" aria-controls="story-text">Ler mais</button>
       <div class="story__actions">
-        <button class="btn btn--outline" type="button" data-donate data-cta="amount">Doar</button>
+        <button class="btn btn--outline" type="button" data-donate data-cta="story_doar">Doar</button>
         <button class="btn btn--outline" type="button" data-open="share">Partilhar</button>
       </div>
     </section>
@@ -689,7 +689,7 @@ body.has-float .toast{bottom:184px}
 
     <section class="sec sec--words" id="words" aria-labelledby="wos-h">
       <h2 class="sec__h sec__h--t" id="wos-h">Palavras de apoio <span class="count">6</span></h2>
-      <p class="words__prompt">Faça um <button type="button" data-donate data-cta="amount">donativo</button> para deixar palavras de apoio.</p>
+      <p class="words__prompt">Faça um <button type="button" data-donate data-cta="words_doar">donativo</button> para deixar palavras de apoio.</p>
       <ul class="comments">
         <li class="comment"><span class="avatar" aria-hidden="true">A</span><div><div class="comment__name">Ana C.</div><div class="comment__age">há 2 min</div></div><div class="cmenu"><button class="iconbtn comment__more" type="button" aria-label="Opções" aria-haspopup="true" aria-expanded="false" data-menu><svg class="icon"><use href="#i-more"/></svg></button><div class="cmenu__panel"><a href="mailto:support@hoperise.uk?subject=Den%C3%BAncia%20de%20coment%C3%A1rio%20%E2%80%94%20apelo%20da%20Mariana"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>Denunciar comentário</a></div></div><p class="comment__text">Força, querida!</p><button class="comment__react" type="button" aria-pressed="false" data-react><svg class="icon"><use href="#i-heart"/></svg><span></span></button></li>
         <li class="comment"><span class="avatar" aria-hidden="true">P</span><div><div class="comment__name">Pedro R.</div><div class="comment__age">há 14 min</div></div><div class="cmenu"><button class="iconbtn comment__more" type="button" aria-label="Opções" aria-haspopup="true" aria-expanded="false" data-menu><svg class="icon"><use href="#i-more"/></svg></button><div class="cmenu__panel"><a href="mailto:support@hoperise.uk?subject=Den%C3%BAncia%20de%20coment%C3%A1rio%20%E2%80%94%20apelo%20da%20Mariana"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>Denunciar comentário</a></div></div><p class="comment__text">De um colega de curso</p><button class="comment__react" type="button" aria-pressed="false" data-react><svg class="icon"><use href="#i-heart"/></svg><span></span></button></li>
@@ -929,7 +929,7 @@ body.has-float .toast{bottom:184px}
 <dialog class="sheet" id="dlg-menu" aria-labelledby="dlg-menu-t">
   <div class="sheet__head"><h2 class="sheet__title" id="dlg-menu-t">Menu</h2><button class="iconbtn" type="button" data-close aria-label="Fechar"><svg class="icon"><use href="#i-x"/></svg></button></div>
   <div class="sheet__body"><ul class="menu-list">
-    <li><button type="button" data-donate data-cta="amount">Doar agora</button></li>
+    <li><button type="button" data-donate data-cta="menu_doar">Doar agora</button></li>
     <li><a href="#story" data-close>Ler a história</a></li>
     <li><a href="#donations" data-close>Donativos recentes</a></li>
     <li><a href="#updates" data-close>Atualizações</a></li>
@@ -1020,7 +1020,11 @@ body.has-float .toast{bottom:184px}
   $$('[data-sort]').forEach(function (b) { b.addEventListener('click', function () { sortDlg = b.getAttribute('data-sort'); paintDialog(); }); });
 
   /* dialogs */
-  function openDialog(name) { var d = $('#dlg-' + name); if (d && typeof d.showModal === 'function' && !d.open) d.showModal(); if (name === 'donations') paintDialog(); if (name === 'share') { var i = $('#share-url'); if (i) i.value = shareUrl(); } return d; }
+  function openDialog(name) {
+    if (name === 'donations') { lpMetrics.donorsDialogOpened = true; emitLpAction('donations_open', 'dialog'); }
+    if (name === 'share') { lpMetrics.shares++; emitLpAction('share_open', 'dialog'); }
+    var d = $('#dlg-' + name); if (d && typeof d.showModal === 'function' && !d.open) d.showModal(); if (name === 'donations') paintDialog(); if (name === 'share') { var i = $('#share-url'); if (i) i.value = shareUrl(); } return d;
+  }
   document.addEventListener('click', function (e) {
     var t = e.target;
     var opener = t.closest && t.closest('[data-open]');
@@ -1073,7 +1077,7 @@ body.has-float .toast{bottom:184px}
   slides.forEach(function (s, i) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Ir para a fotografia ' + (i + 1)); b.addEventListener('click', function () { warmPhotos(); go(i); }); dotsEl.appendChild(b); });
   function cur() { return Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); }
   function go(i) { i = Math.max(0, Math.min(slides.length - 1, i)); track.scrollTo({ left: i * track.clientWidth, behavior: reduced ? 'auto' : 'smooth' }); }
-  function heroUpdate() { var i = cur(); $$('button', dotsEl).forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); if (prev) prev.disabled = i === 0; if (next) next.disabled = i === slides.length - 1; slides.forEach(function (s, k) { s.setAttribute('aria-hidden', k === i ? 'false' : 'true'); }); }
+  function heroUpdate() { var i = cur(); if (i > lpMetrics.maxGallerySlide) { lpMetrics.maxGallerySlide = i; lpMetrics.gallerySwipes++; emitLpAction('gallery_slide', 'slide_' + (i + 1)); } $$('button', dotsEl).forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); if (prev) prev.disabled = i === 0; if (next) next.disabled = i === slides.length - 1; slides.forEach(function (s, k) { s.setAttribute('aria-hidden', k === i ? 'false' : 'true'); }); }
   var raf;
   track.addEventListener('scroll', function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(heroUpdate); }, { passive: true });
   track.addEventListener('pointerdown', warmPhotos, { once: true, passive: true });
@@ -1093,7 +1097,7 @@ body.has-float .toast{bottom:184px}
 
   /* story */
   var storyEl = $('#story'), more = $('#story-more');
-  more.addEventListener('click', function () { storyEl.classList.add('is-open'); more.setAttribute('aria-expanded', 'true'); });
+  more.addEventListener('click', function () { storyEl.classList.add('is-open'); more.setAttribute('aria-expanded', 'true'); lpMetrics.storyExpanded = true; emitLpAction('story_expand', 'more'); });
   $$('[data-to="story"]').forEach(function (b) { b.addEventListener('click', function () { var s = $('#story'); s.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); s.focus({ preventScroll: true }); }); });
 
   /* discover arrows (desktop carousel) */
@@ -1129,16 +1133,29 @@ body.has-float .toast{bottom:184px}
   /* logo = home = this page: scroll up instead of reloading (no lost ad parameters, no extra Back step) */
   document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-top]'); if (!t) return; e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
 
+  /* ---------- LP micro-telemetry & diagnostics ---------- */
+  var lpMetrics = { gallerySwipes: 0, maxGallerySlide: 0, storyExpanded: false, faqOpens: 0, proofOpens: 0, shares: 0, donorsDialogOpened: false };
+  window.__LP_METRICS = lpMetrics;
+  var sentLpActions = {};
+  function emitLpAction(action, detail) {
+    if (!window.__abSendEngagement) return;
+    var key = action + '|' + String(detail || '');
+    if (sentLpActions[key]) return;
+    sentLpActions[key] = 1;
+    window.__abSendEngagement('lp_action', Object.assign({ action: action, detail: detail || null }, { vw: window.innerWidth, vh: window.innerHeight }));
+  }
+
   /* ---------- Donate: seed a checkout session, choose amount + tip on the checkout page ----------
-     The campaign creates the token with the PT seed (€25 + 15% tip). The store checkout then lets
-     the donor change amount and tip (tiles + slider) and writes the choice back through
-     /api/checkout-amount before Stripe is charged, so the paid total and the recorded split agree. */
-  var SEED_AMOUNT = 25, SEED_TIP = round2(SEED_AMOUNT * 0.15);
+     The campaign creates the token with the lower-friction PT seed (€20 + 10% tip). The store checkout
+     then lets the donor confirm in 1 tap via Express Checkout or adjust amount/tip (tiles + slider)
+     and writes the choice back through /api/checkout-amount before Stripe is charged. */
+  var SEED_AMOUNT = 20, SEED_TIP = round2(SEED_AMOUNT * 0.10);
   var donating = false;
   window.addEventListener('pageshow', function (e) { if (e.persisted) donating = false; });
-  function donate() {
+  function donate(ctaSource) {
     if (donating) return;
     donating = true;
+    var initStartedAt = Date.now();
     var T = (typeof Tracking !== 'undefined') ? Tracking : null;
     var safe = function (fn, fallback) { try { var v = fn(); return v === undefined ? fallback : v; } catch (err) { return fallback; } };
     if (T) {
@@ -1155,13 +1172,40 @@ body.has-float .toast{bottom:184px}
       method: 'POST', signal: ctl ? ctl.signal : undefined, headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         amount: SEED_AMOUNT, tip: SEED_TIP, campaign: CAMPAIGN.slug, isAnonymous: false, donorEmail: null, currency: 'EUR', clientLocation: clientLocation,
-        tracking: { eventId: purchaseEventId, cadence: 'once', variant: window.__AB_VARIANT || 'control', sourceUrl: window.location.href, userAgent: navigator.userAgent, fbp: trackingData.fbp || null, fbc: trackingData.fbc || null, fbclid: trackingData.fbclid || null, ttp: trackingData.ttp || null, ttclid: trackingData.ttclid || null, utm_source: trackingData.utm_source || null, utm_medium: trackingData.utm_medium || null, utm_campaign: trackingData.utm_campaign || null, utm_content: trackingData.utm_content || null, utm_term: trackingData.utm_term || null }
+        tracking: { eventId: purchaseEventId, cadence: 'once', ctaSource: ctaSource || 'unknown', lpMetrics: lpMetrics, variant: window.__AB_VARIANT || 'control', sourceUrl: window.location.href, userAgent: navigator.userAgent, fbp: trackingData.fbp || null, fbc: trackingData.fbc || null, fbclid: trackingData.fbclid || null, ttp: trackingData.ttp || null, ttclid: trackingData.ttclid || null, utm_source: trackingData.utm_source || null, utm_medium: trackingData.utm_medium || null, utm_campaign: trackingData.utm_campaign || null, utm_content: trackingData.utm_content || null, utm_term: trackingData.utm_term || null }
       })
-    }).then(function (res) { return res.ok ? res.json() : Promise.reject(new Error('Server error')); })
-      .then(function (data) { clearTimeout(stallTimer); if (data.redirectUrl) window.location.replace(data.redirectUrl); else throw new Error('No redirect'); })
-      .catch(function () { clearTimeout(stallTimer); donating = false; toast('Não foi possível ligar ao pagamento seguro. Tente novamente.'); });
+    }).then(function (res) { return res.ok ? res.json() : Promise.reject(new Error('HTTP ' + res.status)); })
+      .then(function (data) {
+        clearTimeout(stallTimer);
+        if (data.redirectUrl) {
+          window.location.replace(data.redirectUrl);
+        } else {
+          throw new Error('No redirect URL');
+        }
+      })
+      .catch(function (err) {
+        clearTimeout(stallTimer);
+        donating = false;
+        if (window.PageMonitor && typeof window.PageMonitor.error === 'function') {
+          window.PageMonitor.error('init_donation', (err && err.message) || 'failed', { code: ctaSource || 'unknown', ms: Date.now() - initStartedAt });
+        }
+        toast('Não foi possível ligar ao pagamento seguro. Tente novamente.');
+      });
   }
-  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-donate]'); if (!t) return; e.preventDefault(); var dlg = t.closest('dialog'); if (dlg) dlg.close(); donate(); });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-donate]');
+    if (!t) return;
+    e.preventDefault();
+    var dlg = t.closest('dialog');
+    if (dlg) dlg.close();
+    donate(t.getAttribute('data-cta') || 'donate');
+  });
+  document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (!d || d.tagName !== 'DETAILS' || !d.open) return;
+    if (d.classList.contains('qa')) { lpMetrics.faqOpens++; emitLpAction('faq_open', (d.querySelector('summary')?.textContent || '').trim().slice(0, 60)); }
+    else if (d.classList.contains('proof')) { lpMetrics.proofOpens++; emitLpAction('proof_open', (d.querySelector('summary')?.textContent || '').trim().slice(0, 60)); }
+  }, true);
 
   /* ---------- Legal dialog (PT texts) ---------- */
   var legalTexts = {

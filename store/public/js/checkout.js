@@ -130,8 +130,9 @@ function applyCadenceChrome() {
 }
 
 let elements, paymentElement;
-// Checkout monitor (public/js/checkout-monitor.js): furthest step + browser-side errors.
-const MON = window.CheckoutMonitor || { stage: function () {}, error: function () {}, attempt: function () {}, methods: function () {} };
+// Checkout monitor (public/js/checkout-monitor.js): furthest step + timeline + browser-side errors.
+const MON = window.CheckoutMonitor || { stage: function () {}, trace: function () {}, setState: function () {}, bump: function () {}, error: function () {}, attempt: function () {}, methods: function () {} };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 // Payment Element tab the donor has selected (card, apple_pay, google_pay, mb_way, ...): sent with each Pay attempt.
 let selectedMethod = null;
 
@@ -233,20 +234,23 @@ function showError(errorEl, message) {
 function flagEmailField(emailInput, message) {
   if (!emailInput) return;
   let hint = document.getElementById('billing-email-error');
+  const box = emailInput.closest && emailInput.closest('.f');
   if (!hint) {
     hint = document.createElement('p');
     hint.id = 'billing-email-error';
-    hint.style.cssText = 'color:#dc2626;font-size:12px;font-weight:600;margin-top:4px';
-    emailInput.insertAdjacentElement('afterend', hint);
+    hint.style.cssText = 'color:#dc2626;font-size:12px;font-weight:600;margin:4px 0 0 2px';
+    (box || emailInput).insertAdjacentElement('afterend', hint);
     emailInput.addEventListener('input', () => {
-      if (!emailInput.value.trim().includes('@')) return;
+      if (!EMAIL_RE.test(emailInput.value.trim())) return;
       emailInput.style.removeProperty('border-color');
+      if (box) { box.classList.remove('has-err'); box.classList.add('is-valid'); }
       hint.style.display = 'none';
     });
   }
   hint.textContent = message;
   hint.style.display = '';
-  emailInput.style.setProperty('border-color', '#ef4444', 'important'); // beats the template's input:focus !important
+  if (box) { box.classList.remove('is-valid'); box.classList.add('has-err'); }
+  else emailInput.style.setProperty('border-color', '#ef4444', 'important'); // beats the template's input:focus !important
   emailInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
   setTimeout(() => emailInput.focus({ preventScroll: true }), 300);
 }
@@ -340,9 +344,130 @@ async function initCheckout() {
       elements = stripe.elements(elementsOptions);
     }
 
+    const expressMount = document.getElementById('express-checkout-element');
+    const expressWrap = document.getElementById('express-checkout-section');
+    let expressWalletsReady = [];
+
+    if (expressMount) {
+      try {
+        const expressElement = elements.create('expressCheckout', {
+          buttonType: { applePay: 'donate', googlePay: 'donate' },
+          buttonHeight: 48,
+          emailRequired: true
+        });
+        expressElement.mount('#express-checkout-element');
+        expressElement.on('ready', (ev) => {
+          const avail = ev && ev.availablePaymentMethods ? Object.keys(ev.availablePaymentMethods).filter((k) => ev.availablePaymentMethods[k]) : [];
+          expressWalletsReady = avail;
+          if (avail.length > 0 && expressWrap) {
+            expressWrap.hidden = false;
+            MON.trace('express_ready:' + avail.join('+'));
+            MON.setState({ express_wallets: avail });
+          } else if (expressWrap) {
+            expressWrap.hidden = true;
+          }
+        });
+        expressElement.on('click', (event) => {
+          const wType = event && event.expressPaymentType ? String(event.expressPaymentType) : 'express';
+          selectedMethod = wType;
+          MON.setState({ method: wType });
+          MON.stage('method_selected');
+          MON.bump('pay_taps', 'express_tap:' + wType);
+          fireAddPaymentInfo();
+          if (typeof window.__ptSyncReady === 'function') window.__ptSyncReady().catch(() => {});
+          event.resolve();
+        });
+        expressElement.on('cancel', () => {
+          MON.trace('express_cancel');
+        });
+        expressElement.on('confirm', async (ev) => {
+          const confirmStartedAt = Date.now();
+          let paymentIntentId = null;
+          try {
+            const submitResult = await elements.submit();
+            if (submitResult.error) {
+              if (submitResult.error.type !== 'validation_error') MON.error('stripe_submit', submitResult.error.message, { code: submitResult.error.code || submitResult.error.type });
+              showError(errorEl, submitResult.error.message);
+              return;
+            }
+            if (typeof window.__ptSyncReady === 'function') {
+              const synced = await window.__ptSyncReady();
+              if (!synced) {
+                showError(errorEl, 'Verifique o valor selecionado antes de concluir o pagamento.');
+                return;
+              }
+            }
+            const expressEmail = (ev && ev.billingDetails && ev.billingDetails.email) || emailInput?.value?.trim() || '';
+            const expressName = (ev && ev.billingDetails && ev.billingDetails.name) || nameInput?.value?.trim() || '';
+            if (expressEmail && emailInput && !emailInput.value.trim()) emailInput.value = expressEmail;
+            if (expressName && nameInput && !nameInput.value.trim()) nameInput.value = expressName;
+            updateAdvancedMatching();
+
+            const tipInput = document.getElementById('selected-tip-amount');
+            const tipVal = tipInput && !isNaN(parseFloat(tipInput.value)) ? parseFloat(tipInput.value) : undefined;
+            const response = await fetch('/api/create-payment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(Object.assign({ email: expressEmail, name: expressName }, tipVal !== undefined ? { tip: tipVal } : {}))
+            });
+            const data = await response.json();
+            if (!data.clientSecret) {
+              MON.error('create_payment', data.error || 'Express payment setup failed', { code: data.errorCode || response.status });
+              showError(errorEl, data.error || 'Não foi possível iniciar o pagamento rápido.');
+              return;
+            }
+            paymentIntentId = data.paymentIntentId || null;
+            MON.stage('intent_created');
+            MON.stage('confirm_started');
+            const confirmResult = await stripe.confirmPayment({
+              elements,
+              clientSecret: data.clientSecret,
+              confirmParams: { return_url: window.location.origin + '/checkout' },
+              redirect: 'if_required'
+            });
+            if (confirmResult.error) {
+              MON.attempt(confirmResult.error.type === 'card_error' ? 'declined' : 'error', Date.now() - confirmStartedAt, paymentIntentId, {
+                method: selectedMethod, decline_code: confirmResult.error.decline_code, code: confirmResult.error.code, error_type: confirmResult.error.type
+              });
+              showError(errorEl, confirmResult.error.message);
+              return;
+            }
+            if (!paymentIntentId && confirmResult.paymentIntent) paymentIntentId = confirmResult.paymentIntent.id;
+            const piStatus = confirmResult.paymentIntent && confirmResult.paymentIntent.status;
+            if (piStatus && piStatus !== 'succeeded' && piStatus !== 'processing' && piStatus !== 'requires_capture') {
+              MON.attempt('unapproved', Date.now() - confirmStartedAt, paymentIntentId, { method: selectedMethod, code: piStatus, pi_status: piStatus });
+              showError(errorEl, 'O pagamento não foi concluído. Tente novamente ou use MB WAY / cartão.');
+              return;
+            }
+            const confirmResponse = await fetch('/api/confirm-payment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ paymentIntentId, email: expressEmail, billingName: expressName, isSubscription: data.isSubscription || false, subscriptionId: data.subscriptionId || null })
+            });
+            const confirmData = await confirmResponse.json();
+            if (confirmData.success) {
+              MON.attempt('paid', Date.now() - confirmStartedAt, paymentIntentId, { method: selectedMethod, pi_status: piStatus || 'succeeded' });
+              MON.stage('paid');
+              firePurchaseBrowser();
+              if (typeof window.showSuccessScreen === 'function') window.showSuccessScreen(confirmData);
+              else if (confirmData.redirectUrl) window.location.replace(confirmData.redirectUrl);
+            } else {
+              throw new Error(confirmData.error || 'Payment confirmation failed');
+            }
+          } catch (exErr) {
+            MON.error('express_confirm', exErr && exErr.message);
+            showError(errorEl, exErr.message || 'Erro no pagamento rápido. Tente MB WAY ou cartão.');
+          }
+        });
+      } catch (ecErr) {
+        if (expressWrap) expressWrap.hidden = true;
+        MON.error('express_mount', ecErr && ecErr.message);
+      }
+    }
+
     paymentElement = elements.create('payment', {
       layout: 'tabs',
-      wallets: { applePay: 'auto', googlePay: 'auto' },
+      wallets: expressMount ? { applePay: 'never', googlePay: 'never' } : { applePay: 'auto', googlePay: 'auto' },
       terms: {
         card: 'never',
         applePay: 'never',
@@ -364,13 +489,72 @@ async function initCheckout() {
     paymentElement.on('change', (ev) => {
       // Editing the card after a soft decline means a different card: release the retry hold.
       if (retryHold && !ev.empty) { retryHold = false; lockedUntilEpochMs = 0; if (submitBtn) submitBtn.disabled = false; }
-      if (ev.value && ev.value.type) selectedMethod = ev.value.type;
+      if (ev.value && ev.value.type) {
+        const nextMethod = ev.value.type;
+        if (nextMethod !== selectedMethod) {
+          selectedMethod = nextMethod;
+          MON.setState({ method: nextMethod });
+          MON.stage('method_selected');
+          MON.trace('tab:' + nextMethod);
+        }
+      }
       setMbwayHint(!!(ev.value && ev.value.type === 'mb_way'));
       if (ev.complete) MON.stage('card_complete');
       else if (!ev.empty) MON.stage('card_typing');
     });
     if (emailInput) {
-      emailInput.addEventListener('change', () => { if (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(emailInput.value.trim())) MON.stage('email'); });
+      const emailBox = emailInput.closest && emailInput.closest('.f');
+      emailInput.addEventListener('focus', () => {
+        MON.stage('email_focused');
+      });
+      emailInput.addEventListener('input', () => {
+        const v = emailInput.value.trim();
+        if (!v) {
+          MON.setState({ email_state: 'empty' });
+          if (emailBox) emailBox.classList.remove('is-valid');
+          return;
+        }
+        MON.stage('email_typing');
+        if (EMAIL_RE.test(v)) {
+          MON.setState({ email_state: 'valid' });
+          MON.stage('email_valid');
+          if (emailBox) { emailBox.classList.remove('has-err'); emailBox.classList.add('is-valid'); }
+          updateAdvancedMatching();
+        } else {
+          MON.setState({ email_state: v.includes('@') ? 'partial' : 'invalid' });
+          if (emailBox) emailBox.classList.remove('is-valid');
+        }
+      });
+      emailInput.addEventListener('blur', () => {
+        const v = emailInput.value.trim();
+        if (v !== emailInput.value) emailInput.value = v;
+        if (!v) {
+          MON.setState({ email_state: 'empty' });
+          return;
+        }
+        if (EMAIL_RE.test(v)) {
+          MON.setState({ email_state: 'valid' });
+          MON.stage('email_valid');
+          updateAdvancedMatching();
+        } else {
+          MON.setState({ email_state: 'invalid' });
+          MON.error('validation', 'email invalid on blur');
+          if (emailBox) { emailBox.classList.remove('is-valid'); emailBox.classList.add('has-err'); }
+          let hint = document.getElementById('billing-email-error');
+          if (!hint) {
+            hint = document.createElement('p');
+            hint.id = 'billing-email-error';
+            hint.style.cssText = 'color:#dc2626;font-size:12px;font-weight:600;margin:4px 0 0 2px';
+            (emailBox || emailInput).insertAdjacentElement('afterend', hint);
+          }
+          hint.textContent = localizedEmailError;
+          hint.style.display = '';
+        }
+      });
+    }
+    if (nameInput) {
+      nameInput.addEventListener('focus', () => { MON.stage('name_focused'); });
+      nameInput.addEventListener('blur', () => { if (nameInput.value.trim()) MON.trace('name_filled'); });
     }
 
     paymentElement.on('ready', () => {
@@ -380,7 +564,10 @@ async function initCheckout() {
       }
       if (submitBtn) submitBtn.disabled = false;
       MON.stage('form_ready');
-      detectWallets().then((info) => MON.methods(info)).catch(() => {});
+      detectWallets().then((info) => {
+        info.express_wallets = expressWalletsReady;
+        MON.methods(info);
+      }).catch(() => {});
     });
 
     paymentElement.on('focus', () => {
@@ -420,12 +607,14 @@ async function initCheckout() {
     submitBtn.addEventListener('click', async (e) => {
       e.preventDefault();
       if (submitBtn.disabled) return;
+      MON.bump('pay_taps', 'pay_tap');
       MON.stage('pay_tapped');
 
       const email = emailInput?.value?.trim() || '';
       const name = nameInput?.value?.trim() || '';
 
-      if (!email || !email.includes('@')) {
+      if (!email || !EMAIL_RE.test(email)) {
+        MON.setState({ email_state: email ? 'invalid' : 'empty' });
         MON.error('validation', 'email missing or invalid');
         if (errorEl) {
           errorEl.textContent = localizedEmailError;
@@ -434,6 +623,7 @@ async function initCheckout() {
         flagEmailField(emailInput, localizedEmailError);
         return;
       }
+      updateAdvancedMatching();
 
       if (Date.now() < lockedUntilEpochMs) {
         const wait = Math.ceil((lockedUntilEpochMs - Date.now()) / 1000);
@@ -446,9 +636,19 @@ async function initCheckout() {
       if (btnText) btnText.textContent = submitBtn.dataset.processing || 'Processing...';
       if (errorEl) errorEl.classList.add('hidden');
 
+      if (typeof window.__ptSyncReady === 'function') {
+        const synced = await window.__ptSyncReady();
+        if (!synced) {
+          showError(errorEl, 'Verifique o valor do donativo e tente novamente.');
+          resetSubmitUI(submitBtn, spinnerEl, btnText);
+          return;
+        }
+      }
+
       const submitResult = await elements.submit();
       if (submitResult.error) {
         if (submitResult.error.type !== 'validation_error') MON.error('stripe_submit', submitResult.error.message, { code: submitResult.error.code || submitResult.error.type });
+        else MON.trace('stripe_val_err');
         showError(errorEl, submitResult.error.message);
         resetSubmitUI(submitBtn, spinnerEl, btnText);
         return;
@@ -491,10 +691,12 @@ async function initCheckout() {
         consecutiveServerFailures = 0;
 
         let paymentIntentId = data.paymentIntentId || null;
+        MON.stage('intent_created');
 
         // 3DS challenges that never finish time out after ~10 min as "failed authentication" with no device
         // data. Report how long confirmPayment took (and whether it was still open at 90s) per device.
         const confirmStartedAt = Date.now();
+        MON.stage('confirm_started');
         const mbwaySelected = !!document.getElementById('mbway-hint') && !document.getElementById('mbway-hint').classList.contains('hidden');
         if (mbwaySelected) setMbwayHint(true, mbwayText(1));
         const pendingTimer = setTimeout(() => MON.attempt('pending', 90000, paymentIntentId, { method: selectedMethod }), 90000);
@@ -536,11 +738,21 @@ async function initCheckout() {
           return;
         }
 
-        MON.attempt('paid', Date.now() - confirmStartedAt, paymentIntentId, { method: selectedMethod });
         if (!paymentIntentId && confirmResult.paymentIntent) {
           paymentIntentId = confirmResult.paymentIntent.id;
         }
-        firePurchaseBrowser();
+        const piStatus = confirmResult.paymentIntent && confirmResult.paymentIntent.status;
+        if (piStatus && piStatus !== 'succeeded' && piStatus !== 'processing' && piStatus !== 'requires_capture') {
+          if (mbwaySelected) setMbwayHint(true);
+          MON.attempt('unapproved', Date.now() - confirmStartedAt, paymentIntentId, {
+            method: selectedMethod, code: piStatus, pi_status: piStatus
+          });
+          showError(errorEl, selectedMethod === 'mb_way'
+            ? 'O pagamento não foi aprovado na app MB WAY (ou o tempo expirou). Pode tentar novamente ou escolher cartão / Apple Pay.'
+            : 'O pagamento não foi concluído. Verifique os dados ou experimente outro método.');
+          resetSubmitUI(submitBtn, spinnerEl, btnText);
+          return;
+        }
 
         const confirmResponse = await fetch('/api/confirm-payment', {
           method: 'POST',
@@ -553,6 +765,7 @@ async function initCheckout() {
         console.log('[checkout] confirmData:', JSON.stringify(confirmData));
         console.log('[checkout] showSuccessScreen available:', typeof window.showSuccessScreen);
         if (confirmData.success) {
+          MON.attempt('paid', Date.now() - confirmStartedAt, paymentIntentId, { method: selectedMethod, pi_status: piStatus || 'succeeded' });
           MON.stage('paid');
           firePurchaseBrowser();
           if (typeof window.showSuccessScreen === 'function') {
