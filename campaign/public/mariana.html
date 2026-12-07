@@ -92,12 +92,17 @@ body.has-float .toast{bottom:184px}
 .ring__track{fill:none;stroke:rgba(35,35,35,.05)}
 .page-title{display:none}
 .byline-d,.tags-d{display:none}
-.hero{position:relative;height:478px;background:var(--deep);overflow:hidden}
+.hero{position:relative;height:min(560px,133.333vw);background:var(--deep);overflow:hidden}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:15px;background:#fff;border-radius:50% 50% 0 0/100% 100% 0 0;z-index:4;pointer-events:none}
 .hero__track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .hero__track::-webkit-scrollbar{display:none}
-.hero__slide{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;overflow:hidden}
-.hero__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%}
+.hero__slide{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;overflow:hidden;background:#141a16}
+.hero__bg{display:none}
+.hero__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;z-index:0}
+@media(min-width:768px){
+.hero__bg{display:block;position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);max-width:none;object-fit:cover;object-position:center center;filter:blur(26px) brightness(.45) saturate(.88);pointer-events:none;z-index:0}
+.hero__img{object-fit:contain;object-position:center center}
+}
 .hero__byline{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:flex-start;gap:16px;height:72px;padding:16px 24px 0;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0));color:#fff}
 .hero__byline p{font:400 16px/21.33px var(--font);padding-top:1px;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hero__byline b{font-weight:700}
@@ -159,8 +164,9 @@ body.has-float .toast{bottom:184px}
 .update__by{font-size:14px;line-height:20px;color:var(--muted)}
 .update__by .dot{margin:0 4px}
 .update__text{margin-top:20px}
-.inline-photo{margin:20px 0 0;max-width:460px}
-.inline-photo img{width:100%;height:auto;border-radius:14px;box-shadow:0 0 0 1px rgba(35,35,35,.06);background:#f2f2f2}
+.inline-photo{margin:24px auto 0;width:min(100%,460px)}
+.story__text .inline-photo{margin:24px auto}
+.inline-photo img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 0 0 1px rgba(35,35,35,.06);background:#f2f2f2}
 .don__head{display:flex;align-items:center;justify-content:space-between}
 .don__h{display:flex;align-items:center;gap:8px}
 .don__title{padding:0;border:0;background:none;font:700 var(--fs-heading-lg)/1 var(--font);letter-spacing:0;text-align:left}
@@ -185,11 +191,11 @@ body.has-float .toast{bottom:184px}
 .share-og__brand{display:flex;align-items:center;gap:1cqw;color:var(--forest);font:800 3.6cqw/1 var(--font);letter-spacing:-.03em}
 .share-og__brand svg{width:4.4cqw;height:4.4cqw;color:var(--green)}
 .share-og__brand b{color:var(--green);font-weight:800}
-.share-og__title{color:var(--text);font:800 4.9cqw/1.16 var(--font);letter-spacing:-.02em}
+.share-og__title{color:var(--text);font:800 4.9cqw/1.16 var(--font);letter-spacing:-.02em;padding-right:6cqw}
 .share-og__sticker{position:absolute;right:-4.4cqw;bottom:4.2cqw;z-index:2;display:grid;place-items:center;width:10.4cqw;height:10.4cqw;border-radius:50%;background:#ffd84a;color:#232323;transform:rotate(-10deg);box-shadow:0 0 0 .8cqw #fff}
 .share-og__sticker svg{width:5.6cqw;height:5.6cqw;fill:currentColor;stroke:none}
 .share-og__photo{position:relative;min-height:0}
-.share-og__photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.share-og__photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%}
 .share-card__row{display:flex;justify-content:space-between;margin-top:34px}
 .sharebtn{width:40px;height:42px;padding:0;border:0;background:none;display:inline-grid;place-items:start center}
 .sharebtn span{width:40px;height:40px;border-radius:50%;background:var(--chip);display:grid;place-items:center;color:var(--text);transition:background-color .15s ease}
@@ -382,7 +388,7 @@ body.has-float .toast{bottom:184px}
 .layout{width:min(1104px,calc(100% - 48px));margin:0 auto;padding-top:48px;display:grid;grid-template-columns:minmax(0,1fr) 358px;grid-template-areas:"title title" "hero side" "main side";column-gap:24px;align-items:start}
 .page-title{display:block;grid-area:title;margin:0 0 24px;font:700 var(--fs-display-sm)/1.2 var(--font);letter-spacing:-.02em;word-spacing:-.04em}
 .hero__caption{display:none}
-.hero{grid-area:hero;height:auto;aspect-ratio:722/423;border-radius:24px}
+.hero{grid-area:hero;height:auto;aspect-ratio:722/456;border-radius:24px}
 .hero::after{display:none}
 .hero__byline{display:none}
 .hero__dots{left:28px;right:auto;bottom:28px;justify-content:flex-start}
@@ -512,6 +518,7 @@ body.has-float .toast{bottom:184px}
   <section class="hero" aria-roledescription="carrossel" aria-label="Fotografias da Mariana">
     <div class="hero__track" id="hero-track" tabindex="0">
       <div class="hero__slide hero__slide--cover" role="group" aria-roledescription="fotografia" aria-label="1 de 5">
+        <img class="hero__bg" src="/images/campaigns/glioblastoma-mariana/1.jpg?v=20261207" width="750" height="1000" alt="" aria-hidden="true" decoding="async">
         <img class="hero__img" src="/images/campaigns/glioblastoma-mariana/1.jpg?v=20261207" onerror="this.onerror=null;this.src='campaign/public/images/campaigns/glioblastoma-mariana/1.jpg';" width="750" height="1000" fetchpriority="high" decoding="async" alt="Mariana S. no corredor do hospital, a apoiar-se no suporte de soro">
         <div class="hero__byline">
           <span class="avatar avatar--sm" aria-hidden="true">CF</span>
@@ -656,7 +663,7 @@ body.has-float .toast{bottom:184px}
             <div class="share-og__title">Ajuda a Mariana a aceder à imunoterapia na Alemanha</div>
             <span class="share-og__sticker"><svg viewBox="0 0 24 24"><use href="#i-heart-solid"/></svg></span>
           </div>
-          <div class="share-og__photo"><img src="/images/campaigns/glioblastoma-mariana/1.jpg?v=20261207" onerror="this.onerror=null;this.src='campaign/public/images/campaigns/glioblastoma-mariana/1.jpg';" alt="" loading="lazy"></div>
+          <div class="share-og__photo"><img src="/images/campaigns/glioblastoma-mariana/1.jpg?v=20261207" onerror="this.onerror=null;this.src='campaign/public/images/campaigns/glioblastoma-mariana/1.jpg';" width="750" height="1000" alt="" loading="lazy"></div>
         </div>
         <div class="share-card__row">
           <button class="sharebtn" type="button" data-share-act="copy" aria-label="Copiar ligação"><span><svg class="icon"><use href="#i-link"/></svg></span></button>
@@ -1092,7 +1099,7 @@ body.has-float .toast{bottom:184px}
   /* hero carousel: swipe / dots / arrows / keyboard move the same scroller; photos 2-4 warm up near the viewport */
   var track = $('#hero-track'), slides = $$('.hero__slide', track), dotsEl = $('#hero-dots');
   var prev = $('#hero-prev'), next = $('#hero-next'), photosWarm = false;
-  function warmPhotos() { if (photosWarm) return; photosWarm = true; slides.forEach(function (s) { var im = s.querySelector('img[data-src]'); if (!im) return; im.src = im.dataset.src; im.removeAttribute('data-src'); if (im.decode) im.decode().catch(function () {}); }); }
+  function warmPhotos() { if (photosWarm) return; photosWarm = true; slides.forEach(function (s) { var im = s.querySelector('img[data-src]'); if (!im) return; im.src = im.dataset.src; im.removeAttribute('data-src'); if (!s.querySelector('.hero__bg')) { var bg = document.createElement('img'); bg.className = 'hero__bg'; bg.alt = ''; bg.setAttribute('aria-hidden', 'true'); bg.decoding = 'async'; bg.width = im.width || 750; bg.height = im.height || 1000; bg.src = im.src; s.insertBefore(bg, im); } if (im.decode) im.decode().catch(function () {}); }); }
   slides.forEach(function (s, i) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Ir para a fotografia ' + (i + 1)); b.addEventListener('click', function () { warmPhotos(); go(i); }); dotsEl.appendChild(b); });
   function cur() { return Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); }
   function go(i) { i = Math.max(0, Math.min(slides.length - 1, i)); track.scrollTo({ left: i * track.clientWidth, behavior: reduced ? 'auto' : 'smooth' }); }
