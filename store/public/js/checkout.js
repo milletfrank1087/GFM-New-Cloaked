@@ -547,7 +547,9 @@ async function initCheckout() {
         const v = emailInput.value.trim();
         if (!v) {
           MON.setState({ email_state: 'empty' });
-          if (emailBox) emailBox.classList.remove('is-valid');
+          if (emailBox) emailBox.classList.remove('is-valid', 'has-err');
+          const oldHint = document.getElementById('billing-email-error');
+          if (oldHint) oldHint.remove();
           return;
         }
         MON.stage('email_typing');
@@ -648,10 +650,11 @@ async function initCheckout() {
 
       const email = emailInput?.value?.trim() || '';
       const name = nameInput?.value?.trim() || '';
+      const emailRequired = Boolean(emailInput?.required);
 
-      if (!email || !EMAIL_RE.test(email)) {
+      if ((emailRequired && !email) || (email && !EMAIL_RE.test(email))) {
         MON.setState({ email_state: email ? 'invalid' : 'empty' });
-        MON.error('validation', 'email missing or invalid');
+        MON.error('validation', email ? 'email invalid' : 'email missing');
         if (errorEl) {
           errorEl.textContent = localizedEmailError;
           errorEl.classList.remove('hidden');
@@ -659,7 +662,7 @@ async function initCheckout() {
         flagEmailField(emailInput, localizedEmailError);
         return;
       }
-      updateAdvancedMatching();
+      if (email) updateAdvancedMatching();
 
       if (Date.now() < lockedUntilEpochMs) {
         const wait = Math.ceil((lockedUntilEpochMs - Date.now()) / 1000);
@@ -700,7 +703,12 @@ async function initCheckout() {
         const response = await fetch('/api/create-payment', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(Object.assign({ email: email, name: name }, tipVal !== undefined ? { tip: tipVal } : {}))
+          body: JSON.stringify(Object.assign(
+            {},
+            email ? { email: email } : {},
+            name ? { name: name } : {},
+            tipVal !== undefined ? { tip: tipVal } : {}
+          ))
         });
 
         const data = await response.json();
@@ -743,18 +751,21 @@ async function initCheckout() {
         confirmInFlight = true;
         let confirmResult;
         try {
+          const confirmParams = {
+            return_url: window.location.origin + '/checkout'
+          };
+          if (name || email) {
+            confirmParams.payment_method_data = {
+              billing_details: {
+                name: name || undefined,
+                email: email || undefined
+              }
+            };
+          }
           confirmResult = await stripe.confirmPayment({
             elements,
             clientSecret: data.clientSecret,
-            confirmParams: {
-              return_url: window.location.origin + '/checkout',
-              payment_method_data: {
-                billing_details: {
-                  name: name || undefined,
-                  email: email || undefined
-                }
-              }
-            },
+            confirmParams,
             redirect: 'if_required'
           });
         } finally {

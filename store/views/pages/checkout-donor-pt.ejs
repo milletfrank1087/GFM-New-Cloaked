@@ -414,8 +414,8 @@
           <div id="payment-error" class="hidden errorbox" role="alert"></div>
 
           <div class="pay-receipt">
-            <div class="f"><input id="billing-email" type="email" inputmode="email" enterkeyhint="done" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder=" " value="<%= donor.email || '' %>"><label for="billing-email"><%= L.email %> (para o seu recibo)</label></div>
-            <p class="f__hint">Para enviar o recibo oficial do donativo.</p>
+            <div class="f"><input id="billing-email" type="email" inputmode="email" enterkeyhint="done" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder=" " value="<%= donor.email || '' %>"><label for="billing-email"><%= L.email %> (opcional — para o seu recibo)</label></div>
+            <p class="f__hint">Deixe em branco para pagar mais depressa ou indique para receber recibo.</p>
             <div class="f"><input id="billing-name" type="text" autocomplete="name" placeholder=" " value="<%= typeof donorName !== 'undefined' ? donorName : '' %>"><label for="billing-name"><%= L.fullName %> (opcional)</label></div>
           </div>
         </section>
