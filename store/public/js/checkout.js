@@ -15,10 +15,20 @@ const STRIPE_LOAD_MSG = {
   en: ['The payment form did not load.', 'Try again']
 };
 
-// MB WAY: the donor must approve in their banking app within ~5 min; about 1 in 5 never does (Oct 2026 logs).
+// MB WAY: the donor must approve in their banking app within ~5 min; ~25-35% expire/cancel in IABs.
 const MBWAY_MSG = {
-  pt: ['Depois de tocar em pagar, abra a app MB WAY no seu telemóvel e aprove o pagamento. Tem cerca de 5 minutos.', 'Aguarde a notificação MB WAY e aprove na app…'],
-  en: ['After you tap pay, open the MB WAY app on your phone and approve the payment. You have about 5 minutes.', 'Waiting for your MB WAY approval in the app…']
+  pt: [
+    'Introduza o n.º de telemóvel MB WAY e toque em Doar. Depois aprove na notificação da app MB WAY (~5 min) — ou escolha Cartão acima para concluir de imediato.',
+    'Notificação MB WAY enviada — abra a app MB WAY no telemóvel e aprove o pagamento.',
+    'Não recebeu a notificação ou prefere outro método?',
+    'Cancelar MB WAY e pagar com Cartão'
+  ],
+  en: [
+    'Enter your MB WAY phone number and tap Donate, then approve in your MB WAY app (~5 min) — or select Card above for instant checkout.',
+    'MB WAY notification sent — open the MB WAY app on your phone and approve the payment.',
+    'Did not receive the notification or prefer card?',
+    'Cancel MB WAY and pay by Card'
+  ]
 };
 
 function mbwayText(i) {
@@ -27,8 +37,8 @@ function mbwayText(i) {
   return (MBWAY_MSG[lang] || MBWAY_MSG.en)[i];
 }
 
-// Show/hide a short instruction under the payment form while MB WAY is the selected method.
-function setMbwayHint(show, text) {
+// Show/hide instruction under the payment form while MB WAY is selected, with an optional escape hatch button mid-wait.
+function setMbwayHint(show, text, onSwitchToCard) {
   let el = document.getElementById('mbway-hint');
   if (!show) { if (el) el.classList.add('hidden'); return; }
   if (!el) {
@@ -37,10 +47,27 @@ function setMbwayHint(show, text) {
     el = document.createElement('div');
     el.id = 'mbway-hint';
     el.setAttribute('role', 'status');
-    el.style.cssText = 'margin-top:12px;padding:10px 12px;border-radius:8px;background:#eef6ff;color:#1e3a5f;font-size:14px;line-height:1.4';
+    el.style.cssText = 'margin-top:12px;padding:12px 14px;border-radius:10px;background:#eef6ff;color:#1e3a5f;font-size:14px;line-height:1.45';
     anchor.parentNode.insertBefore(el, anchor.nextSibling);
   }
-  el.textContent = text || mbwayText(0);
+  el.textContent = '';
+  const msgP = document.createElement('p');
+  msgP.style.margin = '0';
+  msgP.textContent = text || mbwayText(0);
+  el.appendChild(msgP);
+  if (typeof onSwitchToCard === 'function') {
+    const promptP = document.createElement('p');
+    promptP.style.cssText = 'margin:8px 0 6px;font-size:13px;color:#334155';
+    promptP.textContent = mbwayText(2);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'mbway-switch-card-btn';
+    btn.style.cssText = 'width:100%;min-height:40px;padding:8px 14px;border:1px solid #1e3a5f;border-radius:9999px;background:#fff;color:#1e3a5f;font-weight:700;font-size:13px;cursor:pointer';
+    btn.textContent = mbwayText(3);
+    btn.addEventListener('click', () => { onSwitchToCard(btn); });
+    el.appendChild(promptP);
+    el.appendChild(btn);
+  }
   el.classList.remove('hidden');
 }
 
@@ -137,6 +164,8 @@ function applyCadenceChrome() {
 let elements, paymentElement;
 let confirmInFlight = false;
 let pendingCheckInFlight = false;
+let canceledPendingPi = null;
+let settledByRecovery = false;
 
 function savePendingPi(piId) {
   if (!piId) return;
@@ -501,43 +530,75 @@ async function initCheckout() {
       }
     }
 
-    paymentElement = elements.create('payment', {
-      layout: 'tabs',
-      wallets: expressMount ? { applePay: 'never', googlePay: 'never' } : { applePay: 'auto', googlePay: 'auto' },
-      terms: {
-        card: 'never',
-        applePay: 'never',
-        googlePay: 'never',
-        bancontact: 'never',
-        ideal: 'never',
-        sepaDebit: 'never',
-        sofort: 'never',
-        auBecsDebit: 'never',
-        usBankAccount: 'never'
+    let keepSwitchBanner = false;
+    function mountPaymentElement(orderOverride) {
+      if (paymentElement) {
+        try { paymentElement.destroy(); } catch (_) {}
       }
-    });
-
-    paymentElement.mount('#payment-element');
-    MON.stage('form_loading');
-    paymentElement.on('loaderror', (ev) => {
-      MON.error('stripe_load', (ev && ev.error && ev.error.message) || 'payment form failed to load', { code: ev && ev.error && (ev.error.code || ev.error.type) });
-    });
-    paymentElement.on('change', (ev) => {
-      // Editing the card after a soft decline means a different card: release the retry hold.
-      if (retryHold && !ev.empty) { retryHold = false; lockedUntilEpochMs = 0; if (submitBtn) submitBtn.disabled = false; }
-      if (ev.value && ev.value.type) {
-        const nextMethod = ev.value.type;
-        if (nextMethod !== selectedMethod) {
-          selectedMethod = nextMethod;
-          MON.setState({ method: nextMethod });
-          MON.stage('method_selected');
-          MON.trace('tab:' + nextMethod);
+      const opts = {
+        layout: 'tabs',
+        wallets: expressMount ? { applePay: 'never', googlePay: 'never' } : { applePay: 'auto', googlePay: 'auto' },
+        terms: {
+          card: 'never',
+          applePay: 'never',
+          googlePay: 'never',
+          bancontact: 'never',
+          ideal: 'never',
+          sepaDebit: 'never',
+          sofort: 'never',
+          auBecsDebit: 'never',
+          usBankAccount: 'never'
         }
+      };
+      if (Array.isArray(orderOverride) && orderOverride.length) {
+        opts.paymentMethodOrder = orderOverride;
       }
-      setMbwayHint(!!(ev.value && ev.value.type === 'mb_way'));
-      if (ev.complete) MON.stage('card_complete');
-      else if (!ev.empty) MON.stage('card_typing');
-    });
+      paymentElement = elements.create('payment', opts);
+      paymentElement.mount('#payment-element');
+      MON.stage('form_loading');
+      paymentElement.on('loaderror', (ev) => {
+        MON.error('stripe_load', (ev && ev.error && ev.error.message) || 'payment form failed to load', { code: ev && ev.error && (ev.error.code || ev.error.type) });
+      });
+      paymentElement.on('change', (ev) => {
+        // Editing the card after a soft decline means a different card: release the retry hold.
+        if (retryHold && !ev.empty) { retryHold = false; lockedUntilEpochMs = 0; if (submitBtn) submitBtn.disabled = false; }
+        if (ev.value && ev.value.type) {
+          const nextMethod = ev.value.type;
+          if (nextMethod !== selectedMethod) {
+            selectedMethod = nextMethod;
+            MON.setState({ method: nextMethod });
+            MON.stage('method_selected');
+            MON.trace('tab:' + nextMethod);
+          }
+        }
+        if (ev.value && ev.value.type === 'mb_way') {
+          keepSwitchBanner = false;
+          setMbwayHint(true);
+        } else if (!ev.empty || !keepSwitchBanner) {
+          keepSwitchBanner = false;
+          setMbwayHint(false);
+        }
+        if (ev.complete) MON.stage('card_complete');
+        else if (!ev.empty) MON.stage('card_typing');
+      });
+      paymentElement.on('ready', () => {
+        if (loadingEl) {
+          loadingEl.classList.add('hidden');
+          loadingEl.style.display = 'none';
+        }
+        if (submitBtn) submitBtn.disabled = Date.now() < lockedUntilEpochMs;
+        MON.stage('form_ready');
+        detectWallets().then((info) => {
+          info.express_wallets = expressWalletsReady;
+          MON.methods(info);
+        }).catch(() => {});
+      });
+      paymentElement.on('focus', () => {
+        fireAddPaymentInfo();
+      });
+    }
+
+    mountPaymentElement();
     if (emailInput) {
       const emailBox = emailInput.closest && emailInput.closest('.f');
       emailInput.addEventListener('focus', () => {
@@ -594,23 +655,6 @@ async function initCheckout() {
       nameInput.addEventListener('focus', () => { MON.stage('name_focused'); });
       nameInput.addEventListener('blur', () => { if (nameInput.value.trim()) MON.trace('name_filled'); });
     }
-
-    paymentElement.on('ready', () => {
-      if (loadingEl) {
-        loadingEl.classList.add('hidden');
-        loadingEl.style.display = 'none';
-      }
-      if (submitBtn) submitBtn.disabled = false;
-      MON.stage('form_ready');
-      detectWallets().then((info) => {
-        info.express_wallets = expressWalletsReady;
-        MON.methods(info);
-      }).catch(() => {});
-    });
-
-    paymentElement.on('focus', () => {
-      fireAddPaymentInfo();
-    });
 
     window.updateCheckoutAmount = function(newTotalAmount, newTipAmount) {
       const decimals = parseInt(document.getElementById('payment-decimals')?.value || '2', 10);
@@ -745,8 +789,57 @@ async function initCheckout() {
         // data. Report how long confirmPayment took (and whether it was still open at 90s) per device.
         const confirmStartedAt = Date.now();
         MON.stage('confirm_started');
-        const mbwaySelected = !!document.getElementById('mbway-hint') && !document.getElementById('mbway-hint').classList.contains('hidden');
-        if (mbwaySelected) setMbwayHint(true, mbwayText(1));
+        const mbwaySelected = selectedMethod === 'mb_way' || (!!document.getElementById('mbway-hint') && !document.getElementById('mbway-hint').classList.contains('hidden'));
+        let switchTimer = null;
+        if (mbwaySelected) {
+          setMbwayHint(true, mbwayText(1));
+          switchTimer = setTimeout(() => {
+            if (!confirmInFlight || canceledPendingPi === paymentIntentId || settledByRecovery) return;
+            setMbwayHint(true, mbwayText(1), async (btn) => {
+              btn.disabled = true;
+              btn.textContent = stripeLocale && String(stripeLocale).startsWith('pt') ? 'A cancelar MB WAY…' : 'Canceling MB WAY…';
+              try {
+                const cResp = await fetch('/api/cancel-pending-mbway', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ paymentIntentId })
+                });
+                const cData = await cResp.json();
+                if (cData && cData.alreadySucceeded && cData.settled) {
+                  clearPendingPi();
+                  confirmInFlight = false;
+                  settledByRecovery = true;
+                  MON.stage('paid');
+                  firePurchaseBrowser();
+                  if (typeof window.showSuccessScreen === 'function') window.showSuccessScreen(cData);
+                  else if (cData.redirectUrl) window.location.replace(cData.redirectUrl);
+                  return;
+                }
+                if (cData && cData.ok) {
+                  canceledPendingPi = paymentIntentId;
+                  clearPendingPi();
+                  confirmInFlight = false;
+                  clearTimeout(pendingTimer);
+                  MON.trace('mbway_cancel_switch');
+                  selectedMethod = 'card';
+                  MON.setState({ method: 'card' });
+                  keepSwitchBanner = true;
+                  mountPaymentElement(['card', 'mb_way']);
+                  setMbwayHint(true, String(stripeLocale || '').startsWith('pt')
+                    ? 'Pedido MB WAY cancelado. Introduza os dados do cartão acima (ou Apple/Google Pay) e toque em Doar.'
+                    : 'MB WAY request canceled. Enter your card details above (or Apple/Google Pay) and tap Donate.');
+                  if (errorEl) errorEl.classList.add('hidden');
+                  resetSubmitUI(submitBtn, spinnerEl, btnText);
+                  if (submitBtn) submitBtn.disabled = false;
+                  document.getElementById('payment-element')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  return;
+                }
+              } catch (_) {}
+              btn.disabled = false;
+              btn.textContent = mbwayText(3);
+            });
+          }, 15000);
+        }
         const pendingTimer = setTimeout(() => MON.attempt('pending', 90000, paymentIntentId, { method: selectedMethod }), 90000);
         confirmInFlight = true;
         let confirmResult;
@@ -771,6 +864,11 @@ async function initCheckout() {
         } finally {
           confirmInFlight = false;
           clearTimeout(pendingTimer);
+          if (switchTimer) clearTimeout(switchTimer);
+        }
+
+        if (settledByRecovery || (paymentIntentId && canceledPendingPi === paymentIntentId)) {
+          return;
         }
 
         if (confirmResult.error) {
@@ -884,13 +982,15 @@ async function handle3DSReturn() {
   return false;
 }
 
-async function checkPendingPayment() {
-  if (pendingCheckInFlight || confirmInFlight || !hasPendingPiFlag()) return false;
+async function checkPendingPayment(allowDuringConfirm) {
+  if (pendingCheckInFlight || settledByRecovery || (!allowDuringConfirm && confirmInFlight) || !hasPendingPiFlag()) return false;
   pendingCheckInFlight = true;
   try {
     const resp = await fetch('/api/check-pending-payment', { credentials: 'same-origin' });
     const data = await resp.json();
     if (data && data.settled && data.success) {
+      settledByRecovery = true;
+      confirmInFlight = false;
       clearPendingPi();
       MON.stage('paid');
       firePurchaseBrowser();
@@ -910,8 +1010,8 @@ async function checkPendingPayment() {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && !confirmInFlight && hasPendingPiFlag()) {
-    checkPendingPayment();
+  if (!document.hidden && hasPendingPiFlag()) {
+    checkPendingPayment(true);
   }
 });
 

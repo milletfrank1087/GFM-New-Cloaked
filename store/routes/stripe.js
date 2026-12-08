@@ -1133,6 +1133,63 @@ module.exports = function createStripeRouter(ctx) {
     }
   });
 
+  // Cancel an unapproved pending MB WAY (or requires_action) PaymentIntent when the donor wants to switch to Card/Wallet.
+  router.post('/api/cancel-pending-mbway', async (req, res) => {
+    try {
+      const requestedPi = req.body?.paymentIntentId || req.cookies.__pending_pi;
+      if (!stripe || !requestedPi || !/^pi_[A-Za-z0-9_]+$/.test(String(requestedPi))) {
+        return res.status(400).json({ ok: false, error: 'Missing paymentIntentId' });
+      }
+      const piId = String(requestedPi);
+      let donor = null;
+      try { donor = req.cookies.__session ? JSON.parse(req.cookies.__session) : null; } catch (_) { donor = null; }
+
+      const pi = await stripe.paymentIntents.retrieve(piId);
+      const piSid = pi.metadata?.[sessionKey()];
+      const cookiePending = req.cookies.__pending_pi;
+      const matchesSession = (donor && piSid && donor.sid === piSid) || (cookiePending && cookiePending === pi.id);
+      if (!matchesSession) {
+        return res.status(403).json({ ok: false, error: 'Session mismatch' });
+      }
+
+      if (pi.status === 'succeeded') {
+        const resolvedDonor = donor || (await donorFromSession(piSid));
+        if (!resolvedDonor) {
+          return res.json({ ok: true, alreadySucceeded: true, settled: false });
+        }
+        const r = await finalizePayment({
+          paymentIntentId: pi.id,
+          donor: resolvedDonor,
+          isSubscription: false,
+          subscriptionId: null,
+          via: 'browser (cancel guard settled)',
+          ip: clientIp(req),
+          ua: req.headers['user-agent']
+        });
+        res.clearCookie('__session', { path: '/' });
+        res.clearCookie('__pending_pi', { path: '/' });
+        return res.json({
+          ok: true,
+          alreadySucceeded: true,
+          settled: true,
+          success: true,
+          redirectUrl: r.redirectUrl,
+          sessionId: resolvedDonor.sid || null
+        });
+      }
+
+      if (['requires_payment_method', 'requires_confirmation', 'requires_action'].includes(pi.status)) {
+        await stripe.paymentIntents.cancel(pi.id, { cancellation_reason: 'abandoned' });
+      }
+      res.clearCookie('__pending_pi', { path: '/' });
+      StoreLog.event('mbway_canceled_switch', donor?.ref || pi.metadata?.src || '---', `canceled ${pi.id.substring(0, 12)} to switch method`);
+      return res.json({ ok: true, canceled: true });
+    } catch (err) {
+      StoreLog.error('mbway_cancel_err', '---', `cancel-pending-mbway: ${err.message}`);
+      return res.status(500).json({ ok: false, error: 'Could not cancel pending attempt' });
+    }
+  });
+
   router.post('/api/store-checkout', async (req, res) => {
     try {
       if (!stripe) {
