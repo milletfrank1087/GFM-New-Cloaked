@@ -139,18 +139,16 @@ module.exports = function createTokenRouter(ctx) {
     }
   });
 
-  // PT checkout (checkout-donor-pt.ejs): the donor chooses the amount and tip on the checkout page
-  // itself, after the campaign has created the token with a seed amount. This endpoint is the only
-  // place that choice is written back: it updates the checkout_sessions row (so the webhook rebuild
-  // agrees) and re-issues the __session cookie (so /api/create-payment and /api/confirm-payment,
-  // which read amount/fee/guest from the cookie, charge and record exactly what the donor picked).
-  // Guarded to the PT campaign so no other checkout can change its amount from the browser.
+  // PT & UK replica checkouts (checkout-donor-pt.ejs, checkout-donor-uk.ejs): the donor can adjust
+  // amount and tip on the checkout page itself after the campaign creates the token with a seed amount.
+  // This endpoint writes the choice back to both checkout_sessions and __session before Stripe charges.
+  const REPLICA_CHECKOUT_REFS = new Set(['glioblastoma-mariana', 'glioblastoma-grace']);
   router.post('/api/checkout-amount', async (req, res) => {
     try {
       const sessionCookie = req.cookies.__session;
       if (!sessionCookie) return res.status(400).json({ success: false, error: 'no_session' });
       const donor = JSON.parse(sessionCookie);
-      if (donor.ref !== 'glioblastoma-mariana') return res.status(403).json({ success: false, error: 'not_allowed' });
+      if (!REPLICA_CHECKOUT_REFS.has(donor.ref)) return res.status(403).json({ success: false, error: 'not_allowed' });
 
       const round2 = (n) => Math.round(n * 100) / 100;
       const amount = round2(parseFloat(req.body && req.body.amount));
@@ -251,7 +249,8 @@ module.exports = function createTokenRouter(ctx) {
         // The Portuguese campaign has its own checkout template, which is written in Portuguese, so its
         // copy must not depend on whatever DEFAULT_LANGUAGE the campaign deploy happens to carry.
         const isPtCheckout = donor.ref === 'glioblastoma-mariana';
-        const lang = isPtCheckout ? 'pt' : (donor.lang || 'en');
+        const isUkCheckout = donor.ref === 'glioblastoma-grace';
+        const lang = isPtCheckout ? 'pt' : isUkCheckout ? 'en' : (donor.lang || 'en');
         const locale = CHECKOUT_LOCALE[lang] || CHECKOUT_LOCALE.en;
         const donorCurrency = donor.currency || 'EUR';
         const symbol = getSymbol(donorCurrency);
@@ -274,9 +273,17 @@ module.exports = function createTokenRouter(ctx) {
           const rest = cents % 100;
           return '€' + String(euros).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (rest ? ',' + String(rest).padStart(2, '0') : '');
         };
+        const fmtGbpUk = (n) => {
+          const cents = Math.round((parseFloat(n) || 0) * 100);
+          const pounds = Math.trunc(cents / 100);
+          const rest = cents % 100;
+          return '£' + String(pounds).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (rest ? '.' + String(rest).padStart(2, '0') : '');
+        };
         const fmt = (isPtCheckout && String(donorCurrency).toUpperCase() === 'EUR')
           ? fmtEuroPt
-          : (n) => formatAmount(n, donorCurrency);
+          : (isUkCheckout && String(donorCurrency).toUpperCase() === 'GBP')
+            ? fmtGbpUk
+            : (n) => formatAmount(n, donorCurrency);
 
         const isSanctuary = donor.ref === 'sanctuary-defense-408' ||
                             donor.utm?.campaign === 'sanctuary_defense_408' ||
@@ -289,9 +296,11 @@ module.exports = function createTokenRouter(ctx) {
           ? 'pages/checkout-sanctuary'
           : isPtCheckout
             ? 'pages/checkout-donor-pt'
-            : (donor.utm?.template === 'standalone-v2' || isStandaloneV2Campaign(donor.ref))
-              ? 'pages/checkout-donor-v2'
-              : 'pages/checkout-donor';
+            : isUkCheckout
+              ? 'pages/checkout-donor-uk'
+              : (donor.utm?.template === 'standalone-v2' || isStandaloneV2Campaign(donor.ref))
+                ? 'pages/checkout-donor-v2'
+                : 'pages/checkout-donor';
 
         const signer = donor.utm?.signer || {};
         const donorName = ((signer.firstName || '') + ' ' + (signer.lastName || '')).trim();

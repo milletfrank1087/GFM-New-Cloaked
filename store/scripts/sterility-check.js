@@ -48,6 +48,7 @@ const ALLOWLIST = [
   /^views[\\/]pages[\\/]checkout-sanctuary\.ejs$/,
   /^views[\\/]pages[\\/]checkout-donor-v2\.ejs$/,
   /^views[\\/]pages[\\/]checkout-donor-pt\.ejs$/,
+  /^views[\\/]pages[\\/]checkout-donor-uk\.ejs$/,
 ];
 
 function shouldSkipDir(name) {

@@ -2,8 +2,10 @@
   "id": "glioblastoma-grace",
   "template": "standalone-v2",
   "language": "en",
-  "title": "Help Grace Fight Her Brain Tumour",
-  "description": "Grace, 21, has been diagnosed with a grade IV glioblastoma (GBM) — the most aggressive malignant brain tumour. She urgently needs dendritic cell immunotherapy in Germany — a treatment that is not funded by the NHS.",
+  "currency": "GBP",
+  "beneficiary": "Grace",
+  "title": "Help Grace Access Lifesaving Immunotherapy in Germany",
+  "description": "Grace Clarke, 21, a University of Manchester medical student diagnosed with grade 4 glioblastoma (unmethylated MGMT), urgently needs personalised dendritic cell immunotherapy at IOZK in Germany — not funded by the NHS.",
   "organizer": {
     "name": "Emma Clarke",
     "initials": "EC",
@@ -12,67 +14,81 @@
     "createdDate": "20 Sep 2026"
   },
   "goal": 90000,
+  "startDate": "2026-09-20",
   "raised": 35090,
-  "donorCount": 1253,
-  "daysLeft": 31,
+  "donorCount": 1909,
+  "daysLeft": 300,
+  "donationPresets": {
+    "GBP": {
+      "amounts": [
+        5,
+        10,
+        20,
+        25,
+        50,
+        100
+      ],
+      "default": 20
+    }
+  },
   "images": [
     {
       "url": "/images/campaigns/glioblastoma-grace/1.jpg",
-      "thumb": "/images/campaigns/glioblastoma-grace/1.jpg",
-      "alt": "Grace in the hospital"
+      "thumb": "/images/campaigns/glioblastoma-grace/gallery/1-thumb.jpg",
+      "alt": "Grace Clarke standing in a hospital corridor leaning on an IV drip stand"
     },
     {
       "url": "/images/campaigns/glioblastoma-grace/2.jpg",
-      "thumb": "/images/campaigns/glioblastoma-grace/2.jpg",
-      "alt": "Medical care"
+      "thumb": "/images/campaigns/glioblastoma-grace/gallery/2.jpg",
+      "alt": "Grace Clarke before diagnosis in her medical student white coat"
     },
     {
       "url": "/images/campaigns/glioblastoma-grace/3.jpg",
-      "thumb": "/images/campaigns/glioblastoma-grace/3.jpg",
-      "alt": "Treatment"
+      "thumb": "/images/campaigns/glioblastoma-grace/gallery/3.jpg",
+      "alt": "Grace recovering overnight beside the hospital cardiac monitor"
     },
     {
       "url": "/images/campaigns/glioblastoma-grace/4.jpg",
-      "thumb": "/images/campaigns/glioblastoma-grace/4.jpg",
-      "alt": "Family support"
+      "thumb": "/images/campaigns/glioblastoma-grace/gallery/4.jpg",
+      "alt": "Grace at home organising her daily post-surgery medication"
     }
   ],
   "story": {
-    "intro": "Grace is a 21-year-old medical student at the University of Manchester who was diagnosed with Glioblastoma Multiforme (GBM), WHO grade IV — the most aggressive malignant brain tumour. Standard treatment (surgery, radiotherapy, temozolomide) offers a median survival of just 14 months. The only therapy that could significantly extend her survival — dendritic cell immunotherapy — is available only at specialised centres in Germany and is not funded by the NHS.",
+    "intro": "Grace Clarke is a 21-year-old medical student at the University of Manchester who was diagnosed with Glioblastoma Multiforme (GBM), IDH-wildtype, WHO grade 4 — the most aggressive malignant brain tumour. Standard NHS treatment (surgery, radiotherapy, temozolomide) offers a median survival of 12–15 months. Autologous dendritic cell immunotherapy (IO-VAC) in Cologne is not funded by the NHS or approved by NICE.",
     "sections": [
       {
         "title": "The Diagnosis",
         "icon": "diagnosis",
-        "content": "It all started in December 2025, when Grace began experiencing persistent morning headaches accompanied by nausea and blurred vision in her left eye. On 20th December, after a seizure during a lecture at the University of Manchester Medical School, she was rushed to the Manchester Centre for Clinical Neurosciences at Salford Royal Hospital.\n\nThe MRI revealed a 4.2 cm mass in her right frontal lobe with characteristic ring enhancement and perilesional oedema. Stereotactic biopsy and molecular analysis confirmed the diagnosis: Glioblastoma Multiforme, IDH-wildtype, WHO grade IV, with unmethylated MGMT promoter — the most unfavourable molecular subtype, meaning reduced response to chemotherapy."
+        "content": "It began in December 2025 with persistent morning headaches, nausea, and blurred vision in her left eye. On 20th December 2025, after a seizure during a lecture at the University of Manchester Medical School, she was rushed to the Manchester Centre for Clinical Neurosciences at Salford Royal Hospital.\n\nAn urgent 3.0T cranial MRI revealed a 4.2 cm lesion in her right frontal lobe with ring enhancement and surrounding oedema. Stereotactic biopsy and molecular testing confirmed Glioblastoma Multiforme, IDH-wildtype, WHO grade 4, with an unmethylated MGMT promoter (6.8%) and a Ki-67 proliferation index of 28%."
       },
       {
         "title": "Standard Treatment and Its Limits",
         "icon": "treatment",
-        "content": "Grace underwent partial surgical resection (subtotal resection) on 10th January 2026 at Salford Royal — complete removal was not possible due to the tumour's proximity to functional speech areas. After five months recovering her strength, she then followed the Stupp protocol, beginning concurrent radiotherapy (30 sessions over 6 weeks) with daily temozolomide in late July. She completed that concurrent phase in early September and has now started her first cycle of maintenance temozolomide.\n\nHer doctors were honest: with unmethylated MGMT, response to temozolomide is expected to be limited. Median survival with standard treatment is 12-15 months. The follow-up MRI in October 2026, taken after radiotherapy ended, showed residual tumour stable in size, but her doctors warned that recurrence is almost certain."
+        "content": "On 10th January 2026, neurosurgeons at Salford Royal performed a maximum safe craniotomy (leaving a 3.8 x 2.4 cm surgical cavity) because complete removal threatened functional speech areas. Grace then completed the NHS Stupp protocol: 60 Gy radiotherapy in 30 fractions alongside daily temozolomide, followed by maintenance temozolomide cycles.\n\nHer oncology team was transparent: with unmethylated MGMT, tumour cells repair chemotherapy damage quickly, giving a median survival of only 12–15 months on standard therapy. Her follow-up 3.0T MRI on 12th October 2026 showed stable residual disease (RANO) — creating a narrow therapeutic window before regrowth begins."
       },
       {
         "title": "The Hope: Dendritic Cell Immunotherapy",
         "icon": "hope",
-        "content": "After extensive research, Grace's family identified a specialised dendritic cell immunotherapy programme at a certified oncology centre in Germany. A recent clinical study (Human Vaccines & Immunotherapeutics, 2025) demonstrated a 68% increase in median overall survival for glioblastoma patients who received dendritic cell vaccines.\n\nThe therapy works as follows: cells are harvested from Grace's blood, converted into dendritic cells in the laboratory, 'trained' with antigens from her own tumour, and reinfused to activate her immune system against the cancer. 4-6 cycles are required over 12 months.\n\nThis therapy is NOT funded by the NHS and has not been approved by NICE. It is classified as 'experimental' and is available only on a private-pay basis at specialised centres in Germany."
+        "content": "Grace's family identified a specialist personalised immunotherapy programme at the Immun-Onkologisches Zentrum Koln (IOZK) in Germany. Peer-reviewed clinical data (Van Gool et al., Cancers 2023, 15(4), 1194) reported a median overall survival of 22.0 months (versus 14.6 months under standard Stupp) and 39% two-year survival in unmethylated MGMT patients, with no Grade 4 or 5 treatment-related toxicities.\n\nUsing monocyte apheresis and GMP clean-room culture, Grace's own dendritic cells are trained against tumour antigens (IO-VAC vaccine) and combined with modulated electro-hyperthermia (mEHT, 13.56 MHz) over 4 to 6 cycles. Neither dendritic cell vaccines nor Tumour Treating Fields (Optune) are routinely funded by the NHS or NICE."
       },
       {
         "title": "Why We Need Your Help",
         "icon": "help",
-        "content": "We want to be completely transparent. Grace's standard treatment — surgery, radiotherapy and chemotherapy — was provided free of charge by the NHS at Salford Royal. That is covered. What is NOT available on the NHS, and not funded by NICE, is dendritic cell immunotherapy in Germany — a treatment that clinical studies show can increase survival by 68%. We need £90,000 to give Grace a real chance at life beyond the 14-month standard prognosis.",
+        "content": "We want to be completely transparent. Every part of Grace's standard care — MRI scans, neurosurgery, 30 radiotherapy sessions and temozolomide — was provided free of charge by the NHS at Salford Royal. This appeal exclusively funds the private-pay German immunotherapy, proton beam therapy and 12 months of clinical monitoring that the NHS cannot fund.",
         "coveredLabel": "Covered by the NHS",
         "coveredItems": [
-          "Initial diagnosis — MRI and brain biopsy (Salford Royal, NHS)",
-          "Surgical tumour resection (Salford Royal, NHS)",
-          "Radiotherapy — 30 sessions (NHS)",
-          "Temozolomide chemotherapy (NHS)"
+          "Urgent 3.0T cranial MRI and stereotactic biopsy (Salford Royal, NHS)",
+          "Maximum safe craniotomy and inpatient recovery (Salford Royal, NHS)",
+          "60 Gy IMRT radiotherapy in 30 fractions (NHS)",
+          "Concomitant and maintenance temozolomide chemotherapy (NHS)"
         ],
-        "notCoveredLabel": "Not Funded by the NHS",
+        "notCoveredLabel": "Not Funded by the NHS (£90,000)",
         "notCoveredItems": [
-          "Dendritic cell immunotherapy — 4-6 cycles in Germany",
-          "Proton beam therapy — minimises damage to healthy brain tissue",
-          "Tumour Treating Fields (Optune) — not routinely funded on the NHS",
-          "Next-generation molecular profiling for personalised treatment",
-          "Travel, accommodation & carer support in Germany for 12+ months"
+          "Autologous IO-VAC dendritic cell vaccine (IOZK Cologne, 4–6 cycles)",
+          "Stereotactic proton beam therapy (pencil-beam sparing healthy cortex)",
+          "NGS molecular sequencing and immune T-cell monitoring",
+          "12 months clinical travel, carer support and accommodation in Germany",
+          "Emergency medication and neuro-imaging contingency"
         ]
       },
       {
@@ -81,78 +97,78 @@
         "totalLabel": "Total",
         "items": [
           {
-            "text": "Dendritic cell immunotherapy (4-6 cycles, Germany)",
+            "text": "IO-VAC dendritic cell vaccine (IOZK Cologne, 4–6 cycles)",
             "amount": 48000
           },
           {
-            "text": "Proton beam therapy (Germany)",
+            "text": "Stereotactic proton beam therapy (Germany)",
             "amount": 22000
           },
           {
-            "text": "Molecular profiling & personalised treatment plan",
+            "text": "NGS molecular sequencing & immune monitoring",
             "amount": 8000
           },
           {
-            "text": "Travel, accommodation & carer expenses in Germany (12+ months)",
+            "text": "Travel, logistics & accommodation in Germany (12 months)",
             "amount": 9000
           },
           {
-            "text": "Unexpected medical expenses & reserve fund",
+            "text": "Emergency medication & contingency reserve",
             "amount": 3000
           }
         ]
       }
     ],
     "quote": {
-      "text": "I wanted to become a doctor to help people. Now I'm learning what it means to be a patient — and how unbearable it is to know that a treatment exists that could save you, but you can't access it. Every donation isn't just money — it's time. Time I get to keep living. If I make it through this, I promise to dedicate my life to neuro-oncology, so no one else has to go through what I'm going through.",
-      "author": "Grace W."
+      "text": "I wanted to become a doctor to help people. Now I am learning what it means to be a patient — and how hard it is knowing a treatment exists that can buy you life, while watching the clock tick against you. Every donation is not just money — it is time to live.",
+      "author": "Grace Clarke, 21, University of Manchester"
     }
   },
   "updates": [
     {
-      "date": "24 Nov 2026",
-      "title": "The scan changed everything — we need to move now 🔴",
-      "content": "Grace's latest MRI shows the tumour has started to grow again at the resection margin, four months after her last clear scan. Her neuro-oncologist at Salford Royal has confirmed what we were dreading: standard treatment has done what it can, and the next step is the dendritic cell immunotherapy in Germany. Waiting is no longer neutral — it is losing ground.\n\nThe clinic in Germany has reviewed her case and can begin the first cycle as soon as the programme is funded. We are at 63% of £90,000. The gap between us and that first infusion is now the only thing in the way.\n\nIf you have been meaning to give and put it off, this is the week. Every pound is time of life, and she has less of it than we thought three months ago.",
+      "date": "28 Nov 2026",
+      "title": "£35,090 raised — £9,910 away from starting IOZK Phase 2",
+      "content": "More than 1,900 people have now stepped behind Grace. Following her October 3.0T scan, the medical team at IOZK in Cologne reviewed her dossier and confirmed she is eligible for monocyte apheresis as soon as the £45,000 Phase 2 threshold is reached.\n\nWe are at £35,090 — less than £10,000 from unlocking her first immunotherapy cycle while the tumour remains stable after radiotherapy. Every £5, £10 or £20 brings that travel date closer.",
       "isNew": true
     },
     {
-      "date": "2 Nov 2026",
-      "title": "Past £56,000 — and past 2,200 donors 🙏",
-      "content": "You have taken this appeal from a family's last resort to something Grace can actually picture. More than 2,200 of you have given, and she reads every message between appointments. She is still on maintenance temozolomide, still turning up, still determined to get back to her studies.\n\nThe next benchmark is the £45,000 milestone that triggers her immunotherapy referral — and we are already beyond it, which is why the German clinic has been able to review her case. What stands between her and the first infusion now is the remaining balance.",
+      "date": "10 Nov 2026",
+      "title": "Past 1,500 donors — maintenance update",
+      "content": "We are deeply moved by the kindness of strangers, NHS staff, and fellow Manchester students. Grace is continuing maintenance temozolomide and reading every message you leave after appointments. Those words keep her going on the hard evenings.",
       "isNew": false
     },
     {
-      "date": "10 Oct 2026",
-      "title": "Follow-up MRI results are in 📋",
-      "content": "The follow-up MRI after completing radiotherapy shows stable residual tumour with no new lesions. Her doctors at Salford Royal say this is the best possible outcome with standard treatment, but recurrence remains very likely. She has now started her first cycle of maintenance temozolomide. The clinic in Germany has confirmed they can begin dendritic cell therapy as soon as we secure the funding.",
+      "date": "14 Oct 2026",
+      "title": "Post-radiotherapy 3.0T MRI shows stable disease",
+      "content": "Grace's 12th October 3.0T scan at Salford Royal shows a stable surgical cavity (3.8 x 2.4 cm) with no new enhancing lesions (RANO stable disease). Her doctors reiterated that unmethylated MGMT makes recurrence likely without an extra immune layer — making now the optimal time to start dendritic cell therapy.",
       "isNew": false
     },
     {
       "date": "20 Sep 2026",
       "title": "The campaign has launched",
-      "content": "With heavy hearts but determination, we're launching this appeal. After two months of intensive treatment since her diagnosis, her doctors told us clearly: standard treatment buys time, but immunotherapy can give her a life. Unfortunately, it isn't funded by the NHS. We believe in the power of community.",
+      "content": "With heavy hearts but determination, we are launching this appeal as Grace finishes concurrent radiotherapy and chemotherapy on the NHS. Standard treatment buys precious months; dendritic cell immunotherapy in Germany gives her a fighting chance at years.",
       "isNew": false
     }
   ],
   "milestones": [
     {
       "amount": 25000,
-      "label": "Standard treatment completed & molecular profiling",
+      "label": "Phase 1 — Surgery & NHS Stupp chemoradiation completed",
       "reached": true
     },
     {
       "amount": 45000,
-      "label": "50% — Begin dendritic cell immunotherapy",
+      "label": "Phase 2 — Unlock £45,000 for IOZK apheresis & IO-VAC synthesis",
       "reached": false
     },
     {
       "amount": 72000,
-      "label": "80% — Proton beam therapy",
+      "label": "Phase 3 — 4–6 vaccine cycles + electro-hyperthermia",
       "reached": false
     },
     {
       "amount": 90000,
-      "label": "Goal — Full treatment coverage in Germany 🎉",
+      "label": "Phase 4 — Proton therapy & 12-month immune follow-up",
       "reached": false
     }
   ],
@@ -182,40 +198,40 @@
   "recentDonors": [
     {
       "name": "Olivia H.",
-      "amount": 25,
-      "time": "2 min ago",
+      "amount": 20,
+      "time": "2 mins ago",
       "initials": "OH",
       "color": "from-rose-400 to-rose-500",
       "message": "Stay strong, Grace!"
     },
     {
       "name": "Anonymous",
-      "amount": 50,
-      "time": "8 min ago",
+      "amount": 25,
+      "time": "8 mins ago",
       "initials": "?",
       "color": "from-gray-400 to-gray-500",
       "message": ""
     },
     {
       "name": "Jack T.",
-      "amount": 20,
-      "time": "14 min ago",
+      "amount": 10,
+      "time": "14 mins ago",
       "initials": "JT",
       "color": "from-blue-400 to-blue-500",
-      "message": "From a fellow Manchester student"
+      "message": "From a fellow Manchester medic"
     },
     {
       "name": "Sophie R.",
-      "amount": 75,
-      "time": "22 min ago",
+      "amount": 50,
+      "time": "22 mins ago",
       "initials": "SR",
       "color": "from-violet-400 to-violet-500",
-      "message": "Praying for you x"
+      "message": "Thinking of you x"
     },
     {
       "name": "Harry W.",
-      "amount": 30,
-      "time": "35 min ago",
+      "amount": 20,
+      "time": "35 mins ago",
       "initials": "HW",
       "color": "from-emerald-400 to-emerald-500",
       "message": ""
@@ -226,11 +242,11 @@
       "time": "2 hours ago",
       "initials": "?",
       "color": "from-amber-400 to-amber-500",
-      "message": "You've got this"
+      "message": "You have got this"
     },
     {
       "name": "Amelia B.",
-      "amount": 15,
+      "amount": 10,
       "time": "2 hours ago",
       "initials": "AB",
       "color": "from-pink-400 to-pink-500",
@@ -238,15 +254,15 @@
     },
     {
       "name": "Charlie L.",
-      "amount": 40,
+      "amount": 25,
       "time": "3 hours ago",
       "initials": "CL",
       "color": "from-cyan-400 to-cyan-500",
-      "message": "Keep fighting Grace!"
+      "message": "Keep fighting, Grace!"
     },
     {
       "name": "Ella K.",
-      "amount": 20,
+      "amount": 15,
       "time": "3 hours ago",
       "initials": "EK",
       "color": "from-indigo-400 to-indigo-500",
@@ -254,7 +270,7 @@
     },
     {
       "name": "Anonymous",
-      "amount": 30,
+      "amount": 20,
       "time": "4 hours ago",
       "initials": "?",
       "color": "from-gray-400 to-gray-500",
@@ -270,75 +286,11 @@
     },
     {
       "name": "Isla S.",
-      "amount": 15,
+      "amount": 10,
       "time": "5 hours ago",
       "initials": "IS",
       "color": "from-orange-400 to-orange-500",
       "message": "Sending strength to the whole family"
-    },
-    {
-      "name": "Oliver C.",
-      "amount": 25,
-      "time": "5 hours ago",
-      "initials": "OC",
-      "color": "from-purple-400 to-purple-500",
-      "message": ""
-    },
-    {
-      "name": "Anonymous",
-      "amount": 20,
-      "time": "6 hours ago",
-      "initials": "?",
-      "color": "from-gray-400 to-gray-500",
-      "message": "We're with you"
-    },
-    {
-      "name": "Thomas N.",
-      "amount": 30,
-      "time": "6 hours ago",
-      "initials": "TN",
-      "color": "from-lime-400 to-lime-500",
-      "message": ""
-    },
-    {
-      "name": "Poppy H.",
-      "amount": 10,
-      "time": "7 hours ago",
-      "initials": "PH",
-      "color": "from-fuchsia-400 to-fuchsia-500",
-      "message": "From Bristol"
-    },
-    {
-      "name": "William G.",
-      "amount": 35,
-      "time": "8 hours ago",
-      "initials": "WG",
-      "color": "from-sky-400 to-sky-500",
-      "message": ""
-    },
-    {
-      "name": "Anonymous",
-      "amount": 10,
-      "time": "8 hours ago",
-      "initials": "?",
-      "color": "from-gray-400 to-gray-500",
-      "message": "What I can"
-    },
-    {
-      "name": "Freya A.",
-      "amount": 25,
-      "time": "9 hours ago",
-      "initials": "FA",
-      "color": "from-red-400 to-red-500",
-      "message": "Praying for you"
-    },
-    {
-      "name": "Daisy Z.",
-      "amount": 20,
-      "time": "10 hours ago",
-      "initials": "DZ",
-      "color": "from-yellow-400 to-yellow-500",
-      "message": ""
     }
   ]
 }

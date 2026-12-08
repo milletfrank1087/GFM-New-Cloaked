@@ -339,8 +339,9 @@ async function initCheckout() {
   try {
     var isSanctuaryCheckout = document.querySelector('.sanctuary-card') !== null;
     var isV2Checkout = document.body.dataset.checkoutVersion === 'v2';
-    // Portuguese campaign checkout (views/pages/checkout-donor-pt.ejs): its own palette, type and radius.
-    var isPtCheckout = document.body.dataset.checkoutVersion === 'pt';
+    // PT & UK replica checkouts (checkout-donor-pt.ejs, checkout-donor-uk.ejs) share Albert Sans + palette.
+    var isPtCheckout = document.body.dataset.checkoutVersion === 'pt' || document.body.dataset.checkoutVersion === 'uk';
+    var isPtLang = (document.documentElement.lang || '').toLowerCase().startsWith('pt');
     var checkoutFont = isSanctuaryCheckout ? "'DM Sans', sans-serif"
       : isPtCheckout ? "'Albert Sans', system-ui, sans-serif"
       : isV2Checkout ? "'Plus Jakarta Sans', system-ui, sans-serif"
@@ -448,7 +449,9 @@ async function initCheckout() {
             if (typeof window.__ptSyncReady === 'function') {
               const synced = await window.__ptSyncReady();
               if (!synced) {
-                showError(errorEl, 'Verifique o valor selecionado antes de concluir o pagamento.');
+                showError(errorEl, isPtLang
+                  ? 'Verifique o valor selecionado antes de concluir o pagamento.'
+                  : 'Please check your selected amount before completing payment.');
                 return;
               }
             }
@@ -468,7 +471,9 @@ async function initCheckout() {
             const data = await response.json();
             if (!data.clientSecret) {
               MON.error('create_payment', data.error || 'Express payment setup failed', { code: data.errorCode || response.status });
-              showError(errorEl, data.error || 'Não foi possível iniciar o pagamento rápido.');
+              showError(errorEl, data.error || (isPtLang
+                ? 'Não foi possível iniciar o pagamento rápido.'
+                : 'Could not start express checkout.'));
               return;
             }
             paymentIntentId = data.paymentIntentId || null;
@@ -500,7 +505,9 @@ async function initCheckout() {
             if (piStatus && piStatus !== 'succeeded' && piStatus !== 'processing' && piStatus !== 'requires_capture') {
               clearPendingPi();
               MON.attempt('unapproved', Date.now() - confirmStartedAt, paymentIntentId, { method: selectedMethod, code: piStatus, pi_status: piStatus });
-              showError(errorEl, 'O pagamento não foi concluído. Tente novamente ou use MB WAY / cartão.');
+              showError(errorEl, isPtLang
+                ? 'O pagamento não foi concluído. Tente novamente ou use MB WAY / cartão.'
+                : 'Payment was not completed. Please try again or pay by card.');
               return;
             }
             const confirmResponse = await fetch('/api/confirm-payment', {
@@ -521,7 +528,9 @@ async function initCheckout() {
             }
           } catch (exErr) {
             MON.error('express_confirm', exErr && exErr.message);
-            showError(errorEl, exErr.message || 'Erro no pagamento rápido. Tente MB WAY ou cartão.');
+            showError(errorEl, exErr.message || (isPtLang
+              ? 'Erro no pagamento rápido. Tente MB WAY ou cartão.'
+              : 'Express checkout error. Please try card instead.'));
           }
         });
       } catch (ecErr) {
@@ -722,7 +731,9 @@ async function initCheckout() {
       if (typeof window.__ptSyncReady === 'function') {
         const synced = await window.__ptSyncReady();
         if (!synced) {
-          showError(errorEl, 'Verifique o valor do donativo e tente novamente.');
+          showError(errorEl, isPtLang
+            ? 'Verifique o valor do donativo e tente novamente.'
+            : 'Please check your donation amount and try again.');
           resetSubmitUI(submitBtn, spinnerEl, btnText);
           return;
         }
@@ -902,7 +913,9 @@ async function initCheckout() {
           });
           showError(errorEl, selectedMethod === 'mb_way'
             ? 'O pagamento não foi aprovado na app MB WAY (ou o tempo expirou). Pode tentar novamente ou escolher cartão / Apple Pay.'
-            : 'O pagamento não foi concluído. Verifique os dados ou experimente outro método.');
+            : (isPtLang
+              ? 'O pagamento não foi concluído. Verifique os dados ou experimente outro método.'
+              : 'Payment could not be completed. Please check your details or try another payment method.'));
           resetSubmitUI(submitBtn, spinnerEl, btnText);
           return;
         }
