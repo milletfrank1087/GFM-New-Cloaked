@@ -2,356 +2,284 @@
   "id": "glioblastoma-mia",
   "template": "standalone-v2",
   "language": "en",
-  "title": "Help Mia Fight Her Brain Tumour",
-  "description": "Mia, 21, has been diagnosed with a grade IV glioblastoma (GBM) — the most aggressive malignant brain tumour. She urgently needs dendritic cell immunotherapy in Germany — a treatment that is not covered by Medicare or any public health system.",
+  "currency": "AUD",
+  "beneficiary": "Mia",
+  "title": "Help Mia Access Lifesaving Immunotherapy in Germany",
+  "description": "Mia Campbell, 21, a University of Melbourne medical student diagnosed with grade 4 glioblastoma, urgently needs private dendritic cell immunotherapy at IOZK in Germany — not covered by Medicare.",
   "organizer": {
-    "name": "Rachel Thompson",
-    "initials": "RT",
+    "name": "Claire Campbell",
+    "initials": "CC",
     "location": "Melbourne, Australia",
     "verified": true,
-    "createdDate": "16 Aug 2026"
+    "createdDate": "20 Sep 2026"
   },
   "goal": 150000,
-  "raised": 57840,
-  "donorCount": 1321,
-  "daysLeft": 29,
+  "startDate": "2026-09-20",
+  "raised": 58420,
+  "donorCount": 1184,
+  "daysLeft": 300,
+  "donationPresets": {
+    "AUD": {
+      "amounts": [
+        10,
+        20,
+        30,
+        50,
+        100,
+        250
+      ],
+      "default": 30
+    }
+  },
   "images": [
     {
       "url": "/images/campaigns/glioblastoma-mia/1.jpg",
-      "thumb": "/images/campaigns/glioblastoma-mia/1.jpg",
-      "alt": "Mia in the hospital"
+      "thumb": "/images/campaigns/glioblastoma-mia/gallery/1-thumb.jpg",
+      "alt": "Mia Campbell standing in a hospital corridor leaning on an IV drip stand"
     },
     {
       "url": "/images/campaigns/glioblastoma-mia/2.jpg",
-      "thumb": "/images/campaigns/glioblastoma-mia/2.jpg",
-      "alt": "Medical care"
+      "thumb": "/images/campaigns/glioblastoma-mia/gallery/2.jpg",
+      "alt": "Mia Campbell before diagnosis in her medical student white coat"
     },
     {
       "url": "/images/campaigns/glioblastoma-mia/3.jpg",
-      "thumb": "/images/campaigns/glioblastoma-mia/3.jpg",
-      "alt": "Treatment"
+      "thumb": "/images/campaigns/glioblastoma-mia/gallery/3.jpg",
+      "alt": "Mia Campbell overnight in neuro-critical care beside the heart monitor"
     },
     {
       "url": "/images/campaigns/glioblastoma-mia/4.jpg",
-      "thumb": "/images/campaigns/glioblastoma-mia/4.jpg",
-      "alt": "Family support"
+      "thumb": "/images/campaigns/glioblastoma-mia/gallery/4.jpg",
+      "alt": "Mia Campbell at the kitchen table sorting her daily medication during recovery"
     }
   ],
   "story": {
-    "intro": "Mia is a 21-year-old medical student at Monash University who was diagnosed with Glioblastoma Multiforme (GBM), WHO grade IV — the most aggressive malignant brain tumour. Standard treatment (surgery, radiotherapy, temozolomide) offers a median survival of just 14-16 months. The only therapy that could significantly extend her survival — dendritic cell immunotherapy — is available only at specialised centres in Germany and is not covered by Medicare or any public health system.",
+    "intro": "Mia Campbell, 21, a University of Melbourne medical student diagnosed with grade 4 glioblastoma, urgently needs private dendritic cell immunotherapy at IOZK in Germany — not covered by Medicare.",
     "sections": [
       {
-        "title": "The Diagnosis",
+        "title": "Treatment pathway & milestones",
         "icon": "diagnosis",
-        "content": "It all started in October 2025, when Mia began experiencing persistent morning headaches accompanied by nausea and blurred vision in her left eye. On 20th October, after a seizure during a lecture at the Monash University medical school, she was rushed to the neurosurgery unit at The Alfred hospital.\n\nThe MRI revealed a 4.2 cm mass in her right frontal lobe with characteristic ring enhancement and perilesional oedema. Stereotactic biopsy and molecular analysis confirmed the diagnosis: Glioblastoma Multiforme, IDH-wildtype, WHO grade IV, with unmethylated MGMT promoter — the most unfavourable molecular subtype, meaning reduced response to chemotherapy."
+        "content": "In a single afternoon, everything changed.\n\nMia is 21 and a medical student at <strong>University of Melbourne Medical School</strong>, training to specialise in neuro-oncology. On 20th December 2025, after suffering a sudden seizure during a lecture, she was rushed to <strong>Royal Melbourne Hospital</strong>.\n\nAn urgent 3.0T cranial MRI revealed a <strong>4.2 cm lesion in her right frontal lobe</strong> with ring enhancement and perilesional oedema. Stereotactic biopsy and molecular testing confirmed the devastating diagnosis: <strong>Glioblastoma Multiforme (GBM), IDH-wildtype, WHO grade 4</strong>, with an <strong>unmethylated MGMT promoter (6.8%)</strong>.\n\nOn 10th January 2026, neurosurgeons at Royal Melbourne Hospital carried out a maximum safe craniotomy (leaving a 3.8 × 2.4 cm resection cavity) because complete removal threatened functional speech pathways. Mia went on to complete the Medicare Stupp protocol: 60 Gy of radiotherapy over 30 sessions alongside daily temozolomide, followed by maintenance chemotherapy cycles. Because her MGMT promoter is unmethylated, standard chemotherapy offers a median survival of just 12 to 15 months — so her family turned to Germany’s specialist immunotherapy centre, IOZK in Cologne."
       },
       {
-        "title": "Standard Treatment and Its Limits",
-        "icon": "treatment",
-        "content": "Mia underwent partial surgical resection (subtotal resection) on 15th November 2025 at The Alfred — complete removal was not possible due to the tumour's proximity to functional speech areas. She then followed the Stupp protocol: concurrent radiotherapy (30 sessions over 6 weeks) with daily temozolomide, followed by maintenance cycles of temozolomide.\n\nHer doctors were honest: with unmethylated MGMT, response to temozolomide is expected to be limited. Median survival with standard treatment is 12-15 months. The follow-up MRI in September 2026 showed residual tumour stable in size, but her doctors warned that recurrence is almost certain."
-      },
-      {
-        "title": "The Hope: Dendritic Cell Immunotherapy",
-        "icon": "hope",
-        "content": "After extensive research, Mia's family identified a specialised dendritic cell immunotherapy programme at a certified oncology centre in Germany. A recent clinical study (Human Vaccines & Immunotherapeutics, 2025) demonstrated a 68% increase in median overall survival for glioblastoma patients who received dendritic cell vaccines.\n\nThe therapy works as follows: cells are harvested from Mia's blood, converted into dendritic cells in the laboratory, 'trained' with antigens from her own tumour, and reinfused to activate her immune system against the cancer. 4-6 cycles are required over 12 months.\n\nThis therapy is NOT covered by Medicare and has not been approved by the TGA. It is classified as 'innovative therapy' and is available only on a private-pay basis at specialised centres in Germany."
-      },
-      {
-        "title": "Why We Need Your Help",
+        "title": "Covered by Medicare vs. what needs funding",
         "icon": "help",
-        "content": "We want to be completely transparent. Mia's standard treatment — surgery, radiotherapy and chemotherapy — was provided free of charge by Medicare and the public hospital system at The Alfred. That is covered. What is NOT covered by Medicare, or by any public health system, is dendritic cell immunotherapy in Germany — a treatment that clinical studies show can increase survival by 68%. We need $150,000 to give Mia a real chance at life beyond the 14-month standard prognosis.",
-        "coveredLabel": "Covered by Medicare",
+        "content": "In Australia, autologous dendritic cell vaccines and personalised IO-VAC regimens are not funded under Medicare for adult glioblastoma. In Germany, personalised cellular immunotherapies are authorised under Section 13 of the German Medicinal Products Act (§13 AMG).",
+        "coveredLabel": "Funded by Medicare",
         "coveredItems": [
-          "Initial diagnosis — MRI and brain biopsy (The Alfred, Medicare)",
-          "Surgical tumour resection (The Alfred, Medicare)",
-          "Radiotherapy — 30 sessions (Medicare)",
-          "Temozolomide chemotherapy (Medicare)"
+          "Urgent 3.0T cranial MRI & stereotactic biopsy",
+          "Maximum safe craniotomy (Royal Melbourne Hospital)",
+          "60 Gy IMRT radiotherapy over 30 fractions",
+          "Concomitant & maintenance temozolomide"
         ],
-        "notCoveredLabel": "Not covered by Medicare",
+        "notCoveredLabel": "Not Medicare-funded (A$150,000)",
         "notCoveredItems": [
-          "Dendritic cell immunotherapy — 4-6 cycles in Germany",
-          "Proton beam therapy — minimises damage to healthy brain tissue",
-          "Tumour Treating Fields (Optune) — not routinely covered by Medicare",
-          "Next-generation molecular profiling for personalised treatment",
-          "Travel, accommodation & carer support in Germany for 12+ months"
+          "Autologous dendritic cell vaccine (IO-VAC®)",
+          "Modulated electro-hyperthermia (mEHT)",
+          "Stereotactic proton beam therapy",
+          "12 months German travel & immune monitoring"
         ]
       },
       {
-        "title": "Cost Breakdown",
+        "title": "Itemised appeal budget: A$150,000",
         "icon": "cost",
-        "totalLabel": "Total",
+        "totalLabel": "Total appeal goal",
         "items": [
           {
-            "text": "Dendritic cell immunotherapy (4-6 cycles, Germany)",
+            "text": "IO-VAC dendritic cell vaccine (IOZK Cologne)",
             "amount": 80000
           },
           {
-            "text": "Proton beam therapy (Germany)",
-            "amount": 36500
+            "text": "Stereotactic proton beam therapy (Germany)",
+            "amount": 36000
           },
           {
-            "text": "Molecular profiling & personalised treatment plan",
-            "amount": 13500
+            "text": "NGS molecular sequencing & immune monitoring",
+            "amount": 14000
           },
           {
-            "text": "Travel, accommodation & carer expenses in Germany (12+ months)",
+            "text": "Travel, logistics & accommodation (12 months)",
             "amount": 15000
           },
           {
-            "text": "Unexpected medical expenses & reserve fund",
+            "text": "Emergency medication & contingency",
             "amount": 5000
           }
         ]
       }
     ],
     "quote": {
-      "text": "I wanted to become a doctor to help people. Now I'm learning what it means to be a patient — and how unbearable it is to know that a treatment exists that could save you, but you can't access it. Every donation isn't just money — it's time. Time I get to keep living. If I make it through this, I promise to dedicate my life to neuro-oncology, so no one else has to go through what I'm going through.",
-      "author": "Mia T."
+      "text": "“I wanted to become a doctor to help people. Now I’m learning what it means to be a patient — and how hard it is knowing a treatment exists that can buy you life, while watching the clock tick against you. Every donation isn’t just money — it’s time to live.”",
+      "author": "Mia Campbell, 21, University of Melbourne Medical School"
     }
   },
   "updates": [
     {
-      "date": "20 Sep 2026",
-      "title": "Follow-up MRI results are in 📋",
-      "content": "The follow-up MRI after completing radiotherapy shows stable residual tumour with no new lesions. Her doctors at The Alfred say this is the best possible outcome with standard treatment, but recurrence remains very likely. The clinic in Germany has confirmed they can begin dendritic cell therapy in November, if we secure the funding.",
+      "date": "28 Nov 2026",
+      "title": "A$58,420 raised — A$16,580 away from starting IOZK Phase 2",
+      "content": "More than 1,100 supporters have now stepped behind Mia. Following her October 3.0T scan, the medical team at IOZK in Cologne reviewed her dossier and confirmed she is eligible for monocyte apheresis as soon as the A$75,000 Phase 2 threshold is reached — before any regrowth begins. Even A$10, A$20 or A$30 brings that travel date closer.",
       "isNew": true
     },
     {
-      "date": "10 Sep 2026",
-      "title": "We've passed 1,000 donors! 🙏",
-      "content": "Your support has been overwhelming — more than 1,000 people have given. Mia has finished her maintenance temozolomide cycles and is feeling strong. She reads every single one of your messages and says you give her the strength to keep fighting. Every dollar brings us closer to Germany.",
+      "date": "10 Nov 2026",
+      "title": "Past 900 donors — maintenance update",
+      "content": "We are deeply moved by the kindness of strangers, Medicare hospital staff, and fellow Melbourne students. Mia is continuing maintenance temozolomide and reads every message you leave between hospital visits — they keep her spirits up on the hardest evenings.",
       "isNew": false
     },
     {
-      "date": "27 Aug 2026",
-      "title": "Treatment update",
-      "content": "Mia has completed concurrent chemoradiation at The Alfred. She has been dealing with fatigue and nausea, but her mental strength is incredible. Her neuro-oncologist explained that with unmethylated MGMT, temozolomide alone isn't enough — which is why immunotherapy is critical.",
+      "date": "14 Oct 2026",
+      "title": "Post-radiotherapy 3.0T MRI shows stable residual disease",
+      "content": "Mia’s 12th October 3.0T MRI at Royal Melbourne Hospital showed a stable 3.8 × 2.4 cm surgical cavity with no new enhancing lesions (RANO stable disease). Her oncology consultants were honest that with unmethylated MGMT, recurrence remains likely on chemo alone — making now the optimal window for dendritic cell immunotherapy.",
       "isNew": false
     },
     {
-      "date": "16 Aug 2026",
+      "date": "20 Sep 2026",
       "title": "The campaign has launched",
-      "content": "With heavy hearts but determination, we're launching this appeal. After months of intensive treatment in the public system, her doctors told us clearly: standard treatment buys time, but immunotherapy can give her a life. Unfortunately, it isn't covered by Medicare. We believe in the power of community.",
+      "content": "With heavy hearts but determination, we are launching this appeal as Mia completes concurrent chemoradiation under Medicare. Standard care buys precious months, but personalised immunotherapy in Germany gives her a real fighting chance. Thank you for standing beside us.",
       "isNew": false
     }
   ],
   "milestones": [
     {
       "amount": 42000,
-      "label": "Standard treatment completed & molecular profiling",
+      "label": "Phase 1 — Craniotomy & Medicare Stupp chemoradiation (completed)",
       "reached": true
     },
     {
       "amount": 75000,
-      "label": "50% — Begin dendritic cell immunotherapy",
+      "label": "Phase 2 — Monocyte apheresis & IO-VAC vaccine synthesis (active target)",
       "reached": false
     },
     {
       "amount": 120000,
-      "label": "80% — Proton beam therapy",
+      "label": "Phase 3 — Vaccine inoculations & modulated electro-hyperthermia",
       "reached": false
     },
     {
       "amount": 150000,
-      "label": "Goal — Full treatment coverage in Germany 🎉",
+      "label": "Phase 4 — Proton beam therapy & 12-month monitoring",
       "reached": false
     }
   ],
   "topDonors": [
     {
-      "name": "Monash Medical Students' Society",
+      "name": "Melbourne Med Students Society",
       "amount": 1500,
       "initials": "MM",
       "color": "from-amber-400 to-amber-500",
       "rank": 1
     },
     {
-      "name": "The Thompson Family",
-      "amount": 950,
-      "initials": "TT",
+      "name": "The Campbell Family",
+      "amount": 1000,
+      "initials": "CF",
       "color": "from-gray-400 to-gray-500",
       "rank": 2
     },
     {
-      "name": "St Kilda Community Group",
-      "amount": 700,
-      "initials": "SK",
+      "name": "Anonymous",
+      "amount": 600,
+      "initials": "?",
       "color": "from-orange-400 to-orange-500",
       "rank": 3
     }
   ],
   "recentDonors": [
     {
-      "name": "Jessica W.",
-      "amount": 25,
-      "time": "2 min ago",
-      "initials": "JW",
+      "name": "Charlotte M.",
+      "amount": 30,
+      "time": "2 mins ago",
+      "initials": "CM",
       "color": "from-rose-400 to-rose-500",
       "message": "Stay strong, Mia!"
     },
     {
-      "name": "Ben S.",
+      "name": "Anonymous",
       "amount": 50,
-      "time": "8 min ago",
-      "initials": "BS",
+      "time": "9 mins ago",
+      "initials": "?",
       "color": "from-gray-400 to-gray-500",
       "message": ""
     },
     {
-      "name": "Anonymous",
+      "name": "Liam T.",
       "amount": 20,
-      "time": "14 min ago",
-      "initials": "AN",
+      "time": "16 mins ago",
+      "initials": "LT",
       "color": "from-blue-400 to-blue-500",
-      "message": "From a fellow Melbourne student"
+      "message": "From a fellow Melbourne medic"
     },
     {
-      "name": "Sarah K.",
-      "amount": 75,
-      "time": "22 min ago",
-      "initials": "SK",
+      "name": "Chloe R.",
+      "amount": 100,
+      "time": "28 mins ago",
+      "initials": "CR",
       "color": "from-violet-400 to-violet-500",
-      "message": "Praying for you x"
+      "message": "Sending strength from Sydney"
     },
     {
-      "name": "Matt H.",
+      "name": "Noah B.",
       "amount": 30,
-      "time": "35 min ago",
-      "initials": "MH",
+      "time": "41 mins ago",
+      "initials": "NB",
       "color": "from-emerald-400 to-emerald-500",
       "message": ""
     },
     {
       "name": "Anonymous",
-      "amount": 100,
-      "time": "2 hours ago",
-      "initials": "AN",
+      "amount": 250,
+      "time": "1 hour ago",
+      "initials": "?",
       "color": "from-amber-400 to-amber-500",
-      "message": "You've got this"
+      "message": "Keep fighting Mia"
     },
     {
-      "name": "Chloe B.",
-      "amount": 15,
+      "name": "Ruby K.",
+      "amount": 25,
       "time": "2 hours ago",
-      "initials": "CB",
-      "color": "from-pink-400 to-pink-500",
-      "message": ""
+      "initials": "RK",
+      "color": "from-rose-400 to-rose-500",
+      "message": "Thinking of you and Claire"
     },
     {
-      "name": "Josh M.",
-      "amount": 40,
+      "name": "Jack W.",
+      "amount": 50,
       "time": "3 hours ago",
-      "initials": "JM",
-      "color": "from-cyan-400 to-cyan-500",
-      "message": "Keep fighting Mia!"
-    },
-    {
-      "name": "Anonymous",
-      "amount": 20,
-      "time": "3 hours ago",
-      "initials": "AN",
-      "color": "from-indigo-400 to-indigo-500",
-      "message": "From Sydney with love"
-    },
-    {
-      "name": "Emma L.",
-      "amount": 30,
-      "time": "4 hours ago",
-      "initials": "EL",
+      "initials": "JW",
       "color": "from-gray-400 to-gray-500",
-      "message": ""
+      "message": "All the best from Brisbane"
     },
     {
-      "name": "Liam P.",
+      "name": "Willow S.",
+      "amount": 30,
+      "time": "3 hours ago",
+      "initials": "WS",
+      "color": "from-blue-400 to-blue-500",
+      "message": "Sending love from Perth"
+    },
+    {
+      "name": "Lachlan P.",
       "amount": 50,
       "time": "4 hours ago",
       "initials": "LP",
-      "color": "from-teal-400 to-teal-500",
+      "color": "from-violet-400 to-violet-500",
       "message": ""
     },
     {
-      "name": "Anonymous",
-      "amount": 15,
-      "time": "5 hours ago",
-      "initials": "AN",
-      "color": "from-orange-400 to-orange-500",
-      "message": "Sending strength to the whole family"
-    },
-    {
-      "name": "Hannah R.",
-      "amount": 25,
-      "time": "5 hours ago",
-      "initials": "HR",
-      "color": "from-purple-400 to-purple-500",
-      "message": ""
-    },
-    {
-      "name": "Tom C.",
+      "name": "Matilda H.",
       "amount": 20,
-      "time": "6 hours ago",
-      "initials": "TC",
-      "color": "from-gray-400 to-gray-500",
-      "message": "We're with you"
+      "time": "5 hours ago",
+      "initials": "MH",
+      "color": "from-emerald-400 to-emerald-500",
+      "message": "Behind you all the way"
     },
     {
-      "name": "Anonymous",
+      "name": "Oliver D.",
       "amount": 30,
-      "time": "6 hours ago",
-      "initials": "AN",
-      "color": "from-lime-400 to-lime-500",
-      "message": ""
-    },
-    {
-      "name": "Kate D.",
-      "amount": 10,
-      "time": "7 hours ago",
-      "initials": "KD",
-      "color": "from-fuchsia-400 to-fuchsia-500",
-      "message": "From Brisbane"
-    },
-    {
-      "name": "Sam N.",
-      "amount": 35,
-      "time": "8 hours ago",
-      "initials": "SN",
-      "color": "from-sky-400 to-sky-500",
-      "message": ""
-    },
-    {
-      "name": "Anonymous",
-      "amount": 10,
-      "time": "8 hours ago",
-      "initials": "AN",
-      "color": "from-gray-400 to-gray-500",
-      "message": "What I can"
-    },
-    {
-      "name": "Lucy F.",
-      "amount": 25,
-      "time": "9 hours ago",
-      "initials": "LF",
-      "color": "from-red-400 to-red-500",
-      "message": "Praying for you"
-    },
-    {
-      "name": "Daniel O.",
-      "amount": 20,
-      "time": "10 hours ago",
-      "initials": "DO",
-      "color": "from-yellow-400 to-yellow-500",
+      "time": "5 hours ago",
+      "initials": "OD",
+      "color": "from-amber-400 to-amber-500",
       "message": ""
     }
-  ],
-  "donationPresets": {
-    "AUD": {
-      "amounts": [
-        15,
-        30,
-        50,
-        75,
-        150,
-        400
-      ],
-      "default": 50
-    }
-  }
+  ]
 }

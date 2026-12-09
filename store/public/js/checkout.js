@@ -339,8 +339,8 @@ async function initCheckout() {
   try {
     var isSanctuaryCheckout = document.querySelector('.sanctuary-card') !== null;
     var isV2Checkout = document.body.dataset.checkoutVersion === 'v2';
-    // PT & UK replica checkouts (checkout-donor-pt.ejs, checkout-donor-uk.ejs) share Albert Sans + palette.
-    var isPtCheckout = document.body.dataset.checkoutVersion === 'pt' || document.body.dataset.checkoutVersion === 'uk';
+    // PT, UK, and international replica checkouts share Albert Sans + palette.
+    var isPtCheckout = document.body.dataset.checkoutVersion === 'pt' || document.body.dataset.checkoutVersion === 'uk' || document.body.dataset.checkoutVersion === 'replica';
     var isPtLang = (document.documentElement.lang || '').toLowerCase().startsWith('pt');
     var checkoutFont = isSanctuaryCheckout ? "'DM Sans', sans-serif"
       : isPtCheckout ? "'Albert Sans', system-ui, sans-serif"

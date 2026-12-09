@@ -40,6 +40,7 @@ const ALLOWLIST = [
   /^lib[\\/]email\.js$/,
   /^lib[\\/]stripe-errors\.js$/,
   /^lib[\\/]campaign-routing\.js$/,
+  /^lib[\\/]replica-checkouts\.js$/,
   /^routes[\\/]stripe\.js$/,
   /^routes[\\/]paypal\.js$/,
   /^routes[\\/]token\.js$/,
@@ -49,6 +50,7 @@ const ALLOWLIST = [
   /^views[\\/]pages[\\/]checkout-donor-v2\.ejs$/,
   /^views[\\/]pages[\\/]checkout-donor-pt\.ejs$/,
   /^views[\\/]pages[\\/]checkout-donor-uk\.ejs$/,
+  /^views[\\/]pages[\\/]checkout-donor-replica\.ejs$/,
 ];
 
 function shouldSkipDir(name) {

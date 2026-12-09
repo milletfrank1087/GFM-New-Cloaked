@@ -222,6 +222,15 @@ app.use((req, res, next) => {
 app.use(express.json());
 app.use(cookieParser());
 
+// Prevent search-engine indexing across all campaign subdomains so cross-country appeals are never indexed.
+app.use((req, res, next) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  next();
+});
+app.get('/robots.txt', (_req, res) => {
+  res.type('text/plain').send('User-agent: *\nDisallow: /\n');
+});
+
 app.use((req, res, next) => {
   if (!req.cookies._fbp) {
     const fbp = generateFBP();

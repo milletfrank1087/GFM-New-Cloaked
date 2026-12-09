@@ -164,6 +164,8 @@ module.exports = function createPagesRouter(ctx) {
   const STANDALONE_CAMPAIGN_MAP = {
     'glioblastoma-grace': 'grace.html',
     'glioblastoma-mariana': 'mariana.html',
+    'glioblastoma-ciara': 'ciara.html',
+    'glioblastoma-hannah': 'hannah.html',
     'glioblastoma-serafina': 'serafina.html',
     'glioblastoma-lucia': 'lucia.html',
     'glioblastoma-olivia': 'olivia.html',

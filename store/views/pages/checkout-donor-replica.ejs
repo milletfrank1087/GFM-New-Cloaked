@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<%
+  const RC = replicaCfg;
+  const U = RC.ui;
+  const L = Object.assign({}, locale, {
+    pageTitle: U.pageTitle,
+    title: U.pageTitle,
+    pay: U.pay,
+    processing: U.processing,
+    email: U.emailLabel,
+    terms: U.terms,
+    privacy: U.privacy,
+    paymentMethod: U.paymentMethod,
+    fullName: U.nameLabel,
+    consent: U.consentPrefix,
+    loading: U.loading,
+    emailError: U.errEmail,
+    perMonth: U.perMonth,
+    monthlyNote: U.monthlyNote,
+    stripeLocale: RC.stripeLocale
+  });
+  const who = RC.who;
+  const campTitle = (campaignDisplay && campaignDisplay.title) || RC.campTitle;
+  const raisedNum = (campaignDisplay && campaignDisplay.raised) || RC.raised;
+  const goalNum = (campaignDisplay && campaignDisplay.goal) || RC.goal;
+  const ringPct = goalNum > 0 ? Math.ceil(raisedNum / goalNum * 100) : 0;
+-%>
+<html lang="<%= RC.htmlLang %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= U.pageTitle %> · <%= campTitle %></title>
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23274A34'/%3E%3Cpath d='M16 25V12M16 18C6 18 6 7 6 7s10 0 10 11ZM16 14C16 6 26 6 26 6s0 8-10 8Z' fill='none' stroke='%23CCF88E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="/fonts/albert-sans-700.woff2" as="font" type="font/woff2" crossorigin>
+  <% if (paymentProcessor === 'stripe') { %>
+  <script src="https://js.stripe.com/v3/"></script>
+  <% } %>
+  <% if (metaPixelId) { %>
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    (function(){
+      var __am = {};
+      <% if (donorExternalId) { %>__am.external_id = '<%= donorExternalId %>';<% } %>
+      <% if (donorCountryCode) { %>__am.country = '<%= donorCountryCode.toLowerCase() %>';<% } %>
+      <% if (donorEmail) { %>__am.em = '<%= donorEmail.toLowerCase().trim() %>';<% } %>
+      if (Object.keys(__am).length > 0) { fbq('init', '<%= metaPixelId %>', __am); }
+      else { fbq('init', '<%= metaPixelId %>'); }
+    })();
+  </script>
+  <% } %>
+  <% if (typeof tiktokPixelId !== 'undefined' && tiktokPixelId) { %>
+  <script>
+    !function (w, d, t) {
+      w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];
+      ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];
+      ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};
+      for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);
+      ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};
+      ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";
+      ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=i,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};
+      var o=document.createElement("script");o.type="text/javascript",o.async=!0,o.src=i+"?sdkid="+e+"&lib="+t;
+      var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};
+      ttq.load('<%= tiktokPixelId %>');
+    }(window, document,'ttq');
+  </script>
+  <% } %>
+  <style>
+    @font-face{font-family:"Albert Sans";src:url(/fonts/albert-sans-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+    @font-face{font-family:"Albert Sans";src:url(/fonts/albert-sans-500.woff2) format("woff2");font-weight:500 600;font-style:normal;font-display:swap}
+    @font-face{font-family:"Albert Sans";src:url(/fonts/albert-sans-700.woff2) format("woff2");font-weight:700 900;font-style:normal;font-display:swap}
+    :root{
+      --text:#232323;--muted:#6f6f6f;--lime:#ccf88e;--lime-hover:#e9fcce;--forest:#274a34;--forest-hover:#2d6339;--deep:#0b291a;
+      --line:#f5f5f5;--card-line:#d8d8d8;--field-line:#b7b7b6;--chip:#e9e9e9;--chip-text:#424242;--teal:#a7e3e3;--teal-text:#1c456b;
+      --green:#4a9d44;--ctl:#8d8c8b;--error:#b3261e;--focus:#1c456b;
+      --font:"Albert Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--pill:9999px;
+      --forest-700:#274a34;--forest-900:#0b291a;--forest-100:#eef7dc;--surface:#ffffff;--surface-sunk:#f5f5f5;
+      --border:#d8d8d8;--border-strong:#b7b7b6;--accent:#ccf88e;--accent-soft:#eef7dc;--danger:#b3261e;--danger-soft:#fdecea;--success:#2f6b45;
+      --kb:0px;
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    body{margin:0;padding-bottom:92px;font:400 16px/24px var(--font);color:var(--text);background:#fff;-webkit-font-smoothing:antialiased}
+    img,svg{display:block;max-width:100%}
+    h1,h2,h3,p,ul,dl,dd,fieldset{margin:0;padding:0}
+    ul{list-style:none}
+    button,input,select{font:inherit;color:inherit}
+    button{cursor:pointer}
+    a{color:inherit}
+    :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+    [hidden],.hidden{display:none!important}
+    .sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .icon{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .icon--sm{width:16px;height:16px}
+    .animate-spin{animation:rot 1s linear infinite}
+    @keyframes rot{to{transform:rotate(360deg)}}
+    .opacity-25{opacity:.25}.opacity-75{opacity:.75}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:0;border-radius:var(--pill);font:700 16px/20px var(--font);text-decoration:none;text-align:center;cursor:pointer}
+    .btn--lime{background:var(--lime);color:var(--forest)}
+    .btn--lime:hover{background:var(--lime-hover)}
+    .btn--forest,.btn--primary{background:var(--forest);color:var(--lime)}
+    .btn--forest:hover,.btn--primary:hover{background:var(--forest-hover)}
+    .btn--outline{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--field-line)}
+    .btn--block{display:flex;width:100%}
+    .btn--primary:disabled{opacity:.45;cursor:not-allowed}
+    .textbtn{background:none;border:0;padding:0;color:var(--text);font:400 16px/24px var(--font);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+    .iconbtn{width:40px;height:40px;display:inline-grid;place-items:center;border:0;border-radius:var(--pill);background:none;color:var(--text);cursor:pointer;text-decoration:none}
+    .iconbtn:hover{background:var(--line)}
+    .brand{display:inline-flex;align-items:center;gap:6px;color:var(--forest);font:800 22px/1 var(--font);letter-spacing:-.03em;text-decoration:none;white-space:nowrap}
+    .brand svg{width:26px;height:26px;color:var(--green)}
+    .brand b{font-weight:800;color:var(--green)}
+    .ring{position:relative;width:64px;height:64px;flex:none}
+    .ring svg{display:block;width:100%;height:100%}
+    .ring__track{fill:none;stroke:rgba(35,35,35,.05)}
+    .tk{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:4px;max-width:100%;white-space:nowrap;opacity:0;transform:translateY(10px)}
+    .tk__t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+    .tk .icon{width:16px;height:16px;stroke-width:2.2}
+    .toast{position:fixed;left:50%;bottom:24px;z-index:100;max-width:calc(100% - 32px);padding:12px 20px;border-radius:12px;background:#232323;color:#fff;font:400 14px/20px var(--font);transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+    .toast.is-on{opacity:1;transform:translate(-50%,0)}
+    .co-hdr{position:relative;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 24px 0 16px;background:#fff}
+    .co-hdr__brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+    .co-hdr__backtxt{display:none}
+    .co-card{padding:16px 16px 28px;background:#fff}
+    .co-summary{text-align:center}
+    .co-summary .ring{display:none}
+    .co-title{margin:0}
+    .co-title__lead{display:block;font:700 14px/20px var(--font);color:var(--muted)}
+    .co-title__name{display:block;padding-top:2px;font:700 22px/1.2 var(--font);letter-spacing:-.01em}
+    .co-label{margin:0;font:700 15px/22px var(--font)}
+    fieldset{padding:0;border:0;min-width:0}
+    legend{padding:0}
+    .amount{margin-top:16px}
+    .amount .co-label{margin-bottom:10px}
+    .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .tile{position:relative;width:100%;height:46px;padding:0;border:0;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 1px var(--field-line);color:var(--text);font:700 15px/20px var(--font);transition:background-color .15s ease,box-shadow .15s ease,color .15s ease;-webkit-tap-highlight-color:transparent;cursor:pointer}
+    .tile:hover{background:var(--line)}
+    .tile[aria-pressed="true"]{background:var(--forest);color:var(--lime)}
+    .amount-field{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 12px;border:1px solid var(--field-line);border-radius:12px;background:#fff;transition:box-shadow .15s ease,border-color .15s ease}
+    .amount-field:focus-within{border-color:var(--forest);box-shadow:0 0 0 1px var(--forest)}
+    .amount-field.has-err{border-color:var(--error);box-shadow:0 0 0 1px var(--error)}
+    .amount-field__cur{display:flex;align-items:baseline;gap:4px;flex:none}
+    .amount-field__sym{font:700 20px/1.2 var(--font)}
+    .amount-field__code{font:700 12px/1 var(--font);text-transform:uppercase;color:var(--muted)}
+    .amount-field input{flex:1;min-width:0;height:38px;padding:0;border:0;outline:0;background:transparent;text-align:right;font:700 26px/1.2 var(--font);letter-spacing:-.02em;color:var(--text)}
+    .field-err,.form-err{margin-top:6px;font:400 14px/20px var(--font);color:var(--error)}
+    .field-err[hidden],.form-err[hidden]{display:none}
+    .form-err{margin:16px 0 0;padding:12px 16px;border-radius:12px;background:#fdecea}
+    .co-ticker{display:flex;align-items:center;gap:16px;margin-top:12px;min-height:32px}
+    .co-ticker[hidden]{display:none}
+    .co-ticker__text{position:relative;flex:1;height:20px;font:400 14px/20px var(--font)}
+    .co-ticker__x{width:29px;height:32px}
+    .tip{margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--line)}
+    .tip__head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .tip__pctpill{padding:2px 8px;border-radius:var(--pill);background:#fff;border:1px solid var(--border);font:700 13px/18px var(--font);color:var(--forest);font-variant-numeric:tabular-nums}
+    .tip__copy{margin-top:4px;font:400 13px/18px var(--font);color:var(--muted)}
+    .tip__slider{--p:.333;position:relative;height:52px;margin-top:4px}
+    .tip__tooltip{position:absolute;top:0;left:calc(16px + var(--p)*(100% - 30px));transform:translateX(-75%);min-width:48px;height:28px;padding:3px 6px;border-radius:4px;background:#fff;box-shadow:0 2px 6px rgba(35,35,35,.1);text-align:center;font:700 14px/22px var(--font);white-space:nowrap}
+    .tip__track{position:absolute;left:0;right:0;top:38px;height:4px;border-radius:4px;background:var(--chip);overflow:hidden}
+    .tip__fill{position:absolute;left:0;top:0;bottom:0;width:calc(100%*var(--p));background:var(--green);transition:background-color .2s ease}
+    .tip__seg{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/30 - 1px),#fff calc(100%/30 - 1px),#fff calc(100%/30))}
+    .tip__slider.is-idle .tip__fill{background:var(--card-line)}
+    .tip__slider input[type="range"]{position:absolute;left:0;right:0;top:30px;width:100%;height:20px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+    .tip__slider input[type="range"]::-webkit-slider-runnable-track{height:20px;background:transparent}
+    .tip__slider input[type="range"]::-moz-range-track{height:20px;background:transparent}
+    .tip__slider input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border:0;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(74,157,68,.22)}
+    .tip__slider input[type="range"]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(74,157,68,.22)}
+    .tip__slider.is-idle input[type="range"]::-webkit-slider-thumb{background:#b8b8b8;box-shadow:none}
+    .tip__slider.is-idle input[type="range"]::-moz-range-thumb{background:#b8b8b8;box-shadow:none}
+    .tip__slider input[type="range"]:focus-visible{outline:none}
+    .tip__slider input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--focus)}
+    .tip__custom{margin-top:10px}
+    .tip__linkrow{display:flex;justify-content:center;margin-top:6px}
+    .tip__link{font-size:13px;line-height:18px}
+    .express-wrap{margin-top:18px}
+    .express-wrap[hidden]{display:none!important}
+    .express-label{margin-bottom:8px;font:700 14px/20px var(--font);color:var(--text)}
+    .express-sep{display:flex;align-items:center;gap:10px;margin:16px 0 4px;font:400 13px/18px var(--font);color:var(--muted)}
+    .express-sep::before,.express-sep::after{content:"";flex:1;height:1px;background:var(--card-line)}
+    .f{position:relative;height:52px;margin-top:10px;border:1px solid var(--field-line);border-radius:12px;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+    .f:focus-within{border-color:var(--forest);box-shadow:0 0 0 1px var(--forest)}
+    .f.is-valid{border-color:var(--green)}
+    .f.has-err{border-color:var(--error);box-shadow:0 0 0 1px var(--error)}
+    .f input,.f select{position:absolute;inset:0;width:100%;height:100%;padding:20px 14px 4px;border:0;border-radius:12px;outline:0;background:transparent;font:400 16px/24px var(--font);color:var(--text)}
+    .f label{position:absolute;left:14px;top:14px;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 15px/22px var(--font);color:var(--muted);pointer-events:none;transform-origin:left top;transition:transform .15s ease,top .15s ease}
+    .f input:focus + label,.f input:not(:placeholder-shown) + label{top:5px;transform:scale(.75)}
+    .f__hint{margin:4px 0 0 2px;font:400 12px/16px var(--font);color:var(--muted)}
+    .f--prefix input{padding-left:44px}
+    .f--prefix label{left:44px}
+    .f__prefix{position:absolute;left:14px;top:22px;z-index:1;font:400 15px/24px var(--font)}
+    input[type="checkbox"],input[type="radio"]{-webkit-appearance:none;appearance:none;flex:none;width:20px;height:20px;margin:0;background:#fff;cursor:pointer}
+    input[type="checkbox"]{border:2px solid var(--ctl);border-radius:4px;display:inline-grid;place-content:center}
+    input[type="checkbox"]:checked{background:var(--green);border-color:var(--green)}
+    input[type="checkbox"]:checked::after{content:"";width:10px;height:5px;margin-top:-2px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg)}
+    input[type="checkbox"]:focus-visible,input[type="radio"]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+    .chk-wrap{display:grid;gap:8px;margin-top:24px;padding:0 2px}
+    .chk{display:flex;align-items:flex-start;gap:2px}
+    .chk input{margin-top:2px}
+    .chk label{flex:0 1 auto;min-width:0;padding-left:16px;cursor:pointer;font:400 16px/24px var(--font)}
+    .chk__info{flex:none;align-self:center;width:40px;height:40px;margin:-8px 0;color:var(--muted)}
+    .chk__info .icon{width:24px;height:24px;stroke-width:1.5}
+    .pop{position:fixed;left:0;top:0;z-index:1000;width:240px;box-sizing:border-box;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease-in-out,visibility 0s linear .25s}
+    .pop.is-open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s ease-in-out}
+    .pop__in{position:relative;display:flex;align-items:flex-start;padding:16px;border-radius:8px;background:#232323;color:#fff;font:400 16px/24px var(--font);text-align:left}
+    .pop__in::after{content:"";position:absolute;left:var(--ax,50%);bottom:-7px;width:16px;height:16px;background:#232323;border-radius:0 0 3px 0;transform:translateX(-50%) rotate(45deg)}
+    .pop--below .pop__in::after{bottom:auto;top:-7px;border-radius:3px 0 0 0}
+    .pop__txt{flex:1;min-width:0}
+    .pop__txt button{padding:0;border:0;background:none;font:inherit;color:#fff;text-decoration:underline;cursor:pointer}
+    .pop__x{flex:none;display:grid;place-items:center;width:24px;height:40px;margin:-8px 0;padding:0;border:0;border-radius:12px;background:none;color:#fff;cursor:pointer}
+    .pop__x .icon{stroke-width:1.5}
+    .pay{margin-top:18px}
+    .paywrap{margin-top:12px}
+    .pay-receipt{margin-top:14px}
+    .paybar{position:fixed;inset:auto 0 var(--kb) 0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -8px 24px -12px rgba(35,35,35,.22),0 -1px 0 var(--card-line)}
+    html.kb-open .paybar{padding-bottom:10px}
+    .paybar__meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font:400 12px/16px var(--font);color:var(--muted)}
+    .paybar__meta strong{font:700 14px/18px var(--font);color:var(--text)}
+    #payment-element{background:#fff}
+    .skeleton{padding:40px 0;text-align:center;color:var(--muted);font-size:14px}
+    .spin{width:32px;height:32px;margin:0 auto 8px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--forest);animation:rot 1s linear infinite}
+    .errorbox{margin-top:16px;padding:12px 16px;border-radius:12px;background:#fdecea;color:var(--error);font-size:14px;line-height:20px;font-weight:700}
+    .errorbox button{display:block;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:var(--pill);background:var(--forest);color:var(--lime);font-weight:700;cursor:pointer}
+    .co-rule{height:1px;margin-top:24px;background:var(--line)}
+    .sum{margin-top:24px}
+    .sum__list{margin-top:16px}
+    .sum__row{display:flex;justify-content:space-between;gap:16px;margin-bottom:8px;color:var(--muted)}
+    .sum__row--total{margin:12px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--text)}
+    .sum__row dd{margin:0}
+    .pay-btn{display:flex;align-items:center;justify-content:center;width:100%;height:48px;margin-top:0;padding:0 24px;border:0;border-radius:var(--pill);background:var(--forest);color:var(--lime);font:700 16px/20px var(--font);transition:background-color .15s ease,opacity .15s ease;cursor:pointer}
+    .pay-btn:hover{background:var(--forest-hover)}
+    .pay-btn[disabled]{opacity:.65;cursor:progress}
+    .legal{margin-top:24px;font:400 14px/20px var(--font);color:var(--muted)}
+    .legal button{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--forest);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+    .guarantee{display:grid;grid-template-columns:40px 1fr;column-gap:16px;margin-top:25px}
+    .guarantee > .icon{width:40px;height:40px;color:var(--forest);stroke-width:1.5}
+    .guarantee h3{margin:0;font:700 16px/24px var(--font)}
+    .guarantee p{margin-top:5px;font:400 14px/21px var(--font);color:var(--muted)}
+    .guarantee button{padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+    .legalbox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;background:transparent;color:var(--text);z-index:9999}
+    .legalbox:not([open]){display:none}
+    .legalbox[open]{display:flex;align-items:center;justify-content:center}
+    .legalbox::backdrop{background:rgba(35,35,35,.55)}
+    .legalbox__card{background:#fff;border-radius:24px;max-width:544px;width:100%;max-height:85dvh;display:flex;flex-direction:column;overflow:hidden}
+    .legalbox__head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+    .legalbox__head h3{font:700 20px/24px var(--font);outline:none}
+    .legalbox__body{padding:16px 20px;overflow-y:auto;font-size:14px;line-height:20px}
+    .legalbox__body h4{margin:16px 0 4px}
+    .legalbox__body h4:first-child{margin-top:0}
+    .thanks{padding-top:24px;text-align:center;outline:none}
+    .thanks__icon,.thanks__badge{width:64px;height:64px;margin:0 auto 16px;display:grid;place-items:center;border-radius:50%;background:var(--lime);color:var(--forest)}
+    .thanks__title{font:800 28px/31px var(--font);letter-spacing:-.012em;outline:none}
+    .thanks__lead{margin-top:8px;color:var(--muted)}
+    .thanks__lead strong{color:var(--text)}
+    .share{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px}
+    .share a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:var(--pill);background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--field-line);font-weight:700;font-size:14px;text-decoration:none}
+    .protected{margin-top:24px;padding:16px;border-radius:16px;background:var(--line);text-align:left}
+    .protected__head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
+    .protected p{margin:6px 0 0;font-size:14px;line-height:20px;color:var(--muted)}
+    @media(min-width:768px){
+      body.page-checkout{background:var(--line);padding-bottom:0}
+      .co-hdr{height:80px;padding:0 max(24px,calc((100% - 1104px)/2))}
+      .co-hdr__back{display:none}
+      .co-hdr__backtxt{display:inline-flex;align-items:center;gap:0;color:var(--text);text-decoration:none;font:400 14px/20px var(--font)}
+      .co-hdr__backtxt:hover{text-decoration:underline}
+      .tip__tooltip{left:calc(16px + var(--p)*100%)}
+      .tip__linkrow{justify-content:flex-start;margin-top:10px}
+      .co-card{width:655px;max-width:calc(100% - 32px);margin:24px auto 32px;padding:32px 48px 56px;border-radius:40px}
+      .co-summary{display:flex;align-items:flex-start;gap:24px;text-align:left}
+      .co-summary .ring{display:block;margin-top:0;flex:none}
+      .co-title{min-width:0;padding-bottom:10px}
+      .amount{margin-top:20px}
+      .tiles{grid-template-columns:repeat(6,1fr)}
+      .paybar{position:static;padding:0;margin-top:24px;background:none;box-shadow:none}
+      .paybar__meta{display:none}
+    }
+    @media(min-width:768px) and (max-width:860px){.co-card{padding-inline:32px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    @media(forced-colors:active){.tile,.pay-btn,.btn{border:2px solid ButtonText}.tile[aria-pressed="true"]{border:4px solid Highlight}.f{border:2px solid ButtonText}}
+  </style>
+</head>
+<body class="page-checkout checkout" data-checkout-version="replica">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-heart-hand" viewBox="0 0 24 24"><path d="M12 11.2c-1.5-2.7-5-1.4-3.9 1.2.6 1.3 2.4 2.4 3.9 3.5 1.5-1.1 3.3-2.2 3.9-3.5 1.1-2.6-2.4-3.9-3.9-1.2z"/><path d="M2.5 15.5H6l3.2 1.6h4.3a1.5 1.5 0 0 1 0 3H9.2"/><path d="M13.5 19.6l5.2-2.6a1.7 1.7 0 0 1 2 2.7L15 22H7.5L2.5 19.8"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></symbol>
+</defs></svg>
+
+<div class="co">
+  <header class="co-hdr">
+    <a class="iconbtn co-hdr__back" href="<%= typeof campaignOrigin !== 'undefined' && campaignOrigin ? campaignOrigin : '/' %>" aria-label="<%= U.backLabel %>"><svg class="icon"><use href="#i-chev-l"/></svg></a>
+    <a class="co-hdr__backtxt" href="<%= typeof campaignOrigin !== 'undefined' && campaignOrigin ? campaignOrigin : '/' %>"><svg class="icon icon--sm"><use href="#i-chev-l"/></svg><%= U.backShort %></a>
+    <a class="brand co-hdr__brand" href="<%= typeof campaignOrigin !== 'undefined' && campaignOrigin ? campaignOrigin : '/' %>" aria-label="HopeRise <%= RC.brandSuffix %>"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg><span>Hope<b>Rise</b>&nbsp;<%= RC.brandSuffix %></span></a>
+  </header>
+
+  <main class="co-page">
+    <div class="co-card" id="checkout-card">
+
+      <div class="co-summary">
+        <div class="ring" data-ring data-pct="<%= ringPct %>"></div>
+        <h1 class="co-title">
+          <span class="co-title__lead"><%= U.supporting %></span>
+          <span class="co-title__name"><%= campTitle %></span>
+        </h1>
+      </div>
+
+      <form id="donate-form" novalidate autocomplete="off">
+
+        <fieldset class="amount">
+          <legend class="co-label"><%= U.enterDonation %></legend>
+          <ul class="tiles" id="tiles">
+            <% RC.presets.forEach(function(v){ %>
+            <li><button type="button" class="tile" data-v="<%= v %>" aria-pressed="<%= parseFloat(donationAmount) === v ? 'true' : 'false' %>"><%= RC.symbol %><%= v %></button></li>
+            <% }); %>
+          </ul>
+          <div class="amount-field" id="amount-field">
+            <span class="amount-field__cur" aria-hidden="true"><span class="amount-field__sym"><%= RC.symbol %></span><span class="amount-field__code"><%= RC.currency %></span></span>
+            <input id="amount" name="amount" type="text" inputmode="decimal" autocomplete="off" aria-label="<%= U.amountAria %>" aria-describedby="amount-err">
+          </div>
+          <p class="field-err" id="amount-err" hidden></p>
+        </fieldset>
+
+        <div class="co-ticker" id="co-ticker">
+          <svg class="icon" aria-hidden="true"><use href="#i-heart-hand"/></svg>
+          <div class="co-ticker__text" id="co-ticker-text" aria-hidden="true"></div>
+          <button class="iconbtn co-ticker__x" id="co-ticker-x" type="button" aria-label="<%= U.hideRecent %>"><svg class="icon icon--sm"><use href="#i-x"/></svg></button>
+        </div>
+
+        <section class="tip" aria-labelledby="tip-h">
+          <div class="tip__head">
+            <h2 class="co-label" id="tip-h"><%= U.optTip %></h2>
+            <span class="tip__pctpill" id="tip-pctpill">10% · <%= formattedFee %></span>
+          </div>
+          <p class="tip__copy"><%= U.tipCopy %></p>
+          <div class="tip__slider is-idle" id="tip-slider">
+            <div class="tip__tooltip" id="tip-tooltip" aria-hidden="true">10%</div>
+            <div class="tip__track"><div class="tip__fill"></div><div class="tip__seg"></div></div>
+            <input type="range" id="tip-range" min="0" max="30" step="0.5" value="10" aria-label="<%= U.tipAria %>">
+          </div>
+          <div class="tip__custom" id="tip-custom" hidden>
+            <div class="f f--prefix">
+              <span class="f__prefix" aria-hidden="true"><%= RC.symbol %></span>
+              <input id="tip-custom-input" type="text" inputmode="decimal" autocomplete="off" placeholder=" " aria-describedby="tip-err">
+              <label for="tip-custom-input"><%= U.customTipLabel %></label>
+            </div>
+            <p class="field-err" id="tip-err" hidden></p>
+          </div>
+          <div class="tip__linkrow"><button class="textbtn tip__link" id="tip-mode" type="button" aria-pressed="false"><%= U.enterCustomTip %></button></div>
+        </section>
+
+        <section class="pay" aria-labelledby="pay-h">
+          <h2 class="co-label" id="pay-h"><%= U.paymentMethod %></h2>
+          <% if (paymentProcessor === 'stripe') { %>
+          <div id="express-checkout-section" class="express-wrap" style="margin-top:10px" hidden>
+            <p class="express-label"><%= U.expressLabel %></p>
+            <div id="express-checkout-element"></div>
+            <div class="express-sep"><span><%= U.orCard %></span></div>
+          </div>
+          <% } %>
+          <div class="paywrap" id="payment-element-wrapper">
+            <div id="payment-loading" class="skeleton">
+              <div class="spin"></div>
+              <p><%= U.loading %></p>
+            </div>
+            <div id="payment-element"></div>
+          </div>
+
+          <div id="payment-error" class="hidden errorbox" role="alert"></div>
+
+          <div class="pay-receipt">
+            <div class="f"><input id="billing-email" type="email" inputmode="email" enterkeyhint="done" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder=" " value="<%= donor.email || '' %>"><label for="billing-email"><%= U.emailLabel %></label></div>
+            <p class="f__hint"><%= U.emailHint %></p>
+            <div class="f"><input id="billing-name" type="text" autocomplete="name" placeholder=" " value="<%= typeof donorName !== 'undefined' ? donorName : '' %>"><label for="billing-name"><%= U.nameLabel %></label></div>
+          </div>
+        </section>
+
+        <div class="chk-wrap">
+          <div class="chk">
+            <input type="checkbox" id="checkout-optional-anonymous" name="anonymous"<%= donor.guest ? ' checked' : '' %>>
+            <label for="checkout-optional-anonymous"><%= U.anonLabel %></label>
+            <button class="iconbtn chk__info" type="button" aria-label="<%= U.anonAria %>" aria-controls="anon-pop" aria-expanded="false"><svg class="icon icon--sm"><use href="#i-info"/></svg></button>
+            <div class="pop" id="anon-pop" role="status">
+              <div class="pop__in">
+                <div class="pop__txt"><%= U.anonPopBefore %><button type="button" onclick="showLegalModal('privacy')"><%= U.privacy %></button><%= U.anonPopAfter %></div>
+                <button class="pop__x" type="button" aria-label="<%= U.close %>"><svg class="icon"><use href="#i-x"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="co-rule"></div>
+
+        <section class="sum" aria-labelledby="sum-h">
+          <h2 class="co-label" id="sum-h"><%= U.yourDonation %></h2>
+          <dl class="sum__list">
+            <div class="sum__row"><dt><%= U.yourDonation %></dt><dd id="sum-don"><%= formattedDonation %></dd></div>
+            <div class="sum__row"><dt><%= U.tipRow %></dt><dd id="sum-tip"><%= formattedFee %></dd></div>
+            <div class="sum__row sum__row--total"><dt><%= U.totalDue %></dt><dd id="sum-total"><%= formattedTotal %></dd></div>
+          </dl>
+        </section>
+
+        <p class="form-err" id="form-err" role="alert" hidden></p>
+
+        <div class="paybar" id="paybar">
+          <div class="paybar__meta">
+            <span id="paybar-split"><%= formattedDonation %> + <%= formattedFee %> <%= U.tipWord %></span>
+            <strong id="paybar-total"><%= U.totalWord %> <%= formattedTotal %></strong>
+          </div>
+          <button class="pay-btn" id="submit-payment" type="button" disabled
+            data-paytext="<%= U.pay %> <%= formattedTotal %>"
+            data-processing="<%= U.processing %>">
+            <svg id="payment-spinner" class="hidden animate-spin" style="width:1.25rem;height:1.25rem" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg>
+            <span id="btn-text"><%= U.pay %> <%= formattedTotal %></span>
+          </button>
+        </div>
+
+        <p class="legal consent-line"><%= U.consentPrefix %> «<span id="legal-action"><%= U.pay %></span>», <%= U.consentAgree %> <button type="button" onclick="showLegalModal('terms')"><%= U.terms %></button>, <button type="button" onclick="showLegalModal('privacy')"><%= U.privacy %></button> <%= U.andWord %> <button type="button" onclick="showLegalModal('refund')"><%= U.refund %></button>.</p>
+
+        <div class="co-rule"></div>
+
+        <div class="guarantee">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+          <div>
+            <h3><%= U.protectTitle %></h3>
+            <p><%= U.protectCopy %> <button type="button" onclick="showLegalModal('escrow')"><%= U.escrowLink %></button></p>
+          </div>
+        </div>
+      </form>
+
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr-only" id="co-status" role="status" aria-live="polite"></div>
+
+<dialog class="legalbox" id="legal-modal" aria-labelledby="legal-modal-title">
+  <div class="legalbox__card">
+    <div class="legalbox__head">
+      <h3 id="legal-modal-title" tabindex="-1"></h3>
+      <button class="iconbtn" type="button" onclick="closeLegalModal()" aria-label="<%= U.close %>"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="legalbox__body" id="legal-modal-body" tabindex="0" role="region" aria-labelledby="legal-modal-title"></div>
+  </div>
+</dialog>
+
+<script>
+  var REPLICA_CFG = <%- JSON.stringify({
+    symbol: RC.symbol,
+    groupSep: RC.groupSep,
+    decSep: RC.decSep,
+    donors: RC.donors,
+    ui: RC.ui,
+    legal: RC.legal
+  }).replace(/</g, '\\u003c') %>;
+  var legalTexts = REPLICA_CFG.legal;
+  var legalModal = document.getElementById('legal-modal'), legalOpener = null;
+  function showLegalModal(type) {
+    var data = legalTexts[type] || legalTexts.terms;
+    document.getElementById('legal-modal-title').textContent = data.title;
+    document.getElementById('legal-modal-body').innerHTML = data.body;
+    document.getElementById('legal-modal-body').scrollTop = 0;
+    if (legalModal.open) return;
+    legalOpener = document.activeElement;
+    document.body.style.overflow = 'hidden';
+    try { legalModal.showModal(); } catch (e) { legalModal.setAttribute('open', ''); }
+    document.getElementById('legal-modal-title').focus({ preventScroll: true });
+  }
+  function closeLegalModal() { if (legalModal.open) legalModal.close(); }
+  legalModal.addEventListener('close', function () {
+    document.body.style.overflow = '';
+    if (legalOpener && legalOpener.focus) legalOpener.focus({ preventScroll: true });
+    legalOpener = null;
+  });
+  legalModal.addEventListener('click', function (e) { if (e.target === legalModal) closeLegalModal(); });
+</script>
+
+<script>
+(function(){'use strict';var NS='http://www.w3.org/2000/svg',SW=12,R=44,LEN=Math.PI*(100-SW),CORNER=2,LIME='#acf86c',GREEN='#4a9d44',STOP_DEG=332.77,uid=0,gradientUrl=null;var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');function gradientImage(){if(gradientUrl)return gradientUrl;var size=300,c=document.createElement('canvas');c.width=c.height=size;var g=c.getContext('2d');if(!g)return'';var a=hex(LIME),b=hex(GREEN),mid=size/2;for(var deg=0;deg<360;deg++){var t=Math.min(1,deg/STOP_DEG);g.beginPath();g.moveTo(mid,mid);g.arc(mid,mid,mid*1.5,(deg-90-0.6)*Math.PI/180,(deg-90+0.6)*Math.PI/180);g.closePath();g.fillStyle='rgb('+[0,1,2].map(function(i){return Math.round(a[i]+(b[i]-a[i])*t)}).join(',')+')';g.fill()}gradientUrl=c.toDataURL('image/png');return gradientUrl}function hex(h){var n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]}function el(name,attrs,parent){var n=document.createElementNS(NS,name);for(var k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n}function corner(side,edge){var top=edge==='top',s=CORNER,dir=side==='start'?s:-s;var y0=top?s:SW-s,dy=top?-s:s;var sweep=side==='start'?(top?0:1):(top?1:0);return'M 50 '+y0+' l 0 '+dy+' l '+dir+' 0 a '+s+' '+s+' 0 0 '+sweep+' '+(-dir)+' '+(-dy)+' Z'}var SEAM='M 50 0 l 0 '+SW+' l 1 0 l 0 -'+SW+' Z';function build(root){var id='ring'+(++uid),p={id:id};root.textContent='';p.svg=el('svg',{viewBox:'0 0 100 100','aria-hidden':'true',focusable:'false'},root);el('circle',{cx:50,cy:50,r:R,fill:'none','stroke-width':SW,'class':'ring__track'},p.svg);var defs=el('defs',{},p.svg);var mask=el('mask',{id:id+'-m',maskUnits:'userSpaceOnUse',x:0,y:0,width:100,height:100},defs);el('rect',{x:0,y:0,width:100,height:100,fill:'#000'},mask);var arc={cx:50,cy:50,r:R,fill:'none',stroke:'#fff','stroke-width':SW,'stroke-dasharray':LEN,transform:'rotate(-90 50 50)'};p.arc=el('circle',arc,mask);p.full=el('circle',arc,mask);p.startCuts=el('g',{},mask);el('path',{d:corner('start','top'),fill:'#000',stroke:'#000','stroke-width':0.3},p.startCuts);el('path',{d:corner('start','bottom'),fill:'#000',stroke:'#000','stroke-width':0.3},p.startCuts);p.endCuts=el('g',{},mask);el('path',{d:corner('end','top'),fill:'#000',stroke:'#000','stroke-width':0.3},p.endCuts);el('path',{d:corner('end','bottom'),fill:'#000',stroke:'#000','stroke-width':0.3},p.endCuts);el('path',{d:SEAM,fill:'#000'},p.endCuts);p.layer=el('g',{mask:'url(#'+id+'-m)',opacity:0},p.svg);p.img=el('image',{x:0,y:0,width:100,height:100,preserveAspectRatio:'none'},p.layer);p.img.setAttribute('href',gradientImage());p.lead=el('g',{opacity:0},p.svg);el('path',{d:corner('end','top'),fill:LIME,stroke:LIME,'stroke-width':0.3},p.lead);el('path',{d:corner('end','bottom'),fill:LIME,stroke:LIME,'stroke-width':0.3},p.lead);el('path',{d:SEAM,fill:LIME},p.lead);p.sr=document.createElement('span');p.sr.className='sr-only';root.appendChild(p.sr);return p}function draw(p,value){var over=value>=100,y=value%100,deg=y/100*360;p.layer.setAttribute('opacity',1);p.arc.setAttribute('stroke-dashoffset',(100-y)/100*LEN);p.full.setAttribute('opacity',over?1:0);p.startCuts.setAttribute('opacity',y<=0||over?0:1);p.endCuts.setAttribute('opacity',over?0:1);p.endCuts.setAttribute('transform','rotate('+deg+' 50 50)');p.img.setAttribute('transform','rotate('+(over?deg:-((100-y)/100*90))+' 50 50)');p.lead.setAttribute('opacity',over?1:0);p.lead.setAttribute('transform','rotate('+deg+' 50 50)')}var READY_MS=600,HOLD_MS=1350;function tau(r){var k=Math.max(0,Math.min(1,(Math.abs(r)-40)/60));return 470+60*k}function set(root,percent){if(!root)return;var p=root.__ring;var target=Math.max(0,percent);root.setAttribute('role','progressbar');root.setAttribute('aria-valuemin','0');root.setAttribute('aria-valuemax','100');root.setAttribute('aria-valuenow',String(Math.round(target)));root.setAttribute('aria-label',REPLICA_CFG.ui.progressLabel+' '+Math.round(target)+'%');if(!p){p=root.__ring=build(root);p.ready=false;p.value=0;p.target=target;if(reduced&&reduced.matches){p.ready=true;p.value=target;draw(p,Math.max(target,2))}else{setTimeout(function(){draw(p,2);setTimeout(function(){p.ready=true;start(p)},HOLD_MS)},READY_MS)}}p.target=target;p.sr.textContent=Math.round(target)+'% '+REPLICA_CFG.ui.completeWord;if(p.ready)start(p)}function start(p){cancelAnimationFrame(p.raf);if(reduced&&reduced.matches){p.value=p.target;draw(p,Math.max(p.value,2));return}var last=0;function frame(now){if(!last){last=now;p.raf=requestAnimationFrame(frame);return}var dt=Math.min(20,now-last);last=now;var rest=p.target-p.value;if(Math.abs(rest)<0.02){p.value=p.target;draw(p,Math.max(p.value,2));return}p.value+=rest*(1-Math.exp(-dt/tau(rest)));draw(p,Math.max(p.value,2));p.raf=requestAnimationFrame(frame)}draw(p,Math.max(p.value,2));p.raf=requestAnimationFrame(frame)}window.__setRing=set})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var C = REPLICA_CFG, U = C.ui;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.from((r || document).querySelectorAll(s)); };
+  function groupInt(n) { return String(Math.trunc(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, C.groupSep); }
+  function fmt(n) { n = Number(n) || 0; var c = Math.round(Math.abs(n) * 100), frac = c % 100; return (n < 0 && c ? '-' : '') + C.symbol + groupInt(Math.trunc(c / 100)) + (frac ? C.decSep + (frac < 10 ? '0' : '') + frac : ''); }
+  function fmtInput(n) { n = Number(n) || 0; var c = Math.round(n * 100), frac = c % 100; return groupInt(Math.trunc(c / 100)) + (frac ? C.decSep + (frac < 10 ? '0' : '') + frac : ''); }
+  function round2(n) { return Math.round(n * 100) / 100; }
+  function parseMoney(v) {
+    var s = String(v).replace(/[^\d.,]/g, ''), m, n;
+    if (!/\d/.test(s)) return NaN;
+    if ((m = /^[1-9]\d{0,2}([.,])\d{3}(?:\1\d{3})*$/.exec(s))) n = Number(s.replace(/[.,]/g, ''));
+    else if ((m = /^([1-9]\d{0,2}(?:,\d{3})+)\.(\d{1,2})$/.exec(s))) n = Number(m[1].replace(/,/g, '') + '.' + m[2]);
+    else if ((m = /^([1-9]\d{0,2}(?:\.\d{3})+),(\d{1,2})$/.exec(s))) n = Number(m[1].replace(/\./g, '') + '.' + m[2]);
+    else if ((m = /^(\d+)(?:[.,](\d*))?$/.exec(s))) n = Number(m[1] + '.' + (m[2] || '0'));
+    else return NaN;
+    return Number.isFinite(n) ? round2(n) : NaN;
+  }
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var amountEl = $('#amount'), amountBox = $('#amount-field'), amountErr = $('#amount-err'), tilesEl = $('#tiles');
+  var range = $('#tip-range'), slider = $('#tip-slider'), tooltip = $('#tip-tooltip');
+  var tipModeBtn = $('#tip-mode'), tipCustom = $('#tip-custom'), tipInput = $('#tip-custom-input'), tipErr = $('#tip-err');
+  var formErr = $('#form-err'), anonEl = $('#checkout-optional-anonymous');
+  var submitBtn = $('#submit-payment'), btnText = $('#btn-text');
+
+  var initAmount = parseFloat('<%= donationAmount %>') || 0;
+  var initFee = parseFloat('<%= serviceFee %>') || 0;
+  var pct0 = initAmount > 0 ? Math.round((initFee / initAmount * 100) * 2) / 2 : 10;
+  var state = { amount: initAmount, tipPct: Math.max(0, Math.min(30, pct0)), tipMode: 'slider', custom: false };
+  if (pct0 > 30) { state.tipMode = 'custom'; state.custom = true; }
+  window.__ptCheckout = { amount: state.amount, tip: initFee };
+
+  function mon() { return window.CheckoutMonitor || null; }
+
+  function tipAmount() {
+    if (state.amount <= 0) return 0;
+    if (state.tipMode === 'custom') { var t = parseMoney(tipInput.value); return Number.isNaN(t) || t < 0 ? NaN : t; }
+    return round2(state.amount * state.tipPct / 100);
+  }
+  function syncTiles() { $$('.tile', tilesEl).forEach(function (t) { t.setAttribute('aria-pressed', String(Number(t.getAttribute('data-v')) === state.amount)); }); }
+  function amountError() {
+    if (!state.amount || Number.isNaN(state.amount)) return U.errEmpty;
+    if (state.amount < 1) return U.errMin.replace('{min}', fmt(1));
+    if (state.amount > 999999.99) return U.errMax.replace('{max}', fmt(999999.99));
+    return '';
+  }
+  function paint() {
+    var tip = tipAmount(), bad = amountError();
+    var tipOk = !Number.isNaN(tip), total = tipOk ? round2(state.amount + tip) : state.amount;
+    $('#sum-don').textContent = fmt(state.amount || 0);
+    $('#sum-tip').textContent = tipOk ? fmt(tip) : '—';
+    $('#sum-total').textContent = fmt(total || 0);
+    var pbSplit = $('#paybar-split'), pbTotal = $('#paybar-total'), tipPill = $('#tip-pctpill');
+    if (pbSplit) pbSplit.textContent = fmt(state.amount || 0) + ' + ' + (tipOk ? fmt(tip) : '—') + ' ' + U.tipWord;
+    if (pbTotal) pbTotal.textContent = U.totalWord + ' ' + fmt(total || 0);
+    if (tipPill) tipPill.textContent = String(state.tipPct) + '% · ' + (tipOk ? fmt(tip) : '—');
+    slider.classList.toggle('is-idle', !(state.amount > 0));
+    slider.style.setProperty('--p', String(state.tipPct / 30));
+    tooltip.textContent = String(state.tipPct) + '%';
+    range.setAttribute('aria-valuetext', String(state.tipPct) + ' ' + U.perCent);
+    var label = U.pay + ' ' + fmt(total || 0);
+    var spinning = !$('#payment-spinner').classList.contains('hidden');
+    if (submitBtn) { submitBtn.dataset.paytext = label; if (btnText && !spinning) btnText.textContent = label; }
+    amountBox.classList.toggle('has-err', !!bad);
+    if (bad) { amountErr.textContent = bad; amountErr.hidden = false; amountEl.setAttribute('aria-invalid', 'true'); }
+    else { amountErr.hidden = true; amountEl.removeAttribute('aria-invalid'); }
+    var m = mon();
+    if (m && typeof m.setState === 'function') {
+      m.setState({ current_amount: state.amount || 0, current_tip: tipOk ? tip : 0, anon: !!(anonEl && anonEl.checked) });
+    }
+    return { tip: tip, total: total, bad: bad };
+  }
+  var syncTimer = null, elementsWait = null, dirty = false, inFlightSync = null, lastReason = null;
+  function applyElements(total, tip) {
+    var payAmt = document.getElementById('payment-amount');
+    if (payAmt) payAmt.value = String(Math.round(total * 100));
+    var tipEl = document.getElementById('selected-tip-amount');
+    if (tipEl) tipEl.value = Number(tip).toFixed(2);
+    if (typeof window.updateCheckoutAmount === 'function') { window.updateCheckoutAmount(total, tip); return; }
+    if (!elementsWait) {
+      elementsWait = setInterval(function () {
+        if (typeof window.updateCheckoutAmount === 'function') { clearInterval(elementsWait); elementsWait = null; var t = tipAmount(); window.updateCheckoutAmount(round2(state.amount + (Number.isNaN(t) ? 0 : t)), Number.isNaN(t) ? 0 : t); }
+      }, 300);
+      setTimeout(function () { if (elementsWait) { clearInterval(elementsWait); elementsWait = null; } }, 10000);
+    }
+  }
+  function syncNow() {
+    var p = paint();
+    var m = mon();
+    if (p.bad || Number.isNaN(p.tip)) {
+      if (m && p.bad) m.error('form', p.bad);
+      return Promise.resolve(false);
+    }
+    if (p.tip > 999999.99 - state.amount) {
+      tipErr.textContent = U.errTipHigh;
+      tipErr.hidden = false;
+      if (m) m.error('form', 'tip_too_high');
+      return Promise.resolve(false);
+    }
+    dirty = false;
+    window.__ptCheckout = { amount: state.amount, tip: p.tip };
+    applyElements(p.total, p.tip);
+    var reason = lastReason; lastReason = null;
+    var req = fetch('/api/checkout-amount', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: state.amount, tip: p.tip, isAnonymous: !!(anonEl && anonEl.checked), reason: reason })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (!data || !data.success) throw new Error('update_failed');
+      formErr.hidden = true;
+      return true;
+    }).catch(function (err) {
+      dirty = true;
+      formErr.textContent = U.errSync;
+      formErr.hidden = false;
+      if (m) m.error('amount_sync', (err && err.message) || 'checkout-amount failed');
+      return false;
+    }).finally(function () {
+      if (inFlightSync === req) inFlightSync = null;
+    });
+    inFlightSync = req;
+    return req;
+  }
+  function scheduleSync(reason) {
+    lastReason = reason || lastReason;
+    dirty = true;
+    var p = paint();
+    if (!p.bad && !Number.isNaN(p.tip) && p.tip <= 999999.99 - state.amount) {
+      window.__ptCheckout = { amount: state.amount, tip: p.tip };
+      applyElements(p.total, p.tip);
+    }
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncNow, 250);
+  }
+  window.__ptSyncReady = function () {
+    clearTimeout(syncTimer);
+    if (dirty) return syncNow();
+    return inFlightSync || Promise.resolve(true);
+  };
+
+  tilesEl.addEventListener('click', function (e) {
+    var t = e.target.closest('.tile'); if (!t) return;
+    state.amount = Number(t.getAttribute('data-v'));
+    amountEl.value = fmtInput(state.amount);
+    syncTiles();
+    var m = mon(); if (m) { m.stage('amount_changed'); m.bump('amount_changes', 'tile:' + state.amount); }
+    scheduleSync('tile');
+  });
+  amountEl.addEventListener('input', function () {
+    var n = parseMoney(amountEl.value);
+    state.amount = Number.isNaN(n) ? NaN : n;
+    syncTiles();
+    var m = mon(); if (m) { m.stage('amount_changed'); m.bump('amount_changes', 'amt_input'); }
+    scheduleSync('input');
+  });
+  amountEl.addEventListener('blur', function () { if (state.amount && !Number.isNaN(state.amount)) amountEl.value = fmtInput(state.amount); });
+  range.addEventListener('input', function () {
+    state.tipPct = parseFloat(range.value);
+    var m = mon(); if (m) { m.stage('tip_changed'); m.bump('tip_changes', 'tip:' + state.tipPct); }
+    scheduleSync('tip_slider');
+  });
+  tipInput.addEventListener('input', function () {
+    tipInput.closest('.f').classList.remove('has-err'); tipErr.hidden = true;
+    var m = mon(); if (m) { m.stage('tip_changed'); m.bump('tip_changes', 'tip_custom'); }
+    scheduleSync('tip_custom');
+  });
+  tipModeBtn.addEventListener('click', function () {
+    var custom = state.tipMode !== 'custom';
+    state.tipMode = custom ? 'custom' : 'slider'; state.custom = custom;
+    slider.hidden = custom; tipCustom.hidden = !custom;
+    tipModeBtn.textContent = custom ? U.useTipSlider : U.enterCustomTip;
+    tipModeBtn.setAttribute('aria-pressed', String(custom));
+    if (custom) { var t = tipAmount(); tipInput.value = t && !Number.isNaN(t) ? fmtInput(t) : ''; tipInput.focus(); }
+    scheduleSync('tip_mode');
+  });
+  if (anonEl) anonEl.addEventListener('change', function () {
+    var m = mon(); if (m) m.trace(anonEl.checked ? 'anon:on' : 'anon:off');
+    scheduleSync('anon');
+  });
+
+  (function () {
+    var vv = window.visualViewport, root = document.documentElement;
+    function syncKb() {
+      if (!vv) return;
+      var kb = vv.scale > 1.01 ? 0 : Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      root.style.setProperty('--kb', kb + 'px');
+      root.classList.toggle('kb-open', kb > 120);
+    }
+    if (vv) { vv.addEventListener('resize', syncKb); vv.addEventListener('scroll', syncKb); syncKb(); }
+  })();
+
+  (function () {
+    var pe = document.getElementById('payment-element-wrapper');
+    if (!pe || !('IntersectionObserver' in window)) return;
+    var bootMs = Date.now(), seen = false;
+    var io = new IntersectionObserver(function (entries) {
+      if (!seen && entries.some(function (en) { return en.isIntersecting; })) {
+        seen = true;
+        var m = mon();
+        if (m) { m.stage('pe_visible'); m.setState({ pe_visible_ms: Date.now() - bootMs }); }
+        io.disconnect();
+      }
+    }, { threshold: 0.15 });
+    io.observe(pe);
+  })();
+
+  function ticker(root) {
+    if (!root) return { stop: function () {} };
+    var lines = C.donors.map(function (d) { return d[0] + ' ' + U.donatedWord + ' ' + fmt(d[1]); });
+    root.innerHTML = lines.map(function (t) { return '<span class="tk" aria-hidden="true"><span class="tk__t">' + t.replace(/</g, '&lt;') + '</span></span>'; }).join('');
+    var els = Array.from(root.children), i = 0, timer = 0;
+    function put(el, o, y) { el.style.opacity = o; el.style.transform = 'translateY(' + y + 'px)'; }
+    function move(el, o0, y0, o1, y1, done) { if (reduced || !el.animate) { put(el, o1, y1); if (done) done(); return; } var a = el.animate([{ opacity: o0, transform: 'translateY(' + y0 + 'px)' }, { opacity: o1, transform: 'translateY(' + y1 + 'px)' }], { duration: 650, delay: 40, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'both' }); a.onfinish = function () { put(el, o1, y1); a.cancel(); if (done) done(); }; }
+    function step() { if (document.hidden || els.length < 2) return; var cur = els[i], nxt = els[(i + 1) % els.length]; move(cur, 1, 0, 0, -10, function () { put(cur, 0, 10); }); move(nxt, 0, 10, 1, 0); i = (i + 1) % els.length; }
+    put(els[0], 1, 0);
+    var first = setTimeout(function () { step(); timer = setInterval(step, 3000); }, 1800);
+    return { stop: function () { clearTimeout(first); clearInterval(timer); } };
+  }
+  var tick = ticker($('#co-ticker-text'));
+  $('#co-ticker-x').addEventListener('click', function () { $('#co-ticker').hidden = true; tick.stop(); });
+
+  (function () {
+    var btn = $('.chk__info'), pop = $('#anon-pop');
+    if (!btn || !pop) return;
+    var x = $('.pop__x', pop), W = 240, GAP = 8, EDGE = 8;
+    function place() {
+      var r = btn.getBoundingClientRect(), vw = document.documentElement.clientWidth, cx = r.left + r.width / 2;
+      var h = pop.offsetHeight, left = cx - W / 2;
+      if (left + W > vw - EDGE) left = cx + 24 - W; else if (left < EDGE) left = cx - 24;
+      left = Math.max(EDGE, Math.min(left, vw - W - EDGE));
+      var below = r.top - GAP - h < EDGE && r.bottom + GAP + h < window.innerHeight - EDGE;
+      pop.classList.toggle('pop--below', below);
+      pop.style.left = Math.round(left) + 'px';
+      pop.style.top = Math.round(below ? r.bottom + GAP : r.top - GAP - h) + 'px';
+      pop.style.setProperty('--ax', Math.max(16, Math.min(W - 16, cx - left)) + 'px');
+    }
+    var raf = 0;
+    function follow() { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); }
+    function isOpen() { return pop.classList.contains('is-open'); }
+    function open() { if (isOpen()) return; place(); pop.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); window.addEventListener('resize', follow); window.addEventListener('scroll', follow, true); }
+    function close(refocus) { if (!isOpen()) return; pop.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); window.removeEventListener('resize', follow); window.removeEventListener('scroll', follow, true); if (refocus) btn.focus(); }
+    btn.addEventListener('click', open);
+    x.addEventListener('click', function () { close(true); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen()) close(pop.contains(document.activeElement)); });
+    document.addEventListener('pointerdown', function (e) { if (isOpen() && !pop.contains(e.target) && !btn.contains(e.target)) close(false); });
+  })();
+
+  var ringEl = document.querySelector('[data-ring]');
+  if (ringEl && window.__setRing) window.__setRing(ringEl, parseFloat(ringEl.getAttribute('data-pct') || '0'));
+  amountEl.value = fmtInput(state.amount);
+  if (state.custom) { slider.hidden = true; tipCustom.hidden = false; tipInput.value = fmtInput(initFee); tipModeBtn.textContent = U.useTipSlider; tipModeBtn.setAttribute('aria-pressed', 'true'); }
+  range.value = String(state.tipPct);
+  syncTiles();
+  paint();
+})();
+</script>
+
+<meta name="store-name" content="<%= store.name %>">
+<input type="hidden" id="payment-amount" value="<%= paymentAmountUnits %>">
+<input type="hidden" id="has-pending-pi" value="<%= typeof hasPendingPi !== 'undefined' && hasPendingPi ? '1' : '0' %>">
+<input type="hidden" id="payment-currency" value="<%= (donor.currency || RC.currency).toLowerCase() %>">
+<input type="hidden" id="payment-decimals" value="<%= currencyDecimals %>">
+<input type="hidden" id="cadence-type" value="<%= typeof cadence !== 'undefined' ? cadence : 'once' %>">
+<input type="hidden" id="selected-tip-amount" value="<%= serviceFee %>">
+<input type="hidden" id="payment-brand-color" value="#274A34">
+<input type="hidden" id="locale-per-month" value="<%= U.perMonth %>">
+<input type="hidden" id="locale-monthly-note" value="<%= U.monthlyNote %>">
+<input type="hidden" id="locale-email-error" value="<%= U.errEmail %>">
+<% if (metaPixelId) { %>
+<input type="hidden" id="payment-pixel-id" value="<%= metaPixelId %>">
+<% } %>
+<% if (purchaseEventId) { %>
+<input type="hidden" id="payment-event-id" value="<%= purchaseEventId %>">
+<% } %>
+<% if (donorExternalId) { %>
+<input type="hidden" id="payment-external-id" value="<%= donorExternalId %>">
+<% } %>
+<% if (donorCountryCode) { %>
+<input type="hidden" id="payment-country" value="<%= donorCountryCode.toLowerCase() %>">
+<% } %>
+<% if (donorEmail) { %>
+<input type="hidden" id="payment-donor-email" value="<%= donorEmail %>">
+<% } %>
+
+<% if (paymentProcessor === 'stripe') { %>
+<input type="hidden" id="stripe-key" value="<%= stripePublishableKey %>">
+<input type="hidden" id="payment-locale" value="<%= RC.stripeLocale %>">
+
+<script>
+(function() {
+  var C = REPLICA_CFG, U = C.ui;
+  var donationAmount = parseFloat('<%= donationAmount %>') || 0;
+  function currentDonation() { return (window.__ptCheckout && window.__ptCheckout.amount) || donationAmount; }
+  function money(n) {
+    n = Math.abs(Number(n) || 0);
+    var c = Math.round(n * 100), frac = c % 100;
+    return C.symbol + String(Math.trunc(c / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, C.groupSep) + (frac ? C.decSep + (frac < 10 ? '0' : '') + frac : '');
+  }
+  function buildShareRow() {
+    var shareUrl = '<%= typeof campaignOrigin !== "undefined" ? campaignOrigin : "" %>' || window.location.origin;
+    return '<div class="share">'
+      + '<a href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl) + '" target="_blank" rel="noopener">Facebook</a>'
+      + '<a href="https://wa.me/?text=' + encodeURIComponent(shareUrl) + '" target="_blank" rel="noopener">WhatsApp</a>'
+      + '</div>';
+  }
+  window.showSuccessScreen = function(confirmData) {
+    var card = document.getElementById('checkout-card');
+    if (!card) {
+      if (confirmData && confirmData.redirectUrl) window.location.href = confirmData.redirectUrl;
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    card.innerHTML = '<div class="thanks">'
+      + '<div class="thanks__icon"><svg style="width:2rem;height:2rem" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 6L9 17l-5-5"/></svg></div>'
+      + '<h1 class="thanks__title" tabindex="-1">' + U.thanksTitle + '</h1>'
+      + '<p class="thanks__lead">' + U.thanksLead.replace('{amt}', money(currentDonation())) + '</p>'
+      + '<div class="protected"><p class="protected__head">' + U.thanksNextTitle + '</p><p>' + U.thanksNextBody + '</p></div>'
+      + buildShareRow()
+      + '<button onclick="returnToCampaign()" class="btn btn--forest btn--block" style="margin-top:24px">' + U.backBtn + '</button>'
+      + '</div>';
+    var thanksTitle = card.querySelector('.thanks__title');
+    if (thanksTitle) { thanksTitle.setAttribute('tabindex', '-1'); thanksTitle.focus({ preventScroll: true }); }
+    var back = document.querySelector('.co-hdr__back, .co-hdr__backtxt');
+    if (back) back.style.visibility = 'hidden';
+    var legal = document.querySelector('.consent-line');
+    if (legal) legal.style.display = 'none';
+  };
+  window.returnToCampaign = function() {
+    var origin = '<%= typeof campaignOrigin !== "undefined" ? campaignOrigin : "" %>';
+    window.location.href = origin ? (origin + '?status=complete') : '/';
+  };
+})();
+</script>
+
+<script src="/js/checkout-monitor.js"></script>
+<script src="/js/checkout.js"></script>
+<% } %>
+</body>
+</html>

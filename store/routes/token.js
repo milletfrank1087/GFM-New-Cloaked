@@ -6,6 +6,7 @@ const { getSymbol, getPosition, getDecimals, toSmallestUnit, formatAmount } = re
 const { StoreLog, fmtAmount, extractOriginHost } = require('../lib/logger');
 const { resolveCampaignCallbackUrl } = require('../lib/campaign-routing');
 const { deviceLabel } = require('../lib/payment-forensics');
+const { REPLICA_CHECKOUT_CONFIGS, formatReplicaMoney } = require('../lib/replica-checkouts');
 
 module.exports = function createTokenRouter(ctx) {
   const { supabase, storeConfig, PAYMENT_PROCESSOR, STORE_DOMAIN, CALLBACK_SECRET } = ctx;
@@ -13,6 +14,8 @@ module.exports = function createTokenRouter(ctx) {
   const V2_CAMPAIGN_SLUGS = new Set([
     'glioblastoma-grace',
     'glioblastoma-mariana',
+    'glioblastoma-ciara',
+    'glioblastoma-hannah',
     'glioblastoma-serafina',
     'glioblastoma-lucia',
     'glioblastoma-olivia',
@@ -142,7 +145,11 @@ module.exports = function createTokenRouter(ctx) {
   // PT & UK replica checkouts (checkout-donor-pt.ejs, checkout-donor-uk.ejs): the donor can adjust
   // amount and tip on the checkout page itself after the campaign creates the token with a seed amount.
   // This endpoint writes the choice back to both checkout_sessions and __session before Stripe charges.
-  const REPLICA_CHECKOUT_REFS = new Set(['glioblastoma-mariana', 'glioblastoma-grace']);
+  const REPLICA_CHECKOUT_REFS = new Set([
+    'glioblastoma-mariana',
+    'glioblastoma-grace',
+    ...Object.keys(REPLICA_CHECKOUT_CONFIGS)
+  ]);
   router.post('/api/checkout-amount', async (req, res) => {
     try {
       const sessionCookie = req.cookies.__session;
@@ -250,7 +257,8 @@ module.exports = function createTokenRouter(ctx) {
         // copy must not depend on whatever DEFAULT_LANGUAGE the campaign deploy happens to carry.
         const isPtCheckout = donor.ref === 'glioblastoma-mariana';
         const isUkCheckout = donor.ref === 'glioblastoma-grace';
-        const lang = isPtCheckout ? 'pt' : isUkCheckout ? 'en' : (donor.lang || 'en');
+        const replicaCfg = (!isPtCheckout && !isUkCheckout) ? (REPLICA_CHECKOUT_CONFIGS[donor.ref] || null) : null;
+        const lang = isPtCheckout ? 'pt' : isUkCheckout ? 'en' : replicaCfg ? replicaCfg.lang : (donor.lang || 'en');
         const locale = CHECKOUT_LOCALE[lang] || CHECKOUT_LOCALE.en;
         const donorCurrency = donor.currency || 'EUR';
         const symbol = getSymbol(donorCurrency);
@@ -283,7 +291,9 @@ module.exports = function createTokenRouter(ctx) {
           ? fmtEuroPt
           : (isUkCheckout && String(donorCurrency).toUpperCase() === 'GBP')
             ? fmtGbpUk
-            : (n) => formatAmount(n, donorCurrency);
+            : replicaCfg
+              ? (n) => formatReplicaMoney(n, replicaCfg)
+              : (n) => formatAmount(n, donorCurrency);
 
         const isSanctuary = donor.ref === 'sanctuary-defense-408' ||
                             donor.utm?.campaign === 'sanctuary_defense_408' ||
@@ -298,9 +308,11 @@ module.exports = function createTokenRouter(ctx) {
             ? 'pages/checkout-donor-pt'
             : isUkCheckout
               ? 'pages/checkout-donor-uk'
-              : (donor.utm?.template === 'standalone-v2' || isStandaloneV2Campaign(donor.ref))
-                ? 'pages/checkout-donor-v2'
-                : 'pages/checkout-donor';
+              : replicaCfg
+                ? 'pages/checkout-donor-replica'
+                : (donor.utm?.template === 'standalone-v2' || isStandaloneV2Campaign(donor.ref))
+                  ? 'pages/checkout-donor-v2'
+                  : 'pages/checkout-donor';
 
         const signer = donor.utm?.signer || {};
         const donorName = ((signer.firstName || '') + ' ' + (signer.lastName || '')).trim();
@@ -348,6 +360,7 @@ module.exports = function createTokenRouter(ctx) {
           signerZip,
           cadence,
           campaignOrigin,
+          replicaCfg,
           hasPendingPi: Boolean(req.cookies.__pending_pi)
         });
       } catch (e) {

@@ -2,191 +2,183 @@
   "id": "glioblastoma-lucia",
   "template": "standalone-v2",
   "language": "es",
-  "title": "Ayuda a Lucía a Luchar Contra su Tumor Cerebral",
-  "description": "Lucía, de 21 años, ha sido diagnosticada con un glioblastoma (GBM) de grado IV — el tumor cerebral más agresivo. Necesita urgentemente inmunoterapia con células dendríticas en Alemania — un tratamiento que no está cubierto por ningún sistema de salud pública en Europa.",
+  "currency": "EUR",
+  "beneficiary": "Lucía",
+  "title": "Ayuda a Lucía a acceder a la inmunoterapia en Alemania",
+  "description": "Lucía Fernández, estudiante de Medicina de 21 años en Madrid con glioblastoma grado IV, necesita con urgencia inmunoterapia personalizada de células dendríticas en IOZK (Alemania), no cubierta por la Seguridad Social.",
   "organizer": {
-    "name": "Carmen Delgado",
-    "initials": "CD",
-    "location": "Sevilla, España",
+    "name": "Carmen Fernández",
+    "initials": "CF",
+    "location": "Madrid, España",
     "verified": true,
-    "createdDate": "16 Ago 2026"
+    "createdDate": "20 Sep 2026"
   },
   "goal": 90000,
-  "raised": 34040,
-  "donorCount": 1135,
-  "daysLeft": 29,
+  "startDate": "2026-09-20",
+  "raised": 35640,
+  "donorCount": 1342,
+  "daysLeft": 300,
   "donationPresets": {
     "EUR": {
       "amounts": [
+        5,
         10,
         20,
         25,
         50,
-        100,
-        250
+        100
       ],
-      "default": 25
+      "default": 20
     }
   },
   "images": [
     {
       "url": "/images/campaigns/glioblastoma-lucia/1.jpg",
-      "thumb": "/images/campaigns/glioblastoma-lucia/1.jpg",
-      "alt": "Lucía en el hospital"
+      "thumb": "/images/campaigns/glioblastoma-lucia/gallery/1-thumb.jpg",
+      "alt": "Lucía Fernández en el pasillo del hospital junto al gotero"
     },
     {
       "url": "/images/campaigns/glioblastoma-lucia/2.jpg",
-      "thumb": "/images/campaigns/glioblastoma-lucia/2.jpg",
-      "alt": "Atención médica"
+      "thumb": "/images/campaigns/glioblastoma-lucia/gallery/2.jpg",
+      "alt": "Lucía Fernández antes del diagnóstico con su bata de estudiante de Medicina"
     },
     {
       "url": "/images/campaigns/glioblastoma-lucia/3.jpg",
-      "thumb": "/images/campaigns/glioblastoma-lucia/3.jpg",
-      "alt": "Tratamiento"
+      "thumb": "/images/campaigns/glioblastoma-lucia/gallery/3.jpg",
+      "alt": "Lucía Fernández durante la noche en neurocríticos junto al monitor"
     },
     {
       "url": "/images/campaigns/glioblastoma-lucia/4.jpg",
-      "thumb": "/images/campaigns/glioblastoma-lucia/4.jpg",
-      "alt": "Apoyo familiar"
+      "thumb": "/images/campaigns/glioblastoma-lucia/gallery/4.jpg",
+      "alt": "Lucía Fernández organizando su medicación diaria en casa"
     }
   ],
   "story": {
-    "intro": "Lucía es una estudiante de Medicina de 21 años de Sevilla, diagnosticada con Glioblastoma Multiforme (GBM) de grado IV — el tumor cerebral maligno más agresivo. El tratamiento estándar (cirugía, radioterapia, temozolomida) ofrece una supervivencia mediana de 14-16 meses. El único tratamiento que puede aumentar significativamente su supervivencia — la inmunoterapia con células dendríticas — solo está disponible en centros especializados en Alemania y no está cubierto por ningún sistema de salud pública en Europa.",
+    "intro": "Lucía Fernández, estudiante de Medicina de 21 años en Madrid con glioblastoma grado IV, necesita con urgencia inmunoterapia personalizada de células dendríticas en IOZK (Alemania), no cubierta por la Seguridad Social.",
     "sections": [
       {
-        "title": "El Diagnóstico",
+        "title": "Plan terapéutico y fases",
         "icon": "diagnosis",
-        "content": "Todo comenzó en diciembre de 2025, cuando Lucía empezó a sufrir cefaleas persistentes, especialmente matutinas, acompañadas de náuseas y visión borrosa en el ojo izquierdo. El 20 de diciembre, tras un episodio de convulsiones durante una clase en la Facultad de Medicina de la Universidad de Sevilla, fue trasladada de urgencia al Servicio de Neurocirugía del Hospital Universitario Virgen del Rocío.\\n\\nLa resonancia magnética (RM) reveló una masa de 4,2 cm en el lóbulo frontal derecho con captación en anillo característica de contraste y edema perilesional. La biopsia estereotáctica y el análisis molecular confirmaron el diagnóstico: Glioblastoma Multiforme, IDH-wildtype, grado IV según la OMS, con promotor MGMT no metilado — el subtipo molecular más desfavorable, que implica una respuesta reducida a la quimioterapia."
+        "content": "En una sola tarde, todo cambió para siempre.\n\nLucía tiene 21 años y estudia Medicina en la <strong>Universidad Complutense de Madrid</strong> con el sueño de dedicarse a la neurooncología. El 20 de diciembre de 2025 sufrió una crisis epiléptica repentina en clase y fue trasladada de urgencia al <strong>Hospital Universitario La Paz</strong>.\n\nUna resonancia craneal 3,0T detectó una <strong>lesión de 4,2 cm en el lóbulo frontal derecho</strong>. La biopsia confirmó el diagnóstico más duro posible: <strong>Glioblastoma Multiforme (GBM) grado IV, IDH-wildtype</strong>, con <strong>promotor MGMT no metilado (6,8%)</strong>.\n\nEl 10 de enero de 2026 los neurocirujanos de La Paz realizaron la resección máxima segura para preservar el habla, y Lucía completó todo el protocolo estándar del SNS (60 Gy de radioterapia y temozolomida). Al ser MGMT no metilado, la quimioterapia estándar ofrece una mediana de solo 12 a 15 meses; por eso su familia ha acudido al centro especializado IOZK en Colonia (Alemania)."
       },
       {
-        "title": "El Tratamiento Estándar y sus Límites",
-        "icon": "treatment",
-        "content": "Lucía se sometió a una resección quirúrgica parcial del tumor (exéresis subtotal) el 15 de enero de 2026 en el Hospital Virgen del Rocío — una resección completa no fue posible debido a la proximidad del tumor a las áreas funcionales del lenguaje. Siguió el protocolo Stupp: radioterapia concomitante (30 sesiones en 6 semanas) con temozolomida diaria, seguida de ciclos de mantenimiento con temozolomida.\\n\\nLos médicos fueron honestos: con el MGMT no metilado, la respuesta a la temozolomida se espera limitada. La supervivencia mediana con el tratamiento estándar es de 12-15 meses. La RM de control de septiembre de 2026 mostró un tumor residual estable en tamaño, pero los médicos advirtieron que la recurrencia es casi segura."
-      },
-      {
-        "title": "La Esperanza: Inmunoterapia con Células Dendríticas",
-        "icon": "hope",
-        "content": "Tras una investigación exhaustiva, la familia de Lucía identificó un programa especializado de inmunoterapia con células dendríticas en un centro oncológico certificado en Alemania. Un estudio clínico reciente (Nature Communications, agosto 2024) demostró un aumento del 68% en la supervivencia global mediana en pacientes con glioblastoma recurrente que recibieron vacunas de células dendríticas.\\n\\nEl tratamiento funciona así: se extraen células de la sangre de Lucía, se transforman en células dendríticas en el laboratorio, se «educan» con antígenos del propio tumor de Lucía, y se reinyectan para activar su sistema inmunitario contra el cáncer. Se requieren 4-6 ciclos durante 12 meses.\\n\\nEste tratamiento NO está cubierto por NINGÚN sistema de salud pública en Europa — ni el SNS español, ni la Seguridad Social, ni ninguna otra caja europea. Está clasificado como «terapia innovadora» y solo está disponible de forma privada."
-      },
-      {
-        "title": "Por Qué Necesitamos Vuestra Ayuda",
+        "title": "Cubierto por el SNS frente a lo que necesita financiación",
         "icon": "help",
-        "content": "Queremos ser completamente transparentes. El tratamiento estándar de Lucía está íntegramente cubierto por el Sistema Nacional de Salud. Lo que pedimos es exclusivamente para terapias que no están cubiertas por ningún sistema sanitario público en Europa — pero que pueden darle a Lucía una oportunidad real de vida más allá de los 14 meses del pronóstico estándar.",
-        "coveredLabel": "Cubierto por el SNS / Seguridad Social",
+        "content": "En España, ni las vacunas autólogas de células dendríticas ni los protocolos IO-VAC están financiados por el Sistema Nacional de Salud para glioblastoma adulto. En Alemania, estas inmunoterapias celulares personalizadas están autorizadas bajo el artículo 13 de la Ley Alemana de Medicamentos (§13 AMG).",
+        "coveredLabel": "Cubierto por el SNS",
         "coveredItems": [
-          "Diagnóstico inicial — RM cerebral, biopsia estereotáctica (Hospital Virgen del Rocío)",
-          "Resección quirúrgica del tumor (Hospital Virgen del Rocío)",
-          "Radioterapia — 30 sesiones, protocolo Stupp (Hospital Virgen del Rocío)",
-          "Quimioterapia con temozolomida (SNS)",
-          "Tumor Treating Fields / Optune — cubierto desde agosto 2025 (Cartera Común de Servicios)"
+          "Resonancia 3,0T urgente y biopsia estereotáctica",
+          "Craneotomía máxima segura (Hospital La Paz)",
+          "Radioterapia IMRT 60 Gy en 30 sesiones",
+          "Temozolomida concomitante y de mantenimiento"
         ],
-        "notCoveredLabel": "No cubierto por ningún sistema sanitario en Europa",
+        "notCoveredLabel": "No cubierto por el SNS (€90.000)",
         "notCoveredItems": [
-          "Inmunoterapia con células dendríticas — 4-6 ciclos en Alemania",
-          "Profilado molecular de nueva generación (NGS) para terapia personalizada",
-          "Terapia de protones (proton therapy) — centros públicos españoles aún no operativos",
-          "Traslado, alojamiento y acompañamiento en Alemania durante 12+ meses"
+          "Vacuna autóloga de células dendríticas (IO-VAC®)",
+          "Electrohipertermia modulada (mEHT)",
+          "Terapia de protones estereotáctica",
+          "12 meses de viajes y seguimiento inmunológico en Alemania"
         ]
       },
       {
-        "title": "Desglose de Costes",
+        "title": "Presupuesto detallado: €90.000",
         "icon": "cost",
-        "totalLabel": "Total",
+        "totalLabel": "Objetivo total de la campaña",
         "items": [
           {
-            "text": "Inmunoterapia con células dendríticas (4-6 ciclos, Alemania)",
-            "amount": 35000
+            "text": "Vacuna de células dendríticas IO-VAC (IOZK Colonia)",
+            "amount": 48000
           },
           {
-            "text": "Terapia de protones (proton therapy, Alemania)",
-            "amount": 25000
+            "text": "Terapia de protones estereotáctica (Alemania)",
+            "amount": 22000
           },
           {
-            "text": "Profilado molecular NGS y plan terapéutico personalizado",
+            "text": "Secuenciación molecular NGS y control inmunitario",
             "amount": 8000
           },
           {
-            "text": "Traslado, alojamiento y gastos de acompañamiento en Alemania (12+ meses)",
-            "amount": 15000
+            "text": "Viajes, logística y alojamiento (12 meses)",
+            "amount": 9000
           },
           {
-            "text": "Gastos médicos imprevistos y fondo de reserva",
-            "amount": 7000
+            "text": "Medicación de urgencia y fondo de contingencia",
+            "amount": 3000
           }
         ]
       }
     ],
     "quote": {
-      "text": "Quería ser médica para ayudar a la gente. Ahora aprendo lo que significa ser paciente — y lo insoportable que es saber que existe un tratamiento que podría salvarte, pero no poder acceder a él. Cada donación vuestra no es simplemente dinero — es tiempo de vida. Si lo consigo, os prometo dedicar mi vida a la neuro-oncología, para que nadie más pase por lo que estoy pasando yo.",
-      "author": "Lucía R."
+      "text": "«Quería ser médica para cuidar de los demás. Hoy soy yo quien está en la camilla sabiendo que existe un tratamiento capaz de darme tiempo de vida, mientras el reloj corre en mi contra. Cada aportación no es solo dinero: es tiempo para vivir.»",
+      "author": "Lucía Fernández, 21 años, Universidad Complutense de Madrid"
     }
   },
   "updates": [
     {
-      "date": "20 Sep 2026",
-      "title": "Resultados de la RM de control 📋",
-      "content": "La RM de control tras finalizar la radioterapia muestra un tumor residual estable sin nuevas lesiones. Los médicos del Virgen del Rocío dicen que es el mejor resultado posible con el tratamiento estándar, pero la recurrencia sigue siendo muy probable. La clínica en Alemania nos ha confirmado que pueden comenzar la inmunoterapia con células dendríticas en noviembre, si conseguimos la financiación.",
+      "date": "28 nov 2026",
+      "title": "€35.640 recaudados — a €9.360 de iniciar la Fase 2 en IOZK",
+      "content": "Más de 1.300 personas ya han apoyado a Lucía. Tras su resonancia de octubre, el equipo médico de IOZK en Colonia confirmó que es apta para iniciar la aféresis en cuanto alcancemos los €45.000 de la Fase 2, antes de que el tumor vuelva a crecer. Incluso €5, €10 o €20 acercan esa fecha.",
       "isNew": true
     },
     {
-      "date": "10 Sep 2026",
-      "title": "¡Hemos superado los 1.000 donantes! 🙏",
-      "content": "Vuestro apoyo nos emociona profundamente. Lucía ha terminado los ciclos de mantenimiento con temozolomida y se siente fuerte. Lee cada uno de vuestros mensajes y dice que le dais fuerza para seguir adelante. Cada euro nos acerca a Alemania.",
+      "date": "10 nov 2026",
+      "title": "Más de 1.000 donantes — actualización de mantenimiento",
+      "content": "Nos emociona profundamente la solidaridad de tantas personas, personal del Hospital La Paz y compañeros de la facultad. Lucía sigue con temozolomida de mantenimiento y lee cada uno de vuestros mensajes en las tardes difíciles.",
       "isNew": false
     },
     {
-      "date": "27 Ago 2026",
-      "title": "Noticias del hospital",
-      "content": "Lucía ha terminado la radioquimioterapia concomitante en el Virgen del Rocío. Ha tenido cansancio y náuseas, pero su fortaleza mental es increíble. Su oncóloga nos ha explicado que con el MGMT no metilado, la temozolomida sola no es suficiente — por eso la inmunoterapia es crucial.",
+      "date": "14 oct 2026",
+      "title": "La resonancia 3,0T muestra enfermedad estable",
+      "content": "La resonancia del 12 de octubre en La Paz muestra una cavidad quirúrgica estable de 3,8 × 2,4 cm sin nuevas lesiones (criterio RANO). Sus oncólogos insistieron en que este es el momento óptimo para añadir la inmunoterapia de células dendríticas.",
       "isNew": false
     },
     {
-      "date": "16 Ago 2026",
-      "title": "La campaña ha comenzado",
-      "content": "Con el corazón encogido pero con determinación, lanzamos esta llamada. Tras meses de tratamiento intensivo en el sistema público, los médicos nos dijeron con claridad: el tratamiento estándar da tiempo, pero la inmunoterapia puede dar vida. Desgraciadamente, no está cubierta en ningún país de Europa. Creemos en la solidaridad.",
+      "date": "20 sep 2026",
+      "title": "Lanzamiento de la campaña",
+      "content": "Con todo el corazón lanzamos esta campaña mientras Lucía termina la quimiorradioterapia en el SNS. El tratamiento estándar compra meses valiosos; la inmunoterapia personalizada en Alemania le da una oportunidad real.",
       "isNew": false
     }
   ],
   "milestones": [
     {
-      "amount": 18000,
-      "label": "Fin del tratamiento estándar y profilado molecular",
+      "amount": 25200,
+      "label": "Fase 1 — Craneotomía y quimiorradioterapia SNS (completada)",
       "reached": true
     },
     {
       "amount": 45000,
-      "label": "50% — Inicio de la inmunoterapia con células dendríticas",
+      "label": "Fase 2 — Aféresis de monocitos y fabricación de vacuna IO-VAC (objetivo actual)",
       "reached": false
     },
     {
       "amount": 72000,
-      "label": "80% — Terapia de protones",
+      "label": "Fase 3 — Ciclos de vacuna y electrohipertermia modulada",
       "reached": false
     },
     {
       "amount": 90000,
-      "label": "Objetivo — Cobertura completa del tratamiento en Alemania 🎉",
+      "label": "Fase 4 — Terapia de protones y 12 meses de seguimiento",
       "reached": false
     }
   ],
   "topDonors": [
     {
-      "name": "Asociación Estudiantes Medicina US",
-      "amount": 890,
+      "name": "Asociación de Estudiantes de Medicina UCM",
+      "amount": 1000,
       "initials": "AE",
       "color": "from-amber-400 to-amber-500",
       "rank": 1
     },
     {
-      "name": "Familia Rodríguez",
-      "amount": 520,
-      "initials": "FR",
+      "name": "Familia Fernández",
+      "amount": 650,
+      "initials": "FF",
       "color": "from-gray-400 to-gray-500",
       "rank": 2
     },
     {
       "name": "Anónimo",
-      "amount": 430,
+      "amount": 400,
       "initials": "?",
       "color": "from-orange-400 to-orange-500",
       "rank": 3
@@ -194,12 +186,12 @@
   ],
   "recentDonors": [
     {
-      "name": "María C.",
+      "name": "María G.",
       "amount": 20,
       "time": "hace 2 min",
-      "initials": "MC",
+      "initials": "MG",
       "color": "from-rose-400 to-rose-500",
-      "message": "¡Fuerza, bonita!"
+      "message": "¡Mucho ánimo, Lucía!"
     },
     {
       "name": "Anónimo",
@@ -210,147 +202,83 @@
       "message": ""
     },
     {
-      "name": "Pablo R.",
-      "amount": 15,
-      "time": "hace 14 min",
-      "initials": "PR",
+      "name": "Carlos R.",
+      "amount": 10,
+      "time": "hace 15 min",
+      "initials": "CR",
       "color": "from-blue-400 to-blue-500",
-      "message": "De un compañero de promo"
+      "message": "De un compañero de Medicina en Madrid"
     },
     {
-      "name": "Elena V.",
-      "amount": 40,
-      "time": "hace 22 min",
-      "initials": "EV",
+      "name": "Laura M.",
+      "amount": 50,
+      "time": "hace 26 min",
+      "initials": "LM",
       "color": "from-violet-400 to-violet-500",
-      "message": "Mucho ánimo"
+      "message": "Mucha fuerza para ti y tu familia"
     },
     {
-      "name": "Javier G.",
-      "amount": 30,
-      "time": "hace 35 min",
-      "initials": "JG",
+      "name": "Javier P.",
+      "amount": 20,
+      "time": "hace 39 min",
+      "initials": "JP",
       "color": "from-emerald-400 to-emerald-500",
       "message": ""
     },
     {
       "name": "Anónimo",
-      "amount": 50,
-      "time": "hace 2 horas",
+      "amount": 100,
+      "time": "hace 1 hora",
       "initials": "?",
       "color": "from-amber-400 to-amber-500",
-      "message": "Que te cures pronto"
+      "message": "Lo vas a conseguir, Lucía"
     },
     {
-      "name": "Carmen D.",
-      "amount": 10,
-      "time": "hace 2 horas",
-      "initials": "CD",
-      "color": "from-pink-400 to-pink-500",
-      "message": ""
-    },
-    {
-      "name": "Miguel L.",
-      "amount": 35,
-      "time": "hace 3 horas",
-      "initials": "ML",
-      "color": "from-cyan-400 to-cyan-500",
-      "message": "¡Tú puedes, Lucía!"
-    },
-    {
-      "name": "Ana M.",
+      "name": "Ana S.",
       "amount": 15,
+      "time": "hace 2 horas",
+      "initials": "AS",
+      "color": "from-rose-400 to-rose-500",
+      "message": "Un abrazo enorme desde Valencia"
+    },
+    {
+      "name": "David L.",
+      "amount": 25,
       "time": "hace 3 horas",
-      "initials": "AM",
-      "color": "from-indigo-400 to-indigo-500",
-      "message": "Desde Málaga con cariño"
-    },
-    {
-      "name": "Anónimo",
-      "amount": 20,
-      "time": "hace 4 horas",
-      "initials": "?",
+      "initials": "DL",
       "color": "from-gray-400 to-gray-500",
-      "message": ""
+      "message": "¡Sigue luchando!"
     },
     {
-      "name": "Fernando T.",
-      "amount": 45,
+      "name": "Elena V.",
+      "amount": 20,
+      "time": "hace 3 horas",
+      "initials": "EV",
+      "color": "from-blue-400 to-blue-500",
+      "message": "Desde Sevilla con todo el cariño"
+    },
+    {
+      "name": "Pablo N.",
+      "amount": 50,
       "time": "hace 4 horas",
-      "initials": "FT",
-      "color": "from-teal-400 to-teal-500",
+      "initials": "PN",
+      "color": "from-violet-400 to-violet-500",
       "message": ""
     },
     {
-      "name": "Isabel S.",
+      "name": "Sofía D.",
       "amount": 10,
       "time": "hace 5 horas",
-      "initials": "IS",
-      "color": "from-orange-400 to-orange-500",
-      "message": "Fuerza para toda la familia"
+      "initials": "SD",
+      "color": "from-emerald-400 to-emerald-500",
+      "message": "Toda la fuerza del mundo"
     },
     {
-      "name": "Carlos H.",
+      "name": "Miguel A.",
       "amount": 25,
       "time": "hace 5 horas",
-      "initials": "CH",
-      "color": "from-purple-400 to-purple-500",
-      "message": ""
-    },
-    {
-      "name": "Anónimo",
-      "amount": 15,
-      "time": "hace 6 horas",
-      "initials": "?",
-      "color": "from-gray-400 to-gray-500",
-      "message": "Estamos contigo"
-    },
-    {
-      "name": "Pedro N.",
-      "amount": 20,
-      "time": "hace 6 horas",
-      "initials": "PN",
-      "color": "from-lime-400 to-lime-500",
-      "message": ""
-    },
-    {
-      "name": "Laura P.",
-      "amount": 10,
-      "time": "hace 7 horas",
-      "initials": "LP",
-      "color": "from-fuchsia-400 to-fuchsia-500",
-      "message": "Desde Barcelona"
-    },
-    {
-      "name": "Alejandro G.",
-      "amount": 30,
-      "time": "hace 8 horas",
-      "initials": "AG",
-      "color": "from-sky-400 to-sky-500",
-      "message": ""
-    },
-    {
-      "name": "Anónimo",
-      "amount": 5,
-      "time": "hace 8 horas",
-      "initials": "?",
-      "color": "from-gray-400 to-gray-500",
-      "message": "Lo que puedo"
-    },
-    {
-      "name": "Sofía A.",
-      "amount": 20,
-      "time": "hace 9 horas",
-      "initials": "SA",
-      "color": "from-red-400 to-red-500",
-      "message": "Rezamos por ti"
-    },
-    {
-      "name": "Diego Z.",
-      "amount": 15,
-      "time": "hace 10 horas",
-      "initials": "DZ",
-      "color": "from-yellow-400 to-yellow-500",
+      "initials": "MA",
+      "color": "from-amber-400 to-amber-500",
       "message": ""
     }
   ]

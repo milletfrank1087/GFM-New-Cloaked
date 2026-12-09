@@ -2,192 +2,183 @@
   "id": "glioblastoma-serafina",
   "template": "standalone-v2",
   "language": "it",
-  "title": "Aiuta Serafina a Combattere il Tumore al Cervello",
-  "description": "Serafina, 21 anni, è stata diagnosticata con un glioblastoma (GBM) di grado IV — il tumore cerebrale più aggressivo. Ha urgente bisogno di immunoterapia con cellule dendritiche in Germania — un trattamento non coperto da nessun sistema sanitario pubblico in Europa.",
+  "currency": "EUR",
+  "beneficiary": "Serafina",
+  "title": "Aiuta Serafina ad accedere all’immunoterapia in Germania",
+  "description": "Serafina Conti, studentessa di Medicina di 21 anni a Bologna con glioblastoma di grado IV, ha bisogno urgente dell’immunoterapia personalizzata a cellule dendritiche presso l’IOZK in Germania, non coperta dal SSN.",
   "organizer": {
-    "name": "Eleonora Castagna",
+    "name": "Elena Conti",
     "initials": "EC",
-    "location": "Milano, Italia",
+    "location": "Bologna, Italia",
     "verified": true,
-    "createdDate": "16 Ago 2026"
+    "createdDate": "20 Sep 2026"
   },
   "goal": 90000,
-  "raised": 38420,
-  "donorCount": 947,
-  "daysLeft": 29,
+  "startDate": "2026-09-20",
+  "raised": 36120,
+  "donorCount": 1488,
+  "daysLeft": 300,
   "donationPresets": {
     "EUR": {
       "amounts": [
+        5,
         10,
         20,
         25,
         50,
-        100,
-        250
+        100
       ],
-      "default": 25
+      "default": 20
     }
   },
   "images": [
     {
       "url": "/images/campaigns/glioblastoma-serafina/1.jpg",
-      "thumb": "/images/campaigns/glioblastoma-serafina/1.jpg",
-      "alt": "Serafina in ospedale"
+      "thumb": "/images/campaigns/glioblastoma-serafina/gallery/1-thumb.jpg",
+      "alt": "Serafina Conti nel corridoio dell’ospedale accanto alla flebo"
     },
     {
       "url": "/images/campaigns/glioblastoma-serafina/2.jpg",
-      "thumb": "/images/campaigns/glioblastoma-serafina/2.jpg",
-      "alt": "Cure mediche"
+      "thumb": "/images/campaigns/glioblastoma-serafina/gallery/2.jpg",
+      "alt": "Serafina Conti prima della diagnosi con il camice da studentessa di Medicina"
     },
     {
       "url": "/images/campaigns/glioblastoma-serafina/3.jpg",
-      "thumb": "/images/campaigns/glioblastoma-serafina/3.jpg",
-      "alt": "Trattamento"
+      "thumb": "/images/campaigns/glioblastoma-serafina/gallery/3.jpg",
+      "alt": "Serafina Conti di notte in neuro-rianimazione accanto al monitor"
     },
     {
       "url": "/images/campaigns/glioblastoma-serafina/4.jpg",
-      "thumb": "/images/campaigns/glioblastoma-serafina/4.jpg",
-      "alt": "Sostegno familiare"
+      "thumb": "/images/campaigns/glioblastoma-serafina/gallery/4.jpg",
+      "alt": "Serafina Conti al tavolo di casa mentre organizza i farmaci quotidiani"
     }
   ],
   "story": {
-    "intro": "Serafina è una studentessa di Medicina di 21 anni di Milano, a cui è stato diagnosticato un Glioblastoma Multiforme (GBM) di grado IV — il tumore cerebrale maligno più aggressivo. Il trattamento standard (chirurgia, radioterapia, temozolomide) offre una sopravvivenza mediana di 14-16 mesi. L'unico trattamento che può aumentare significativamente la sua sopravvivenza — l'immunoterapia con cellule dendritiche — è disponibile solo in centri specializzati in Germania e non è coperto da nessun sistema sanitario pubblico in Europa.",
+    "intro": "Serafina Conti, studentessa di Medicina di 21 anni a Bologna con glioblastoma di grado IV, ha bisogno urgente dell’immunoterapia personalizzata a cellule dendritiche presso l’IOZK in Germania, non coperta dal SSN.",
     "sections": [
       {
-        "title": "La Diagnosi",
+        "title": "Percorso clinico e traguardi",
         "icon": "diagnosis",
-        "content": "Tutto è iniziato nell'ottobre 2025, quando Serafina ha cominciato a soffrire di cefalee persistenti, soprattutto mattutine, accompagnate da nausea e visione offuscata all'occhio sinistro. Il 20 ottobre, dopo un episodio di convulsioni durante una lezione alla Facoltà di Medicina dell'Università Statale di Milano, è stata trasferita d'urgenza al Dipartimento di Neurochirurgia della Fondazione IRCCS Istituto Neurologico Carlo Besta.\\n\\nLa risonanza magnetica (RM) ha rivelato una massa di 4,2 cm nel lobo frontale destro con captazione ad anello caratteristica e edema perilesionale. La biopsia stereotassica e l'analisi molecolare hanno confermato la diagnosi: Glioblastoma Multiforme, IDH-wildtype, grado IV secondo l'OMS, con promotore MGMT non metilato — il sottotipo molecolare più sfavorevole, che implica una risposta ridotta alla chemioterapia."
+        "content": "In un solo pomeriggio, tutto è cambiato.\n\nSerafina ha 21 anni e studia Medicina all’<strong>Università di Bologna</strong> con il sogno di specializzarsi in neuro-oncologia. Il 20 dicembre 2025, dopo una crisi improvvisa a lezione, è stata portata d’urgenza al <strong>Policlinico Sant’Orsola-Malpighi</strong>.\n\nUna risonanza 3,0T ha rivelato una <strong>lesione di 4,2 cm nel lobo frontale destro</strong>. La biopsia ha confermato la diagnosi più dura: <strong>Glioblastoma Multiforme (GBM) grado IV, IDH-wildtype</strong>, con <strong>promotore MGMT non metilato (6,8%)</strong>.\n\nIl 10 gennaio 2026 i neurochirurghi del Sant’Orsola hanno eseguito la resezione massima sicura per preservare il linguaggio, seguita dal protocollo Stupp del SSN (60 Gy di radioterapia e temozolomide). Con MGMT non metilato, la chemio standard offre solo 12–15 mesi mediani: per questo la famiglia si è rivolta al centro specializzato IOZK di Colonia, in Germania."
       },
       {
-        "title": "Il Trattamento Standard e i Suoi Limiti",
-        "icon": "treatment",
-        "content": "Serafina è stata sottoposta a resezione chirurgica parziale del tumore (exeresi subtotale) il 15 novembre 2025 all'Istituto Besta — una resezione completa non era possibile a causa della prossimità del tumore alle aree funzionali del linguaggio. Ha poi seguito il protocollo Stupp: radioterapia concomitante (30 sedute in 6 settimane) con temozolomide giornaliera, seguita da cicli di mantenimento con temozolomide.\\n\\nI medici sono stati onesti: con il MGMT non metilato, la risposta alla temozolomide è attesa come limitata. La sopravvivenza mediana con il trattamento standard è di 12-15 mesi. La RM di controllo di settembre 2026 ha mostrato un tumore residuo stabile in dimensioni, ma i medici hanno avvertito che la recidiva è quasi certa."
-      },
-      {
-        "title": "La Speranza: Immunoterapia con Cellule Dendritiche",
-        "icon": "hope",
-        "content": "Dopo una ricerca approfondita, la famiglia di Serafina ha individuato un programma specializzato di immunoterapia con cellule dendritiche in un centro oncologico certificato in Germania. Uno studio clinico recente (Nature Communications, agosto 2024) ha dimostrato un aumento del 68% nella sopravvivenza globale mediana nei pazienti con glioblastoma ricorrente che hanno ricevuto vaccini a cellule dendritiche.\\n\\nIl trattamento funziona così: vengono prelevate cellule dal sangue di Serafina, trasformate in cellule dendritiche in laboratorio, «addestrate» con antigeni del suo stesso tumore, e reiniettate per attivare il sistema immunitario contro il cancro. Sono necessari 4-6 cicli nell'arco di 12 mesi.\\n\\nQuesto trattamento NON è coperto da NESSUN sistema sanitario pubblico in Europa — né il SSN italiano, né l'AIFA, né alcuna altra cassa europea. È classificato come «terapia innovativa» ed è disponibile esclusivamente in forma privata."
-      },
-      {
-        "title": "Perché Abbiamo Bisogno del Vostro Aiuto",
+        "title": "Coperto dal SSN vs. ciò che richiede fondi",
         "icon": "help",
-        "content": "Vogliamo essere completamente trasparenti. Il trattamento standard di Serafina è coperto dal SSN. Ciò che chiediamo riguarda esclusivamente terapie che non sono coperte da nessun sistema sanitario pubblico in Europa — ma che possono dare a Serafina una reale possibilità di vita oltre i 14 mesi della prognosi standard. In Italia, il dispositivo Optune (Tumor Treating Fields) non è rimborsato in modo automatico dal SSN — è possibile solo su autorizzazione caso per caso della ASL, con lunghi tempi di attesa e esito incerto.",
-        "coveredLabel": "Coperto dal SSN / ASL",
+        "content": "In Italia i vaccini autologhi a cellule dendritiche (IO-VAC) per il glioblastoma adulto non sono rimborsati dal Servizio Sanitario Nazionale. In Germania tali immunoterapie cellulari personalizzate sono autorizzate ai sensi del §13 della Legge Tedesca sui Medicinali (AMG).",
+        "coveredLabel": "Coperto dal SSN",
         "coveredItems": [
-          "Diagnosi iniziale — RM cerebrale, biopsia stereotassica (Istituto Besta, Milano)",
-          "Resezione chirurgica del tumore (Istituto Besta, Milano)",
-          "Radioterapia — 30 sedute, protocollo Stupp (SSN)",
-          "Chemioterapia con temozolomide (SSN)",
-          "Test molecolari standard IDH e metilazione MGMT"
+          "RM 3,0T urgente e biopsia stereotassica",
+          "Craniotomia massima sicura (Sant’Orsola)",
+          "Radioterapia IMRT 60 Gy in 30 sedute",
+          "Temozolomide concomitante e di mantenimento"
         ],
-        "notCoveredLabel": "Non coperto da nessun sistema sanitario in Europa",
+        "notCoveredLabel": "Non coperto dal SSN (€90.000)",
         "notCoveredItems": [
-          "Immunoterapia con cellule dendritiche — 4-6 cicli in Germania",
-          "Tumor Treating Fields / Optune — non rimborsato dal SSN (solo autorizzazione caso per caso ASL, ~€21.000/mese)",
-          "Protonterapia (proton therapy) — il CNAO di Pavia non tratta il GBM come indicazione standard",
-          "Profilazione molecolare di nuova generazione (NGS) per terapia personalizzata",
-          "Trasferimento, alloggio e accompagnamento in Germania per 12+ mesi"
+          "Vaccino autologo a cellule dendritiche (IO-VAC®)",
+          "Elettroipertermia modulata (mEHT)",
+          "Protonterapia stereotassica",
+          "12 mesi di viaggi e monitoraggio immunitario in Germania"
         ]
       },
       {
-        "title": "Dettaglio dei Costi",
+        "title": "Budget dettagliato: €90.000",
         "icon": "cost",
-        "totalLabel": "Totale",
+        "totalLabel": "Obiettivo totale",
         "items": [
           {
-            "text": "Immunoterapia con cellule dendritiche (4-6 cicli, Germania)",
-            "amount": 35000
+            "text": "Vaccino a cellule dendritiche IO-VAC (IOZK Colonia)",
+            "amount": 48000
           },
           {
-            "text": "Protonterapia (proton therapy, Germania)",
-            "amount": 25000
+            "text": "Protonterapia stereotassica (Germania)",
+            "amount": 22000
           },
           {
-            "text": "Profilazione molecolare NGS e piano terapeutico personalizzato",
+            "text": "Sequenziamento NGS e monitoraggio immunitario",
             "amount": 8000
           },
           {
-            "text": "Trasferimento, alloggio e spese di accompagnamento in Germania (12+ mesi)",
-            "amount": 15000
+            "text": "Viaggi, logistica e alloggio (12 mesi)",
+            "amount": 9000
           },
           {
-            "text": "Spese mediche impreviste e fondo di riserva",
-            "amount": 7000
+            "text": "Farmaci d’emergenza e fondo imprevisti",
+            "amount": 3000
           }
         ]
       }
     ],
     "quote": {
-      "text": "Volevo diventare medico per aiutare le persone. Ora imparo cosa significa essere paziente — e quanto sia insopportabile sapere che esiste un trattamento che potrebbe salvarti, ma non potervi accedere. Ogni vostra donazione non è semplicemente denaro — è tempo di vita. Se ce la faccio, vi prometto di dedicare la mia vita alla neuro-oncologia, perché nessun altro debba vivere quello che sto vivendo io.",
-      "author": "Serafina L."
+      "text": "«Volevo diventare medico per salvare vite. Ora scopro cosa significa essere paziente e sapere che esiste una cura in grado di regalarti tempo, mentre l’orologio corre. Ogni donazione non è solo denaro: è tempo per vivere.»",
+      "author": "Serafina Conti, 21 anni, Università di Bologna"
     }
   },
   "updates": [
     {
-      "date": "20 Set 2026",
-      "title": "Risultati della RM di controllo 📋",
-      "content": "La RM di controllo dopo la fine della radioterapia mostra un tumore residuo stabile senza nuove lesioni. I medici al Besta dicono che è il miglior risultato possibile con il trattamento standard, ma la recidiva resta molto probabile. La clinica in Germania ci ha confermato che possono iniziare l'immunoterapia con cellule dendritiche a novembre, se otteniamo il finanziamento.",
+      "date": "28 nov 2026",
+      "title": "€36.120 raccolti — mancano €8.880 per iniziare la Fase 2 all’IOZK",
+      "content": "Oltre 1.400 persone sono già al fianco di Serafina. Dopo la RM di ottobre, il team IOZK di Colonia ha confermato l’idoneità all’aferesi appena raggiungeremo la soglia di €45.000 della Fase 2, prima di una possibile ripresa di malattia. Anche €5, €10 o €20 avvicinano quel giorno.",
       "isNew": true
     },
     {
-      "date": "10 Set 2026",
-      "title": "Abbiamo superato i 900 donatori! 🙏",
-      "content": "Il vostro sostegno ci commuove profondamente. Serafina ha terminato i cicli di mantenimento con temozolomide e si sente forte. Legge ogni vostro messaggio e dice che le date la forza di andare avanti. Ogni euro ci avvicina alla Germania.",
+      "date": "10 nov 2026",
+      "title": "Oltre 1.100 donatori — aggiornamento terapie",
+      "content": "Siamo profondamente commossi dalla vicinanza di tante persone, del personale del Sant’Orsola e degli studenti di Bologna. Serafina prosegue la temozolomide e legge ogni vostro messaggio nelle sere più dure.",
       "isNew": false
     },
     {
-      "date": "27 Ago 2026",
-      "title": "Aggiornamento dall'ospedale",
-      "content": "Serafina ha terminato la radiochemioterapia concomitante al Besta. Ha avuto stanchezza e nausea, ma la sua forza mentale è incredibile. La sua oncologa ci ha spiegato che con il MGMT non metilato, la temozolomide da sola non basta — ecco perché l'immunoterapia è cruciale.",
+      "date": "14 ott 2026",
+      "title": "RM 3,0T post-radioterapia: quadro stabile",
+      "content": "La risonanza del 12 ottobre al Sant’Orsola mostra una cavità stabile di 3,8 × 2,4 cm senza nuove lesioni (RANO stabile). Gli oncologi hanno ribadito che questa è la finestra ideale per avviare l’immunoterapia.",
       "isNew": false
     },
     {
-      "date": "16 Ago 2026",
-      "title": "La campagna è partita",
-      "content": "Con il cuore pesante ma con determinazione, lanciamo questo appello. Dopo mesi di trattamento intensivo nel sistema pubblico, i medici ci hanno detto chiaramente: il trattamento standard dà tempo, ma l'immunoterapia può dare vita. Purtroppo, non è coperta in nessun paese d'Europa. Crediamo nella solidarietà.",
+      "date": "20 set 2026",
+      "title": "Lancio della raccolta fondi",
+      "content": "Con determinazione lanciamo questo appello al termine della chemioradioterapia del SSN. Le cure standard guadagnano mesi preziosi; l’immunoterapia in Germania le offre una vera speranza.",
       "isNew": false
     }
   ],
   "milestones": [
     {
-      "amount": 18000,
-      "label": "Fine del trattamento standard e profilazione molecolare",
+      "amount": 25200,
+      "label": "Fase 1 — Craniotomia e chemioradioterapia SSN (completata)",
       "reached": true
     },
     {
       "amount": 45000,
-      "label": "50% — Inizio dell'immunoterapia con cellule dendritiche",
+      "label": "Fase 2 — Aferesi dei monociti e sintesi del vaccino IO-VAC (obiettivo attuale)",
       "reached": false
     },
     {
       "amount": 72000,
-      "label": "80% — Protonterapia",
+      "label": "Fase 3 — Cicli vaccinali ed elettroipertermia modulata",
       "reached": false
     },
     {
       "amount": 90000,
-      "label": "Obiettivo — Copertura completa del trattamento in Germania 🎉",
+      "label": "Fase 4 — Protonterapia e 12 mesi di monitoraggio",
       "reached": false
     }
   ],
   "topDonors": [
     {
-      "name": "Associazione Studenti Medicina Statale",
-      "amount": 910,
+      "name": "Associazione Studenti Medicina Bologna",
+      "amount": 1000,
       "initials": "AS",
       "color": "from-amber-400 to-amber-500",
       "rank": 1
     },
     {
-      "name": "Famiglia Lombardi",
-      "amount": 540,
-      "initials": "FL",
+      "name": "Famiglia Conti",
+      "amount": 650,
+      "initials": "FC",
       "color": "from-gray-400 to-gray-500",
       "rank": 2
     },
     {
       "name": "Anonimo",
-      "amount": 440,
+      "amount": 400,
       "initials": "?",
       "color": "from-orange-400 to-orange-500",
       "rank": 3
@@ -195,12 +186,12 @@
   ],
   "recentDonors": [
     {
-      "name": "Giulia C.",
+      "name": "Giulia R.",
       "amount": 20,
       "time": "2 min fa",
-      "initials": "GC",
+      "initials": "GR",
       "color": "from-rose-400 to-rose-500",
-      "message": "Forza, piccola!"
+      "message": "Forza Serafina, non mollare!"
     },
     {
       "name": "Anonimo",
@@ -211,147 +202,83 @@
       "message": ""
     },
     {
-      "name": "Marco R.",
-      "amount": 15,
+      "name": "Marco B.",
+      "amount": 10,
       "time": "14 min fa",
-      "initials": "MR",
+      "initials": "MB",
       "color": "from-blue-400 to-blue-500",
-      "message": "Da un collega di corso"
+      "message": "Da un collega di Medicina a Bologna"
     },
     {
-      "name": "Valentina V.",
-      "amount": 40,
-      "time": "22 min fa",
-      "initials": "VV",
+      "name": "Chiara F.",
+      "amount": 50,
+      "time": "25 min fa",
+      "initials": "CF",
       "color": "from-violet-400 to-violet-500",
-      "message": "Buona guarigione"
+      "message": "Un abbraccio fortissimo a te ed Elena"
     },
     {
-      "name": "Luca G.",
-      "amount": 30,
-      "time": "35 min fa",
-      "initials": "LG",
+      "name": "Luca M.",
+      "amount": 20,
+      "time": "37 min fa",
+      "initials": "LM",
       "color": "from-emerald-400 to-emerald-500",
       "message": ""
     },
     {
       "name": "Anonimo",
-      "amount": 50,
-      "time": "2 ore fa",
+      "amount": 100,
+      "time": "1 ora fa",
       "initials": "?",
       "color": "from-amber-400 to-amber-500",
-      "message": "Guarisci presto"
+      "message": "Ce la farai Serafina"
     },
     {
-      "name": "Chiara D.",
-      "amount": 10,
-      "time": "2 ore fa",
-      "initials": "CD",
-      "color": "from-pink-400 to-pink-500",
-      "message": ""
-    },
-    {
-      "name": "Alessandro L.",
-      "amount": 35,
-      "time": "3 ore fa",
-      "initials": "AL",
-      "color": "from-cyan-400 to-cyan-500",
-      "message": "Ce la farai, Serafina!"
-    },
-    {
-      "name": "Francesca M.",
+      "name": "Francesca T.",
       "amount": 15,
+      "time": "2 ore fa",
+      "initials": "FT",
+      "color": "from-rose-400 to-rose-500",
+      "message": "Con tutto il cuore da Milano"
+    },
+    {
+      "name": "Matteo V.",
+      "amount": 25,
       "time": "3 ore fa",
-      "initials": "FM",
-      "color": "from-indigo-400 to-indigo-500",
-      "message": "Da Napoli con affetto"
-    },
-    {
-      "name": "Anonimo",
-      "amount": 20,
-      "time": "4 ore fa",
-      "initials": "?",
+      "initials": "MV",
       "color": "from-gray-400 to-gray-500",
-      "message": ""
+      "message": "Continua a lottare!"
     },
     {
-      "name": "Davide T.",
-      "amount": 45,
+      "name": "Sara L.",
+      "amount": 20,
+      "time": "3 ore fa",
+      "initials": "SL",
+      "color": "from-blue-400 to-blue-500",
+      "message": "Ti siamo vicini da Roma"
+    },
+    {
+      "name": "Andrea P.",
+      "amount": 50,
       "time": "4 ore fa",
-      "initials": "DT",
-      "color": "from-teal-400 to-teal-500",
+      "initials": "AP",
+      "color": "from-violet-400 to-violet-500",
       "message": ""
     },
     {
-      "name": "Elena S.",
+      "name": "Valentina C.",
       "amount": 10,
       "time": "5 ore fa",
-      "initials": "ES",
-      "color": "from-orange-400 to-orange-500",
-      "message": "Forza a tutta la famiglia"
+      "initials": "VC",
+      "color": "from-emerald-400 to-emerald-500",
+      "message": "Prego per te Serafina"
     },
     {
-      "name": "Roberto H.",
+      "name": "Davide G.",
       "amount": 25,
       "time": "5 ore fa",
-      "initials": "RH",
-      "color": "from-purple-400 to-purple-500",
-      "message": ""
-    },
-    {
-      "name": "Anonimo",
-      "amount": 15,
-      "time": "6 ore fa",
-      "initials": "?",
-      "color": "from-gray-400 to-gray-500",
-      "message": "Siamo con te"
-    },
-    {
-      "name": "Andrea N.",
-      "amount": 20,
-      "time": "6 ore fa",
-      "initials": "AN",
-      "color": "from-lime-400 to-lime-500",
-      "message": ""
-    },
-    {
-      "name": "Sara P.",
-      "amount": 10,
-      "time": "7 ore fa",
-      "initials": "SP",
-      "color": "from-fuchsia-400 to-fuchsia-500",
-      "message": "Da Roma"
-    },
-    {
-      "name": "Matteo G.",
-      "amount": 30,
-      "time": "8 ore fa",
-      "initials": "MG",
-      "color": "from-sky-400 to-sky-500",
-      "message": ""
-    },
-    {
-      "name": "Anonimo",
-      "amount": 5,
-      "time": "8 ore fa",
-      "initials": "?",
-      "color": "from-gray-400 to-gray-500",
-      "message": "Quel che posso"
-    },
-    {
-      "name": "Federica A.",
-      "amount": 20,
-      "time": "9 ore fa",
-      "initials": "FA",
-      "color": "from-red-400 to-red-500",
-      "message": "Preghiamo per te"
-    },
-    {
-      "name": "Simone Z.",
-      "amount": 15,
-      "time": "10 ore fa",
-      "initials": "SZ",
-      "color": "from-yellow-400 to-yellow-500",
+      "initials": "DG",
+      "color": "from-amber-400 to-amber-500",
       "message": ""
     }
   ]

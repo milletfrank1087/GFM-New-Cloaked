@@ -1,0 +1,285 @@
+{
+  "id": "glioblastoma-hannah",
+  "template": "standalone-v2",
+  "language": "en",
+  "currency": "NZD",
+  "beneficiary": "Hannah",
+  "title": "Help Hannah Access Lifesaving Immunotherapy in Germany",
+  "description": "Hannah Reid, 21, a University of Auckland medical student diagnosed with grade 4 glioblastoma, urgently needs private dendritic cell immunotherapy at IOZK in Germany — not funded publicly in NZ.",
+  "organizer": {
+    "name": "Sarah Reid",
+    "initials": "SR",
+    "location": "Auckland, New Zealand",
+    "verified": true,
+    "createdDate": "20 Sep 2026"
+  },
+  "goal": 160000,
+  "startDate": "2026-09-20",
+  "raised": 61840,
+  "donorCount": 1246,
+  "daysLeft": 300,
+  "donationPresets": {
+    "NZD": {
+      "amounts": [
+        10,
+        20,
+        30,
+        50,
+        100,
+        250
+      ],
+      "default": 30
+    }
+  },
+  "images": [
+    {
+      "url": "/images/campaigns/glioblastoma-hannah/1.jpg",
+      "thumb": "/images/campaigns/glioblastoma-hannah/gallery/1-thumb.jpg",
+      "alt": "Hannah Reid standing in a hospital corridor leaning on an IV drip stand"
+    },
+    {
+      "url": "/images/campaigns/glioblastoma-hannah/2.jpg",
+      "thumb": "/images/campaigns/glioblastoma-hannah/gallery/2.jpg",
+      "alt": "Hannah Reid before diagnosis in her medical student white coat"
+    },
+    {
+      "url": "/images/campaigns/glioblastoma-hannah/3.jpg",
+      "thumb": "/images/campaigns/glioblastoma-hannah/gallery/3.jpg",
+      "alt": "Hannah Reid overnight in neuro-critical care beside the heart monitor"
+    },
+    {
+      "url": "/images/campaigns/glioblastoma-hannah/4.jpg",
+      "thumb": "/images/campaigns/glioblastoma-hannah/gallery/4.jpg",
+      "alt": "Hannah Reid at the kitchen table sorting her daily medication during recovery"
+    }
+  ],
+  "story": {
+    "intro": "Hannah Reid, 21, a University of Auckland medical student diagnosed with grade 4 glioblastoma, urgently needs private dendritic cell immunotherapy at IOZK in Germany — not funded publicly in NZ.",
+    "sections": [
+      {
+        "title": "Treatment pathway & milestones",
+        "icon": "diagnosis",
+        "content": "In a single afternoon, everything changed.\n\nHannah is 21 and a medical student at <strong>University of Auckland Medical School</strong>, training to specialise in neuro-oncology. On 20th December 2025, after suffering a sudden seizure during a lecture, she was rushed to <strong>Auckland City Hospital</strong>.\n\nAn urgent 3.0T cranial MRI revealed a <strong>4.2 cm lesion in her right frontal lobe</strong> with ring enhancement and perilesional oedema. Stereotactic biopsy and molecular testing confirmed the devastating diagnosis: <strong>Glioblastoma Multiforme (GBM), IDH-wildtype, WHO grade 4</strong>, with an <strong>unmethylated MGMT promoter (6.8%)</strong>.\n\nOn 10th January 2026, neurosurgeons at Auckland City Hospital carried out a maximum safe craniotomy (leaving a 3.8 × 2.4 cm resection cavity) because complete removal threatened functional speech pathways. Hannah went on to complete the Te Whatu Ora Stupp protocol: 60 Gy of radiotherapy over 30 sessions alongside daily temozolomide, followed by maintenance chemotherapy cycles. Because her MGMT promoter is unmethylated, standard chemotherapy offers a median survival of just 12 to 15 months — so her family turned to Germany’s specialist immunotherapy centre, IOZK in Cologne."
+      },
+      {
+        "title": "Covered by Te Whatu Ora vs. what needs funding",
+        "icon": "help",
+        "content": "In New Zealand, autologous dendritic cell vaccines and personalised IO-VAC regimens are not funded under Te Whatu Ora (Health New Zealand) for adult glioblastoma. In Germany, personalised cellular immunotherapies are authorised under Section 13 of the German Medicinal Products Act (§13 AMG).",
+        "coveredLabel": "Funded by Te Whatu Ora",
+        "coveredItems": [
+          "Urgent 3.0T cranial MRI & stereotactic biopsy",
+          "Maximum safe craniotomy (Auckland City Hospital)",
+          "60 Gy IMRT radiotherapy over 30 fractions",
+          "Concomitant & maintenance temozolomide"
+        ],
+        "notCoveredLabel": "Not Te Whatu Ora-funded (NZ$160,000)",
+        "notCoveredItems": [
+          "Autologous dendritic cell vaccine (IO-VAC®)",
+          "Modulated electro-hyperthermia (mEHT)",
+          "Stereotactic proton beam therapy",
+          "12 months German travel & immune monitoring"
+        ]
+      },
+      {
+        "title": "Itemised appeal budget: NZ$160,000",
+        "icon": "cost",
+        "totalLabel": "Total appeal goal",
+        "items": [
+          {
+            "text": "IO-VAC dendritic cell vaccine (IOZK Cologne)",
+            "amount": 85000
+          },
+          {
+            "text": "Stereotactic proton beam therapy (Germany)",
+            "amount": 38000
+          },
+          {
+            "text": "NGS molecular sequencing & immune monitoring",
+            "amount": 15000
+          },
+          {
+            "text": "Travel, logistics & accommodation (12 months)",
+            "amount": 16000
+          },
+          {
+            "text": "Emergency medication & contingency",
+            "amount": 6000
+          }
+        ]
+      }
+    ],
+    "quote": {
+      "text": "“I wanted to become a doctor to help people. Now I’m learning what it means to be a patient — and how hard it is knowing a treatment exists that can buy you life, while watching the clock tick against you. Every donation isn’t just money — it’s time to live.”",
+      "author": "Hannah Reid, 21, University of Auckland Medical School"
+    }
+  },
+  "updates": [
+    {
+      "date": "28 Nov 2026",
+      "title": "NZ$61,840 raised — NZ$18,160 away from starting IOZK Phase 2",
+      "content": "More than 1,200 supporters have now stepped behind Hannah. Following her October 3.0T scan, the medical team at IOZK in Cologne reviewed her dossier and confirmed she is eligible for monocyte apheresis as soon as the NZ$80,000 Phase 2 threshold is reached — before any regrowth begins. Even NZ$10, NZ$20 or NZ$30 brings that travel date closer.",
+      "isNew": true
+    },
+    {
+      "date": "10 Nov 2026",
+      "title": "Past 900 donors — maintenance update",
+      "content": "We are deeply moved by the kindness of strangers, Te Whatu Ora hospital staff, and fellow Auckland students. Hannah is continuing maintenance temozolomide and reads every message you leave between hospital visits — they keep her spirits up on the hardest evenings.",
+      "isNew": false
+    },
+    {
+      "date": "14 Oct 2026",
+      "title": "Post-radiotherapy 3.0T MRI shows stable residual disease",
+      "content": "Hannah’s 12th October 3.0T MRI at Auckland City Hospital showed a stable 3.8 × 2.4 cm surgical cavity with no new enhancing lesions (RANO stable disease). Her oncology consultants were honest that with unmethylated MGMT, recurrence remains likely on chemo alone — making now the optimal window for dendritic cell immunotherapy.",
+      "isNew": false
+    },
+    {
+      "date": "20 Sep 2026",
+      "title": "The campaign has launched",
+      "content": "With heavy hearts but determination, we are launching this appeal as Hannah completes concurrent chemoradiation under Te Whatu Ora (Health New Zealand). Standard care buys precious months, but personalised immunotherapy in Germany gives her a real fighting chance. Thank you for standing beside us.",
+      "isNew": false
+    }
+  ],
+  "milestones": [
+    {
+      "amount": 44800,
+      "label": "Phase 1 — Craniotomy & Te Whatu Ora Stupp chemoradiation (completed)",
+      "reached": true
+    },
+    {
+      "amount": 80000,
+      "label": "Phase 2 — Monocyte apheresis & IO-VAC vaccine synthesis (active target)",
+      "reached": false
+    },
+    {
+      "amount": 128000,
+      "label": "Phase 3 — Vaccine inoculations & modulated electro-hyperthermia",
+      "reached": false
+    },
+    {
+      "amount": 160000,
+      "label": "Phase 4 — Proton beam therapy & 12-month monitoring",
+      "reached": false
+    }
+  ],
+  "topDonors": [
+    {
+      "name": "Auckland Medical Students Assoc.",
+      "amount": 1500,
+      "initials": "AM",
+      "color": "from-amber-400 to-amber-500",
+      "rank": 1
+    },
+    {
+      "name": "The Reid Whānau",
+      "amount": 1000,
+      "initials": "RW",
+      "color": "from-gray-400 to-gray-500",
+      "rank": 2
+    },
+    {
+      "name": "Anonymous",
+      "amount": 500,
+      "initials": "?",
+      "color": "from-orange-400 to-orange-500",
+      "rank": 3
+    }
+  ],
+  "recentDonors": [
+    {
+      "name": "Isla M.",
+      "amount": 30,
+      "time": "3 mins ago",
+      "initials": "IM",
+      "color": "from-rose-400 to-rose-500",
+      "message": "Kia kaha Hannah!"
+    },
+    {
+      "name": "Anonymous",
+      "amount": 50,
+      "time": "10 mins ago",
+      "initials": "?",
+      "color": "from-gray-400 to-gray-500",
+      "message": ""
+    },
+    {
+      "name": "Oliver T.",
+      "amount": 20,
+      "time": "18 mins ago",
+      "initials": "OT",
+      "color": "from-blue-400 to-blue-500",
+      "message": "From a fellow Auckland med student"
+    },
+    {
+      "name": "Sophie W.",
+      "amount": 100,
+      "time": "29 mins ago",
+      "initials": "SW",
+      "color": "from-violet-400 to-violet-500",
+      "message": "Sending aroha from Wellington"
+    },
+    {
+      "name": "Lucas R.",
+      "amount": 30,
+      "time": "44 mins ago",
+      "initials": "LR",
+      "color": "from-emerald-400 to-emerald-500",
+      "message": ""
+    },
+    {
+      "name": "Anonymous",
+      "amount": 200,
+      "time": "1 hour ago",
+      "initials": "?",
+      "color": "from-amber-400 to-amber-500",
+      "message": "Stay strong Hannah"
+    },
+    {
+      "name": "Amelia K.",
+      "amount": 25,
+      "time": "2 hours ago",
+      "initials": "AK",
+      "color": "from-rose-400 to-rose-500",
+      "message": "Thinking of you and Sarah"
+    },
+    {
+      "name": "Hunter B.",
+      "amount": 50,
+      "time": "3 hours ago",
+      "initials": "HB",
+      "color": "from-gray-400 to-gray-500",
+      "message": "All our love from Christchurch"
+    },
+    {
+      "name": "Mila J.",
+      "amount": 30,
+      "time": "3 hours ago",
+      "initials": "MJ",
+      "color": "from-blue-400 to-blue-500",
+      "message": "Keep fighting!"
+    },
+    {
+      "name": "Leo P.",
+      "amount": 50,
+      "time": "4 hours ago",
+      "initials": "LP",
+      "color": "from-violet-400 to-violet-500",
+      "message": ""
+    },
+    {
+      "name": "Harper C.",
+      "amount": 20,
+      "time": "5 hours ago",
+      "initials": "HC",
+      "color": "from-emerald-400 to-emerald-500",
+      "message": "Wishing you strength from Dunedin"
+    },
+    {
+      "name": "Jack S.",
+      "amount": 30,
+      "time": "5 hours ago",
+      "initials": "JS",
+      "color": "from-amber-400 to-amber-500",
+      "message": ""
+    }
+  ]
+}

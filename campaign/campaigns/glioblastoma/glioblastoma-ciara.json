@@ -1,0 +1,285 @@
+{
+  "id": "glioblastoma-ciara",
+  "template": "standalone-v2",
+  "language": "en",
+  "currency": "EUR",
+  "beneficiary": "Ciara",
+  "title": "Help Ciara Access Lifesaving Immunotherapy in Germany",
+  "description": "Ciara Byrne, 21, a Trinity College Dublin medical student diagnosed with grade 4 glioblastoma, urgently needs private dendritic cell immunotherapy at IOZK in Germany — not funded by the HSE.",
+  "organizer": {
+    "name": "Niamh Byrne",
+    "initials": "NB",
+    "location": "Dublin, Ireland",
+    "verified": true,
+    "createdDate": "20 Sep 2026"
+  },
+  "goal": 90000,
+  "startDate": "2026-09-20",
+  "raised": 34280,
+  "donorCount": 1412,
+  "daysLeft": 300,
+  "donationPresets": {
+    "EUR": {
+      "amounts": [
+        5,
+        10,
+        20,
+        25,
+        50,
+        100
+      ],
+      "default": 20
+    }
+  },
+  "images": [
+    {
+      "url": "/images/campaigns/glioblastoma-ciara/1.jpg",
+      "thumb": "/images/campaigns/glioblastoma-ciara/gallery/1-thumb.jpg",
+      "alt": "Ciara Byrne standing in a hospital corridor leaning on an IV drip stand"
+    },
+    {
+      "url": "/images/campaigns/glioblastoma-ciara/2.jpg",
+      "thumb": "/images/campaigns/glioblastoma-ciara/gallery/2.jpg",
+      "alt": "Ciara Byrne before diagnosis in her medical student white coat"
+    },
+    {
+      "url": "/images/campaigns/glioblastoma-ciara/3.jpg",
+      "thumb": "/images/campaigns/glioblastoma-ciara/gallery/3.jpg",
+      "alt": "Ciara Byrne overnight in neuro-critical care beside the heart monitor"
+    },
+    {
+      "url": "/images/campaigns/glioblastoma-ciara/4.jpg",
+      "thumb": "/images/campaigns/glioblastoma-ciara/gallery/4.jpg",
+      "alt": "Ciara Byrne at the kitchen table sorting her daily medication during recovery"
+    }
+  ],
+  "story": {
+    "intro": "Ciara Byrne, 21, a Trinity College Dublin medical student diagnosed with grade 4 glioblastoma, urgently needs private dendritic cell immunotherapy at IOZK in Germany — not funded by the HSE.",
+    "sections": [
+      {
+        "title": "Treatment pathway & milestones",
+        "icon": "diagnosis",
+        "content": "In a single afternoon, everything changed.\n\nCiara is 21 and a medical student at <strong>Trinity College Dublin School of Medicine</strong>, training to specialise in neuro-oncology. On 20th December 2025, after suffering a sudden seizure during a lecture, she was rushed to <strong>Beaumont Hospital, Dublin</strong>.\n\nAn urgent 3.0T cranial MRI revealed a <strong>4.2 cm lesion in her right frontal lobe</strong> with ring enhancement and perilesional oedema. Stereotactic biopsy and molecular testing confirmed the devastating diagnosis: <strong>Glioblastoma Multiforme (GBM), IDH-wildtype, WHO grade 4</strong>, with an <strong>unmethylated MGMT promoter (6.8%)</strong>.\n\nOn 10th January 2026, neurosurgeons at Beaumont Hospital carried out a maximum safe craniotomy (leaving a 3.8 × 2.4 cm resection cavity) because complete removal threatened functional speech pathways. Ciara went on to complete the HSE Stupp protocol: 60 Gy of radiotherapy over 30 sessions alongside daily temozolomide, followed by maintenance chemotherapy cycles. Because her MGMT promoter is unmethylated, standard chemotherapy offers a median survival of just 12 to 15 months — so her family turned to Germany’s specialist immunotherapy centre, IOZK in Cologne."
+      },
+      {
+        "title": "Covered by HSE vs. what needs funding",
+        "icon": "help",
+        "content": "In Ireland, autologous dendritic cell vaccines and personalised IO-VAC regimens are not funded under the HSE for adult glioblastoma. In Germany, personalised cellular immunotherapies are authorised under Section 13 of the German Medicinal Products Act (§13 AMG).",
+        "coveredLabel": "Funded by HSE",
+        "coveredItems": [
+          "Urgent 3.0T cranial MRI & stereotactic biopsy",
+          "Maximum safe craniotomy (Beaumont Hospital)",
+          "60 Gy IMRT radiotherapy over 30 fractions",
+          "Concomitant & maintenance temozolomide"
+        ],
+        "notCoveredLabel": "Not HSE-funded (€90,000)",
+        "notCoveredItems": [
+          "Autologous dendritic cell vaccine (IO-VAC®)",
+          "Modulated electro-hyperthermia (mEHT)",
+          "Stereotactic proton beam therapy",
+          "12 months German travel & immune monitoring"
+        ]
+      },
+      {
+        "title": "Itemised appeal budget: €90,000",
+        "icon": "cost",
+        "totalLabel": "Total appeal goal",
+        "items": [
+          {
+            "text": "IO-VAC dendritic cell vaccine (IOZK Cologne)",
+            "amount": 48000
+          },
+          {
+            "text": "Stereotactic proton beam therapy (Germany)",
+            "amount": 22000
+          },
+          {
+            "text": "NGS molecular sequencing & immune monitoring",
+            "amount": 8000
+          },
+          {
+            "text": "Travel, logistics & accommodation (12 months)",
+            "amount": 9000
+          },
+          {
+            "text": "Emergency medication & contingency",
+            "amount": 3000
+          }
+        ]
+      }
+    ],
+    "quote": {
+      "text": "“I wanted to become a doctor to help people. Now I’m learning what it means to be a patient — and how hard it is knowing a treatment exists that can buy you life, while watching the clock tick against you. Every donation isn’t just money — it’s time to live.”",
+      "author": "Ciara Byrne, 21, Trinity College Dublin School of Medicine"
+    }
+  },
+  "updates": [
+    {
+      "date": "28 Nov 2026",
+      "title": "€34,280 raised — €10,720 away from starting IOZK Phase 2",
+      "content": "More than 1,400 supporters have now stepped behind Ciara. Following her October 3.0T scan, the medical team at IOZK in Cologne reviewed her dossier and confirmed she is eligible for monocyte apheresis as soon as the €45,000 Phase 2 threshold is reached — before any regrowth begins. Even €5, €10 or €20 brings that travel date closer.",
+      "isNew": true
+    },
+    {
+      "date": "10 Nov 2026",
+      "title": "Past 1,100 donors — maintenance update",
+      "content": "We are deeply moved by the kindness of strangers, HSE hospital staff, and fellow Dublin students. Ciara is continuing maintenance temozolomide and reads every message you leave between hospital visits — they keep her spirits up on the hardest evenings.",
+      "isNew": false
+    },
+    {
+      "date": "14 Oct 2026",
+      "title": "Post-radiotherapy 3.0T MRI shows stable residual disease",
+      "content": "Ciara’s 12th October 3.0T MRI at Beaumont Hospital showed a stable 3.8 × 2.4 cm surgical cavity with no new enhancing lesions (RANO stable disease). Her oncology consultants were honest that with unmethylated MGMT, recurrence remains likely on chemo alone — making now the optimal window for dendritic cell immunotherapy.",
+      "isNew": false
+    },
+    {
+      "date": "20 Sep 2026",
+      "title": "The campaign has launched",
+      "content": "With heavy hearts but determination, we are launching this appeal as Ciara completes concurrent chemoradiation under the HSE. Standard care buys precious months, but personalised immunotherapy in Germany gives her a real fighting chance. Thank you for standing beside us.",
+      "isNew": false
+    }
+  ],
+  "milestones": [
+    {
+      "amount": 25200,
+      "label": "Phase 1 — Craniotomy & HSE Stupp chemoradiation (completed)",
+      "reached": true
+    },
+    {
+      "amount": 45000,
+      "label": "Phase 2 — Monocyte apheresis & IO-VAC vaccine synthesis (active target)",
+      "reached": false
+    },
+    {
+      "amount": 72000,
+      "label": "Phase 3 — Vaccine inoculations & modulated electro-hyperthermia",
+      "reached": false
+    },
+    {
+      "amount": 90000,
+      "label": "Phase 4 — Proton beam therapy & 12-month monitoring",
+      "reached": false
+    }
+  ],
+  "topDonors": [
+    {
+      "name": "Trinity Medical Society",
+      "amount": 1000,
+      "initials": "TM",
+      "color": "from-amber-400 to-amber-500",
+      "rank": 1
+    },
+    {
+      "name": "The Byrne Family",
+      "amount": 650,
+      "initials": "BF",
+      "color": "from-gray-400 to-gray-500",
+      "rank": 2
+    },
+    {
+      "name": "Anonymous",
+      "amount": 400,
+      "initials": "?",
+      "color": "from-orange-400 to-orange-500",
+      "rank": 3
+    }
+  ],
+  "recentDonors": [
+    {
+      "name": "Aoife M.",
+      "amount": 20,
+      "time": "2 mins ago",
+      "initials": "AM",
+      "color": "from-rose-400 to-rose-500",
+      "message": "Stay strong, Ciara!"
+    },
+    {
+      "name": "Anonymous",
+      "amount": 25,
+      "time": "7 mins ago",
+      "initials": "?",
+      "color": "from-gray-400 to-gray-500",
+      "message": ""
+    },
+    {
+      "name": "Conor D.",
+      "amount": 10,
+      "time": "14 mins ago",
+      "initials": "CD",
+      "color": "from-blue-400 to-blue-500",
+      "message": "From a fellow Trinity medic"
+    },
+    {
+      "name": "Niamh K.",
+      "amount": 50,
+      "time": "24 mins ago",
+      "initials": "NK",
+      "color": "from-violet-400 to-violet-500",
+      "message": "Thinking of you and your family x"
+    },
+    {
+      "name": "Seán B.",
+      "amount": 20,
+      "time": "38 mins ago",
+      "initials": "SB",
+      "color": "from-emerald-400 to-emerald-500",
+      "message": ""
+    },
+    {
+      "name": "Anonymous",
+      "amount": 100,
+      "time": "1 hour ago",
+      "initials": "?",
+      "color": "from-amber-400 to-amber-500",
+      "message": "You have got this, Ciara"
+    },
+    {
+      "name": "Orla F.",
+      "amount": 15,
+      "time": "2 hours ago",
+      "initials": "OF",
+      "color": "from-rose-400 to-rose-500",
+      "message": "Sending love from Cork"
+    },
+    {
+      "name": "Cian W.",
+      "amount": 25,
+      "time": "3 hours ago",
+      "initials": "CW",
+      "color": "from-gray-400 to-gray-500",
+      "message": "Keep fighting!"
+    },
+    {
+      "name": "Róisín H.",
+      "amount": 20,
+      "time": "3 hours ago",
+      "initials": "RH",
+      "color": "from-blue-400 to-blue-500",
+      "message": "From Galway with love"
+    },
+    {
+      "name": "Liam O.",
+      "amount": 50,
+      "time": "4 hours ago",
+      "initials": "LO",
+      "color": "from-violet-400 to-violet-500",
+      "message": ""
+    },
+    {
+      "name": "Maeve C.",
+      "amount": 10,
+      "time": "5 hours ago",
+      "initials": "MC",
+      "color": "from-emerald-400 to-emerald-500",
+      "message": "Praying for you Ciara"
+    },
+    {
+      "name": "Darragh P.",
+      "amount": 25,
+      "time": "5 hours ago",
+      "initials": "DP",
+      "color": "from-amber-400 to-amber-500",
+      "message": ""
+    }
+  ]
+}

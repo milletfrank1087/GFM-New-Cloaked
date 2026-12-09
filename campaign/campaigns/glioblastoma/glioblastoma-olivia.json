@@ -2,157 +2,162 @@
   "id": "glioblastoma-olivia",
   "template": "standalone-v2",
   "language": "en",
-  "title": "Help Olivia Fight Her Brain Tumour",
-  "description": "Olivia, 21, has been diagnosed with a grade IV glioblastoma (GBM) — the most aggressive malignant brain tumour. She urgently needs dendritic cell immunotherapy in Germany — a treatment that is not covered by OHIP or any public health system.",
+  "currency": "CAD",
+  "beneficiary": "Olivia",
+  "title": "Help Olivia Access Lifesaving Immunotherapy in Germany",
+  "description": "Olivia Bennett, 21, a University of Toronto medical student diagnosed with grade 4 glioblastoma, urgently needs private dendritic cell immunotherapy at IOZK in Germany — not covered by OHIP.",
   "organizer": {
-    "name": "Sarah Mitchell",
-    "initials": "SM",
+    "name": "Rachel Bennett",
+    "initials": "RB",
     "location": "Toronto, Canada",
     "verified": true,
-    "createdDate": "16 Aug 2026"
+    "createdDate": "20 Sep 2026"
   },
   "goal": 135000,
-  "raised": 51260,
-  "donorCount": 1184,
-  "daysLeft": 29,
+  "startDate": "2026-09-20",
+  "raised": 52650,
+  "donorCount": 1178,
+  "daysLeft": 300,
+  "donationPresets": {
+    "CAD": {
+      "amounts": [
+        10,
+        20,
+        30,
+        50,
+        100,
+        250
+      ],
+      "default": 30
+    }
+  },
   "images": [
     {
       "url": "/images/campaigns/glioblastoma-olivia/1.jpg",
-      "thumb": "/images/campaigns/glioblastoma-olivia/1.jpg",
-      "alt": "Olivia in the hospital"
+      "thumb": "/images/campaigns/glioblastoma-olivia/gallery/1-thumb.jpg",
+      "alt": "Olivia Bennett standing in a hospital corridor leaning on an IV drip stand"
     },
     {
       "url": "/images/campaigns/glioblastoma-olivia/2.jpg",
-      "thumb": "/images/campaigns/glioblastoma-olivia/2.jpg",
-      "alt": "Medical care"
+      "thumb": "/images/campaigns/glioblastoma-olivia/gallery/2.jpg",
+      "alt": "Olivia Bennett before diagnosis in her medical student white coat"
     },
     {
       "url": "/images/campaigns/glioblastoma-olivia/3.jpg",
-      "thumb": "/images/campaigns/glioblastoma-olivia/3.jpg",
-      "alt": "Treatment"
+      "thumb": "/images/campaigns/glioblastoma-olivia/gallery/3.jpg",
+      "alt": "Olivia Bennett overnight in neuro-critical care beside the heart monitor"
     },
     {
       "url": "/images/campaigns/glioblastoma-olivia/4.jpg",
-      "thumb": "/images/campaigns/glioblastoma-olivia/4.jpg",
-      "alt": "Family support"
+      "thumb": "/images/campaigns/glioblastoma-olivia/gallery/4.jpg",
+      "alt": "Olivia Bennett at the kitchen table sorting her daily medication during recovery"
     }
   ],
   "story": {
-    "intro": "Olivia is a 21-year-old medical student at the University of Toronto who was diagnosed with Glioblastoma Multiforme (GBM), WHO grade IV — the most aggressive malignant brain tumour. Standard treatment (surgery, radiotherapy, temozolomide) offers a median survival of just 14-16 months. The only therapy that could significantly extend her survival — dendritic cell immunotherapy — is available only at specialised centres in Germany and is not covered by OHIP or any public health system.",
+    "intro": "Olivia Bennett, 21, a University of Toronto medical student diagnosed with grade 4 glioblastoma, urgently needs private dendritic cell immunotherapy at IOZK in Germany — not covered by OHIP.",
     "sections": [
       {
-        "title": "The Diagnosis",
+        "title": "Treatment pathway & milestones",
         "icon": "diagnosis",
-        "content": "It all started in October 2025, when Olivia began experiencing persistent morning headaches accompanied by nausea and blurred vision in her left eye. On 20th October, after a seizure during a lecture at the Temerty Faculty of Medicine at the University of Toronto, she was rushed to the Krembil Brain Institute at Toronto Western Hospital.\n\nThe MRI revealed a 4.2 cm mass in her right frontal lobe with characteristic ring enhancement and perilesional oedema. Stereotactic biopsy and molecular analysis confirmed the diagnosis: Glioblastoma Multiforme, IDH-wildtype, WHO grade IV, with unmethylated MGMT promoter — the most unfavourable molecular subtype, meaning reduced response to chemotherapy."
+        "content": "In a single afternoon, everything changed.\n\nOlivia is 21 and a medical student at <strong>University of Toronto Temerty Faculty of Medicine</strong>, training to specialise in neuro-oncology. On 20th December 2025, after suffering a sudden seizure during a lecture, she was rushed to <strong>Toronto Western Hospital & Princess Margaret Cancer Centre</strong>.\n\nAn urgent 3.0T cranial MRI revealed a <strong>4.2 cm lesion in her right frontal lobe</strong> with ring enhancement and perilesional oedema. Stereotactic biopsy and molecular testing confirmed the devastating diagnosis: <strong>Glioblastoma Multiforme (GBM), IDH-wildtype, WHO grade 4</strong>, with an <strong>unmethylated MGMT promoter (6.8%)</strong>.\n\nOn 10th January 2026, neurosurgeons at Toronto Western Hospital carried out a maximum safe craniotomy (leaving a 3.8 × 2.4 cm resection cavity) because complete removal threatened functional speech pathways. Olivia went on to complete the OHIP Stupp protocol: 60 Gy of radiotherapy over 30 sessions alongside daily temozolomide, followed by maintenance chemotherapy cycles. Because her MGMT promoter is unmethylated, standard chemotherapy offers a median survival of just 12 to 15 months — so her family turned to Germany’s specialist immunotherapy centre, IOZK in Cologne."
       },
       {
-        "title": "Standard Treatment and Its Limits",
-        "icon": "treatment",
-        "content": "Olivia underwent partial surgical resection (subtotal resection) on 15th November 2025 at Toronto Western Hospital — complete removal was not possible due to the tumour's proximity to functional speech areas. She then followed the Stupp protocol: concurrent radiotherapy (30 sessions over 6 weeks) with daily temozolomide, followed by maintenance cycles of temozolomide.\n\nHer doctors were honest: with unmethylated MGMT, response to temozolomide is expected to be limited. Median survival with standard treatment is 12-15 months. The follow-up MRI in September 2026 showed residual tumour stable in size, but her doctors warned that recurrence is almost certain."
-      },
-      {
-        "title": "The Hope: Dendritic Cell Immunotherapy",
-        "icon": "hope",
-        "content": "After extensive research, Olivia's family identified a specialised dendritic cell immunotherapy programme at a certified oncology centre in Germany. A recent clinical study (Human Vaccines & Immunotherapeutics, 2025) demonstrated a 68% increase in median overall survival for glioblastoma patients who received dendritic cell vaccines.\n\nThe therapy works as follows: cells are harvested from Olivia's blood, converted into dendritic cells in the laboratory, 'trained' with antigens from her own tumour, and reinfused to activate her immune system against the cancer. 4-6 cycles are required over 12 months.\n\nThis therapy is NOT covered by OHIP and has not been approved by Health Canada. It is classified as 'innovative therapy' and is available only on a private-pay basis at specialised centres in Germany."
-      },
-      {
-        "title": "Why We Need Your Help",
+        "title": "Covered by OHIP vs. what needs funding",
         "icon": "help",
-        "content": "We want to be completely transparent. Olivia's standard treatment — surgery, radiotherapy and chemotherapy — was provided free of charge by Ontario's public health plan (OHIP) at Toronto Western Hospital. That is covered. What is NOT covered by OHIP, or by any public health system, is dendritic cell immunotherapy in Germany — a treatment that clinical studies show can increase survival by 68%. We need $135,000 to give Olivia a real chance at life beyond the 14-month standard prognosis.",
-        "coveredLabel": "Covered by OHIP",
+        "content": "In Canada, autologous dendritic cell vaccines and personalised IO-VAC regimens are not funded under OHIP for adult glioblastoma. In Germany, personalised cellular immunotherapies are authorised under Section 13 of the German Medicinal Products Act (§13 AMG).",
+        "coveredLabel": "Funded by OHIP",
         "coveredItems": [
-          "Initial diagnosis — MRI and brain biopsy (Toronto Western Hospital, OHIP)",
-          "Surgical tumour resection (Toronto Western Hospital, OHIP)",
-          "Radiotherapy — 30 sessions (OHIP)",
-          "Temozolomide chemotherapy (OHIP)"
+          "Urgent 3.0T cranial MRI & stereotactic biopsy",
+          "Maximum safe craniotomy (Toronto Western Hospital)",
+          "60 Gy IMRT radiotherapy over 30 fractions",
+          "Concomitant & maintenance temozolomide"
         ],
-        "notCoveredLabel": "Not covered by OHIP",
+        "notCoveredLabel": "Not OHIP-funded (CA$135,000)",
         "notCoveredItems": [
-          "Dendritic cell immunotherapy — 4-6 cycles in Germany",
-          "Proton beam therapy — minimises damage to healthy brain tissue",
-          "Tumour Treating Fields (Optune) — not routinely covered by OHIP",
-          "Next-generation molecular profiling for personalised treatment",
-          "Travel, accommodation & carer support in Germany for 12+ months"
+          "Autologous dendritic cell vaccine (IO-VAC®)",
+          "Modulated electro-hyperthermia (mEHT)",
+          "Stereotactic proton beam therapy",
+          "12 months German travel & immune monitoring"
         ]
       },
       {
-        "title": "Cost Breakdown",
+        "title": "Itemised appeal budget: CA$135,000",
         "icon": "cost",
-        "totalLabel": "Total",
+        "totalLabel": "Total appeal goal",
         "items": [
           {
-            "text": "Dendritic cell immunotherapy (4-6 cycles, Germany)",
+            "text": "IO-VAC dendritic cell vaccine (IOZK Cologne)",
             "amount": 72000
           },
           {
-            "text": "Proton beam therapy (Germany)",
+            "text": "Stereotactic proton beam therapy (Germany)",
             "amount": 33000
           },
           {
-            "text": "Molecular profiling & personalised treatment plan",
+            "text": "NGS molecular sequencing & immune monitoring",
             "amount": 12000
           },
           {
-            "text": "Travel, accommodation & carer expenses in Germany (12+ months)",
-            "amount": 13500
+            "text": "Travel, logistics & accommodation (12 months)",
+            "amount": 13000
           },
           {
-            "text": "Unexpected medical expenses & reserve fund",
-            "amount": 4500
+            "text": "Emergency medication & contingency",
+            "amount": 5000
           }
         ]
       }
     ],
     "quote": {
-      "text": "I wanted to become a doctor to help people. Now I'm learning what it means to be a patient — and how unbearable it is to know that a treatment exists that could save you, but you can't access it. Every donation isn't just money — it's time. Time I get to keep living. If I make it through this, I promise to dedicate my life to neuro-oncology, so no one else has to go through what I'm going through.",
-      "author": "Olivia M."
+      "text": "“I wanted to become a doctor to help people. Now I’m learning what it means to be a patient — and how hard it is knowing a treatment exists that can buy you life, while watching the clock tick against you. Every donation isn’t just money — it’s time to live.”",
+      "author": "Olivia Bennett, 21, University of Toronto Temerty Faculty of Medicine"
     }
   },
   "updates": [
     {
-      "date": "20 Sep 2026",
-      "title": "Follow-up MRI results are in 📋",
-      "content": "The follow-up MRI after completing radiotherapy shows stable residual tumour with no new lesions. Her doctors at Toronto Western Hospital say this is the best possible outcome with standard treatment, but recurrence remains very likely. The clinic in Germany has confirmed they can begin dendritic cell therapy in November, if we secure the funding.",
+      "date": "28 Nov 2026",
+      "title": "CA$52,650 raised — CA$15,350 away from starting IOZK Phase 2",
+      "content": "More than 1,100 supporters have now stepped behind Olivia. Following her October 3.0T scan, the medical team at IOZK in Cologne reviewed her dossier and confirmed she is eligible for monocyte apheresis as soon as the CA$68,000 Phase 2 threshold is reached — before any regrowth begins. Even CA$10, CA$20 or CA$30 brings that travel date closer.",
       "isNew": true
     },
     {
-      "date": "10 Sep 2026",
-      "title": "We've passed 1,000 donors! 🙏",
-      "content": "Your support has been overwhelming — more than 1,000 people have given. Olivia has finished her maintenance temozolomide cycles and is feeling strong. She reads every single one of your messages and says you give her the strength to keep fighting. Every dollar brings us closer to Germany.",
+      "date": "10 Nov 2026",
+      "title": "Past 900 donors — maintenance update",
+      "content": "We are deeply moved by the kindness of strangers, OHIP hospital staff, and fellow Toronto students. Olivia is continuing maintenance temozolomide and reads every message you leave between hospital visits — they keep her spirits up on the hardest evenings.",
       "isNew": false
     },
     {
-      "date": "27 Aug 2026",
-      "title": "Treatment update",
-      "content": "Olivia has completed concurrent chemoradiation at Toronto Western Hospital. She has been dealing with fatigue and nausea, but her mental strength is incredible. Her neuro-oncologist explained that with unmethylated MGMT, temozolomide alone isn't enough — which is why immunotherapy is critical.",
+      "date": "14 Oct 2026",
+      "title": "Post-radiotherapy 3.0T MRI shows stable residual disease",
+      "content": "Olivia’s 12th October 3.0T MRI at Toronto Western Hospital showed a stable 3.8 × 2.4 cm surgical cavity with no new enhancing lesions (RANO stable disease). Her oncology consultants were honest that with unmethylated MGMT, recurrence remains likely on chemo alone — making now the optimal window for dendritic cell immunotherapy.",
       "isNew": false
     },
     {
-      "date": "16 Aug 2026",
+      "date": "20 Sep 2026",
       "title": "The campaign has launched",
-      "content": "With heavy hearts but determination, we're launching this appeal. After months of intensive treatment in the public system, her doctors told us clearly: standard treatment buys time, but immunotherapy can give her a life. Unfortunately, it isn't covered by OHIP. We believe in the power of community.",
+      "content": "With heavy hearts but determination, we are launching this appeal as Olivia completes concurrent chemoradiation under OHIP. Standard care buys precious months, but personalised immunotherapy in Germany gives her a real fighting chance. Thank you for standing beside us.",
       "isNew": false
     }
   ],
   "milestones": [
     {
-      "amount": 38000,
-      "label": "Standard treatment completed & molecular profiling",
+      "amount": 37800,
+      "label": "Phase 1 — Craniotomy & OHIP Stupp chemoradiation (completed)",
       "reached": true
     },
     {
-      "amount": 67500,
-      "label": "50% — Begin dendritic cell immunotherapy",
+      "amount": 68000,
+      "label": "Phase 2 — Monocyte apheresis & IO-VAC vaccine synthesis (active target)",
       "reached": false
     },
     {
       "amount": 108000,
-      "label": "80% — Proton beam therapy",
+      "label": "Phase 3 — Vaccine inoculations & modulated electro-hyperthermia",
       "reached": false
     },
     {
       "amount": 135000,
-      "label": "Goal — Full treatment coverage in Germany 🎉",
+      "label": "Phase 4 — Proton beam therapy & 12-month monitoring",
       "reached": false
     }
   ],
@@ -165,193 +170,116 @@
       "rank": 1
     },
     {
-      "name": "The Mitchell Family",
-      "amount": 950,
-      "initials": "TM",
+      "name": "The Bennett Family",
+      "amount": 900,
+      "initials": "BF",
       "color": "from-gray-400 to-gray-500",
       "rank": 2
     },
     {
-      "name": "St. Michael's Parish Toronto",
-      "amount": 700,
-      "initials": "SM",
+      "name": "Anonymous",
+      "amount": 500,
+      "initials": "?",
       "color": "from-orange-400 to-orange-500",
       "rank": 3
     }
   ],
   "recentDonors": [
     {
-      "name": "Jennifer T.",
-      "amount": 25,
-      "time": "2 min ago",
-      "initials": "JT",
+      "name": "Emma L.",
+      "amount": 30,
+      "time": "2 mins ago",
+      "initials": "EL",
       "color": "from-rose-400 to-rose-500",
       "message": "Stay strong, Olivia!"
     },
     {
-      "name": "Michael B.",
+      "name": "Anonymous",
       "amount": 50,
-      "time": "8 min ago",
-      "initials": "MB",
+      "time": "8 mins ago",
+      "initials": "?",
       "color": "from-gray-400 to-gray-500",
       "message": ""
     },
     {
-      "name": "Anonymous",
+      "name": "Noah C.",
       "amount": 20,
-      "time": "14 min ago",
-      "initials": "AN",
+      "time": "15 mins ago",
+      "initials": "NC",
       "color": "from-blue-400 to-blue-500",
-      "message": "From a fellow Toronto student"
+      "message": "From a fellow U of T medic"
     },
     {
-      "name": "Karen L.",
-      "amount": 75,
-      "time": "22 min ago",
-      "initials": "KL",
+      "name": "Maya P.",
+      "amount": 100,
+      "time": "27 mins ago",
+      "initials": "MP",
       "color": "from-violet-400 to-violet-500",
-      "message": "Praying for you x"
+      "message": "Sending love from Vancouver"
     },
     {
-      "name": "David W.",
+      "name": "Ethan R.",
       "amount": 30,
-      "time": "35 min ago",
-      "initials": "DW",
+      "time": "40 mins ago",
+      "initials": "ER",
       "color": "from-emerald-400 to-emerald-500",
       "message": ""
     },
     {
       "name": "Anonymous",
-      "amount": 100,
-      "time": "2 hours ago",
-      "initials": "AN",
+      "amount": 200,
+      "time": "1 hour ago",
+      "initials": "?",
       "color": "from-amber-400 to-amber-500",
-      "message": "You've got this"
+      "message": "You have got this Olivia"
     },
     {
-      "name": "Emily R.",
-      "amount": 15,
+      "name": "Avery K.",
+      "amount": 25,
       "time": "2 hours ago",
-      "initials": "ER",
-      "color": "from-pink-400 to-pink-500",
-      "message": ""
+      "initials": "AK",
+      "color": "from-rose-400 to-rose-500",
+      "message": "Thinking of you from Calgary"
     },
     {
-      "name": "Chris P.",
-      "amount": 40,
+      "name": "Liam D.",
+      "amount": 50,
       "time": "3 hours ago",
-      "initials": "CP",
-      "color": "from-cyan-400 to-cyan-500",
-      "message": "Keep fighting Olivia!"
-    },
-    {
-      "name": "Anonymous",
-      "amount": 20,
-      "time": "3 hours ago",
-      "initials": "AN",
-      "color": "from-indigo-400 to-indigo-500",
-      "message": "From Ottawa with love"
-    },
-    {
-      "name": "Laura K.",
-      "amount": 30,
-      "time": "4 hours ago",
-      "initials": "LK",
+      "initials": "LD",
       "color": "from-gray-400 to-gray-500",
-      "message": ""
+      "message": "Rooting for you from Ottawa"
     },
     {
-      "name": "Mark S.",
+      "name": "Hannah M.",
+      "amount": 30,
+      "time": "3 hours ago",
+      "initials": "HM",
+      "color": "from-blue-400 to-blue-500",
+      "message": "Keep fighting!"
+    },
+    {
+      "name": "Benjamin W.",
       "amount": 50,
       "time": "4 hours ago",
-      "initials": "MS",
-      "color": "from-teal-400 to-teal-500",
+      "initials": "BW",
+      "color": "from-violet-400 to-violet-500",
       "message": ""
     },
     {
-      "name": "Anonymous",
-      "amount": 15,
-      "time": "5 hours ago",
-      "initials": "AN",
-      "color": "from-orange-400 to-orange-500",
-      "message": "Sending strength to the whole family"
-    },
-    {
-      "name": "Nicole F.",
-      "amount": 25,
-      "time": "5 hours ago",
-      "initials": "NF",
-      "color": "from-purple-400 to-purple-500",
-      "message": ""
-    },
-    {
-      "name": "Ryan G.",
+      "name": "Chloe S.",
       "amount": 20,
-      "time": "6 hours ago",
-      "initials": "RG",
-      "color": "from-gray-400 to-gray-500",
-      "message": "We're with you"
+      "time": "5 hours ago",
+      "initials": "CS",
+      "color": "from-emerald-400 to-emerald-500",
+      "message": "Sending strength from Halifax"
     },
     {
-      "name": "Anonymous",
+      "name": "Lucas T.",
       "amount": 30,
-      "time": "6 hours ago",
-      "initials": "AN",
-      "color": "from-lime-400 to-lime-500",
-      "message": ""
-    },
-    {
-      "name": "Julie D.",
-      "amount": 10,
-      "time": "7 hours ago",
-      "initials": "JD",
-      "color": "from-fuchsia-400 to-fuchsia-500",
-      "message": "From Vancouver"
-    },
-    {
-      "name": "Andrew H.",
-      "amount": 35,
-      "time": "8 hours ago",
-      "initials": "AH",
-      "color": "from-sky-400 to-sky-500",
-      "message": ""
-    },
-    {
-      "name": "Anonymous",
-      "amount": 10,
-      "time": "8 hours ago",
-      "initials": "AN",
-      "color": "from-gray-400 to-gray-500",
-      "message": "What I can"
-    },
-    {
-      "name": "Rebecca C.",
-      "amount": 25,
-      "time": "9 hours ago",
-      "initials": "RC",
-      "color": "from-red-400 to-red-500",
-      "message": "Praying for you"
-    },
-    {
-      "name": "Kevin M.",
-      "amount": 20,
-      "time": "10 hours ago",
-      "initials": "KM",
-      "color": "from-yellow-400 to-yellow-500",
+      "time": "5 hours ago",
+      "initials": "LT",
+      "color": "from-amber-400 to-amber-500",
       "message": ""
     }
-  ],
-  "donationPresets": {
-    "CAD": {
-      "amounts": [
-        15,
-        30,
-        50,
-        75,
-        150,
-        400
-      ],
-      "default": 50
-    }
-  }
+  ]
 }
