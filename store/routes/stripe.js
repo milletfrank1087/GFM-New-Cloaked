@@ -1417,29 +1417,41 @@ module.exports = function createStripeRouter(ctx) {
   ]);
   // Persist checkout stages/results so the payment-layer funnel can be queried later (Railway logs reset on every deploy).
   // Uses the campaign funnel_events table; fire-and-forget, never blocks or breaks the checkout.
-  function persistCheckoutEvent(req, eventType, extra) {
+  function persistCheckoutEvent(req, eventType, extra, fallback) {
     if (!supabase) return;
     try {
       let d = {};
       try { d = JSON.parse(req.cookies.__session || '{}'); } catch (_) { d = {}; }
+      const fb = (fallback && typeof fallback === 'object') ? fallback : {};
+      const ref = d.ref || (fb.ref ? String(fb.ref).slice(0, 60) : null) || 'unknown';
+      const sid = d.sid || (fb.sid ? String(fb.sid).slice(0, 12) : '') || '';
+      const vid = d.utm?.visitorId || (fb.vid ? String(fb.vid).slice(0, 64) : null);
+      const rawAmt = d.amount != null ? d.amount : fb.amt;
+      const amt = rawAmt != null && !isNaN(parseFloat(rawAmt)) ? parseFloat(rawAmt) : null;
+      const cur = d.currency || (fb.cur ? String(fb.cur).slice(0, 10) : null);
+      const lang = d.lang || (fb.lang ? String(fb.lang).slice(0, 12) : null);
+      const utmContent = d.utm?.utm_content || (fb.utm_content ? String(fb.utm_content).slice(0, 160) : null);
+      const utmCampaign = d.utm?.utm_campaign || (fb.utm_campaign ? String(fb.utm_campaign).slice(0, 120) : null);
+      const rawInit = d.utm?.initialAmount != null ? d.utm.initialAmount : fb.initAmt;
+      const initAmt = rawInit != null && !isNaN(Number(rawInit)) ? Number(rawInit) : null;
       const abVar = (extra && (extra.variant || extra.ab_variant)) || (d.utm && d.utm.variant === 'variant_b' ? 'variant_b' : 'control');
       supabase.from('funnel_events').insert({
-        campaign_slug: String(d.ref || 'unknown').slice(0, 60),
+        campaign_slug: String(ref).slice(0, 60),
         event_type: eventType,
-        visitor_id: d.utm?.visitorId || null,
+        visitor_id: vid,
         ip_address: d.ip || req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || null,
         country: d.utm?.clientLocation?.countryCode || null,
-        amount: d.amount != null && !isNaN(parseFloat(d.amount)) ? parseFloat(d.amount) : null,
-        currency: d.currency || null,
+        amount: amt,
+        currency: cur,
         store_domain: STORE_DOMAIN,
         device_type: forensics.deviceLabel(req.headers['user-agent']),
         extra: Object.assign({
-          session: String(d.sid || '').slice(0, 12),
-          lang: d.lang || null,
+          session: String(sid).slice(0, 12),
+          lang,
           variant: abVar,
-          utm_content: d.utm?.utm_content || null,
-          utm_campaign: d.utm?.utm_campaign || null,
-          initial_amount: d.utm?.initialAmount != null ? Number(d.utm.initialAmount) : null
+          utm_content: utmContent,
+          utm_campaign: utmCampaign,
+          initial_amount: initAmt
         }, extra)
       }).then(({ error }) => { if (error) console.error('[checkout-events] insert failed:', error.message); }, () => {});
     } catch (_) { /* never break the checkout for telemetry */ }
@@ -1475,6 +1487,7 @@ module.exports = function createStripeRouter(ctx) {
     let body = req.body;
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch (_) { body = {}; } }
     const short = (v, n) => (v == null || v === '' ? null : String(v).slice(0, n));
+    const fb = body?._m;
     if (body?.t === 'loaded') {
       persistCheckoutEvent(req, 'Checkout_PageLoaded', {
         variant: body.ab_variant === 'variant_b' ? 'variant_b' : (body.ab_variant === 'control' ? 'control' : undefined),
@@ -1486,14 +1499,14 @@ module.exports = function createStripeRouter(ctx) {
         init_amount: body.init_amount != null ? Number(body.init_amount) : null,
         init_tip: body.init_tip != null ? Number(body.init_tip) : null,
         perf_ms: Number(body.perf_ms) || null
-      });
+      }, fb);
     } else if (body?.t === 'attempt') {
       persistCheckoutEvent(req, 'Checkout_Attempt', {
         variant: body.ab_variant === 'variant_b' ? 'variant_b' : (body.ab_variant === 'control' ? 'control' : undefined),
         result: String(body.result || '').slice(0, 24), ms: Number(body.ms) || 0, pi: short(body.pi, 40),
         pi_status: short(body.pi_status, 32),
         method: short(body.method, 24), decline_code: short(body.decline_code, 40), error_code: short(body.code, 40), error_type: short(body.error_type, 30)
-      });
+      }, fb);
     } else if (body?.t === 'methods') {
       // Once per page: what this browser could pay with (wallet availability) and how long the form took to load.
       const wallets = Array.isArray(body.wallets) ? body.wallets.map((w) => String(w).slice(0, 20)).slice(0, 6) : [];
@@ -1502,14 +1515,14 @@ module.exports = function createStripeRouter(ctx) {
         variant: body.ab_variant === 'variant_b' ? 'variant_b' : (body.ab_variant === 'control' ? 'control' : undefined),
         wallets, express_wallets: expressWallets, payment_request_api: !!body.pr_api, apple_pay_session: !!body.apple_session, ready_ms: Number(body.ready_ms) || 0,
         wallet_check: short(body.wallet_check, 40), ua: String(req.headers['user-agent'] || '').slice(0, 400)
-      });
+      }, fb);
       StoreLog.paymentForm(wallets, Number(body.ready_ms) || 0);
     } else if (body?.t === 'progress' && EXIT_STAGES.has(body.stage)) {
-      persistCheckoutEvent(req, 'Checkout_Snapshot', Object.assign({ variant: body.ab_variant === 'variant_b' ? 'variant_b' : (body.ab_variant === 'control' ? 'control' : undefined) }, buildTelemetrySnapshot(body, short)));
+      persistCheckoutEvent(req, 'Checkout_Snapshot', Object.assign({ variant: body.ab_variant === 'variant_b' ? 'variant_b' : (body.ab_variant === 'control' ? 'control' : undefined) }, buildTelemetrySnapshot(body, short)), fb);
     } else if (body?.t === 'exit' && EXIT_STAGES.has(body.stage)) {
-      persistCheckoutEvent(req, 'Checkout_Exit', Object.assign({ variant: body.ab_variant === 'variant_b' ? 'variant_b' : (body.ab_variant === 'control' ? 'control' : undefined) }, buildTelemetrySnapshot(body, short)));
+      persistCheckoutEvent(req, 'Checkout_Exit', Object.assign({ variant: body.ab_variant === 'variant_b' ? 'variant_b' : (body.ab_variant === 'control' ? 'control' : undefined) }, buildTelemetrySnapshot(body, short)), fb);
     } else if (body?.t === 'error') {
-      persistCheckoutEvent(req, 'Checkout_Error', { variant: body.ab_variant === 'variant_b' ? 'variant_b' : (body.ab_variant === 'control' ? 'control' : undefined), kind: String(body.kind || '').slice(0, 20), msg: String(body.msg || '').slice(0, 160), src: short(body.src, 120), line: Number(body.line) || null, code: String(body.code || '').slice(0, 40), stage: String(body.stage || '').slice(0, 24), secs: Number(body.secs) || 0 });
+      persistCheckoutEvent(req, 'Checkout_Error', { variant: body.ab_variant === 'variant_b' ? 'variant_b' : (body.ab_variant === 'control' ? 'control' : undefined), kind: String(body.kind || '').slice(0, 20), msg: String(body.msg || '').slice(0, 160), src: short(body.src, 120), line: Number(body.line) || null, code: String(body.code || '').slice(0, 40), stage: String(body.stage || '').slice(0, 24), secs: Number(body.secs) || 0 }, fb);
     }
     if (body?.t === 'attempt') {
       // Browser-measured result of one Pay tap: lets us split 3DS waits and outcomes by device.

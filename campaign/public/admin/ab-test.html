@@ -106,7 +106,7 @@
               <span id="winsor-cap-badge" class="text-[11px] font-medium text-slate-500">Winsor p99 cap: —</span>
             </div>
             <h2 id="verdict-headline" class="text-base sm:text-lg font-bold text-[#061b31]">Gathering 50/50 Checkout Data…</h2>
-            <p id="verdict-description" class="text-xs sm:text-sm text-slate-600">Hold calling a winner until both arms reach ~150 orders OR Winsorized RPV confidence reaches ≥95%.</p>
+            <p id="verdict-description" class="text-xs sm:text-sm text-slate-600">Hold calling a winner until minimum sample gate passes (≥30 checkouts/arm, ≥20 orders total, target ~150 orders/arm) AND Winsorized RPV confidence reaches ≥95%.</p>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
@@ -492,9 +492,11 @@
         vBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-indigo-50 text-[#635bff]';
         vBadge.textContent = 'Running Test';
       }
+      const minCo = w.minCheckoutsPerArm ?? Math.min(a.checkoutsLoaded || 0, b.checkoutsLoaded || 0);
+      const gateNote = w.hasMinSample ? '' : ` · Early sample gate active (${minCo}/30 checkouts/arm)`;
       document.getElementById('verdict-headline').textContent = w.actionRecommendation || 'Collecting data…';
       document.getElementById('verdict-description').textContent =
-        `Primary KPI: 99th-pct Winsorized RPV (USD). AOV Welch confidence: ${w.aovConfidence || 0}% (p=${w.aovPValue ?? 1}).`;
+        `Primary KPI: 99th-pct Winsorized RPV (USD). AOV Welch confidence: ${w.aovConfidence || 0}% (p=${w.aovPValue ?? 1})${gateNote}.`;
 
       document.getElementById('rpv-conf-val').textContent = `${w.rpvConfidence || 0}% (p=${w.rpvPValue ?? 1})`;
       const rpvLift = a.winsorizedRpv > 0 ? (((b.winsorizedRpv - a.winsorizedRpv) / a.winsorizedRpv) * 100) : null;

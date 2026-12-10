@@ -205,7 +205,26 @@ function getCheckoutAbConfig({ campaignSlug, currency, lang, variant, isPt, repl
   };
 }
 
+function buildCheckoutMeta({ session, abVariant }) {
+  if (!session || typeof session !== 'object') return null;
+  const parsedAmt = parseFloat(session.amount);
+  const parsedInit = session.utm && session.utm.initialAmount != null ? Number(session.utm.initialAmount) : null;
+  return {
+    ref: session.ref ? String(session.ref).slice(0, 60) : null,
+    sid: session.sid ? String(session.sid).slice(0, 12) : null,
+    vid: session.utm && session.utm.visitorId ? String(session.utm.visitorId).slice(0, 64) : null,
+    cur: session.currency ? String(session.currency).slice(0, 10) : null,
+    lang: session.lang ? String(session.lang).slice(0, 12) : null,
+    amt: Number.isFinite(parsedAmt) ? parsedAmt : null,
+    initAmt: Number.isFinite(parsedInit) ? parsedInit : null,
+    utm_content: session.utm && session.utm.utm_content ? String(session.utm.utm_content).slice(0, 160) : null,
+    utm_campaign: session.utm && session.utm.utm_campaign ? String(session.utm.utm_campaign).slice(0, 120) : null,
+    variant: abVariant === 'variant_b' ? 'variant_b' : 'control',
+  };
+}
+
 module.exports = {
   resolveCheckoutAbVariant,
   getCheckoutAbConfig,
+  buildCheckoutMeta,
 };

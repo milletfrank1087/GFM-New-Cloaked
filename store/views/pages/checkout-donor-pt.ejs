@@ -313,7 +313,7 @@
   </style>
 </head>
 <body class="page-checkout checkout" data-checkout-version="pt" data-ab-variant="<%= abVariant %>">
-<script>window.__AB_VARIANT = <%- JSON.stringify(abVariant) %>;window.__AB_CFG = <%- JSON.stringify(abCfg).replace(/</g, '\\u003c') %>;</script>
+<script>window.__AB_VARIANT = <%- JSON.stringify(abVariant) %>;window.__AB_CFG = <%- JSON.stringify(abCfg).replace(/</g, '\\u003c') %>;window.__CHECKOUT_META = <%- JSON.stringify(typeof checkoutMeta !== 'undefined' ? checkoutMeta : null).replace(/</g, '\\u003c') %>;</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
   <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
@@ -578,6 +578,7 @@
   var formErr = $('#form-err'), status = $('#co-status'), anonEl = $('#checkout-optional-anonymous');
   var submitBtn = $('#submit-payment'), btnText = $('#btn-text');
 
+  var AB = window.__AB_CFG || { variant: 'control', defaultTipPct: 10, minCustomAmount: 1 };
   var initAmount = parseFloat('<%= donationAmount %>') || 0;
   var initFee = parseFloat('<%= serviceFee %>') || 0;
   var pct0 = initAmount > 0 ? Math.round((initFee / initAmount * 100) * 2) / 2 : (AB.defaultTipPct || 10);
@@ -600,7 +601,7 @@
     if (state.amount > 999999.99) return 'O valor máximo é ' + fmt(999999.99) + '.';
     return '';
   }
-  var impactEl = $('#co-impact');
+  var impactEl = $('#co-impact'), rescueEl = $('#tip-rescue');
   function updateVariantExtras(tipOk, tip) {
     if (impactEl && AB.impactTiers) {
       var a = state.amount || 0;
@@ -614,8 +615,10 @@
       rescueEl.hidden = !isZero;
     }
   }
-  function paint() {
+  function paint(opts) {
     var tip = tipAmount(), bad = amountError();
+    var suppressErr = !!(opts && opts.suppressAmountErr);
+    var visibleBad = suppressErr ? '' : bad;
     var tipOk = !Number.isNaN(tip), total = tipOk ? round2(state.amount + tip) : state.amount;
     $('#sum-don').textContent = fmt(state.amount || 0);
     $('#sum-tip').textContent = tipOk ? fmt(tip) : '—';
@@ -631,8 +634,8 @@
     var label = 'Doar agora ' + fmt(total || 0);
     var spinning = !$('#payment-spinner').classList.contains('hidden');
     if (submitBtn) { submitBtn.dataset.paytext = label; if (btnText && !spinning) btnText.textContent = label; }
-    amountBox.classList.toggle('has-err', !!bad);
-    if (bad) { amountErr.textContent = bad; amountErr.hidden = false; amountEl.setAttribute('aria-invalid', 'true'); }
+    amountBox.classList.toggle('has-err', !!visibleBad);
+    if (visibleBad) { amountErr.textContent = visibleBad; amountErr.hidden = false; amountEl.setAttribute('aria-invalid', 'true'); }
     else { amountErr.hidden = true; amountEl.removeAttribute('aria-invalid'); }
     var m = mon();
     if (m && typeof m.setState === 'function') {
@@ -642,7 +645,7 @@
     return { tip: tip, total: total, bad: bad };
   }
   /* write the choice back (race-free promise), then update Stripe's deferred amount */
-  var syncTimer = null, elementsWait = null, dirty = false, inFlightSync = null, lastReason = null;
+  var syncTimer = null, blurTimer = null, elementsWait = null, dirty = false, inFlightSync = null, lastReason = null;
   function applyElements(total, tip) {
     var payAmt = document.getElementById('payment-amount');
     if (payAmt) payAmt.value = String(Math.round(total * 100));
@@ -656,11 +659,12 @@
       setTimeout(function () { if (elementsWait) { clearInterval(elementsWait); elementsWait = null; } }, 10000);
     }
   }
-  function syncNow() {
-    var p = paint();
+  function syncNow(force) {
+    var suppress = !force && document.activeElement === amountEl;
+    var p = paint({ suppressAmountErr: suppress });
     var m = mon();
     if (p.bad || Number.isNaN(p.tip)) {
-      if (m && p.bad) m.error('form', p.bad);
+      if (m && p.bad && !suppress) m.error('form', p.bad);
       return Promise.resolve(false);
     }
     if (p.tip > 999999.99 - state.amount) {
@@ -695,22 +699,27 @@
   function scheduleSync(reason) {
     lastReason = reason || lastReason;
     dirty = true;
-    var p = paint();
-    if (!p.bad && !Number.isNaN(p.tip) && p.tip <= 999999.99 - state.amount) {
-      window.__ptCheckout = { amount: state.amount, tip: p.tip };
-      applyElements(p.total, p.tip);
-    }
+    var suppress = reason === 'input' && document.activeElement === amountEl;
+    var p = paint({ suppressAmountErr: suppress });
     clearTimeout(syncTimer);
-    syncTimer = setTimeout(syncNow, 250);
+    if (p.bad || Number.isNaN(p.tip) || p.tip > 999999.99 - state.amount) {
+      if (!suppress) syncTimer = setTimeout(function () { syncNow(false); }, 250);
+      return;
+    }
+    window.__ptCheckout = { amount: state.amount, tip: p.tip };
+    applyElements(p.total, p.tip);
+    syncTimer = setTimeout(function () { syncNow(false); }, 250);
   }
   window.__ptSyncReady = function () {
     clearTimeout(syncTimer);
-    if (dirty) return syncNow();
+    clearTimeout(blurTimer);
+    if (dirty || amountError()) return syncNow(true);
     return inFlightSync || Promise.resolve(true);
   };
 
   tilesEl.addEventListener('click', function (e) {
     var t = e.target.closest('.tile'); if (!t) return;
+    clearTimeout(blurTimer);
     state.amount = Number(t.getAttribute('data-v'));
     amountEl.value = fmtInput(state.amount);
     syncTiles();
@@ -718,19 +727,27 @@
     scheduleSync('tile');
   });
   amountEl.addEventListener('input', function () {
+    clearTimeout(blurTimer);
     var n = parseMoney(amountEl.value);
     state.amount = Number.isNaN(n) ? NaN : n;
     syncTiles();
     var m = mon(); if (m) { m.stage('amount_changed'); m.bump('amount_changes', 'amt_input'); }
     scheduleSync('input');
   });
-  amountEl.addEventListener('blur', function () { if (state.amount && !Number.isNaN(state.amount)) amountEl.value = fmtInput(state.amount); });
+  amountEl.addEventListener('blur', function () {
+    if (state.amount && !Number.isNaN(state.amount)) amountEl.value = fmtInput(state.amount);
+    clearTimeout(blurTimer);
+    blurTimer = setTimeout(function () {
+      if (document.activeElement === amountEl) return;
+      if (amountError()) syncNow(true);
+      else paint({ suppressAmountErr: false });
+    }, 80);
+  });
   range.addEventListener('input', function () {
     state.tipPct = parseFloat(range.value);
     var m = mon(); if (m) { m.stage('tip_changed'); m.bump('tip_changes', 'tip:' + state.tipPct); }
     scheduleSync(state.tipPct === 0 ? 'tip_zero' : 'tip_slider');
   });
-  var rescueEl = $('#tip-rescue');
   if (rescueEl) {
     rescueEl.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-rescue-pct]');
@@ -797,7 +814,6 @@
   })();
 
   /* donor ticker */
-  var AB = window.__AB_CFG || { variant: 'control', defaultTipPct: 10, minCustomAmount: 1 };
   var DONORS = (AB.supporters && AB.supporters.length) ? AB.supporters : [['Ana C.', 20], ['Anónimo', 25], ['Pedro R.', 15], ['Inês V.', 40], ['João G.', 30], ['Anónimo', 50], ['Teresa D.', 10], ['Miguel L.', 35]];
   updateVariantExtras(true, initFee);
   function ticker(root) {

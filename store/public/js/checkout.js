@@ -827,6 +827,7 @@ async function initCheckout() {
                   clearPendingPi();
                   confirmInFlight = false;
                   settledByRecovery = true;
+                  MON.attempt('paid', 0, paymentIntentId, { method: selectedMethod || 'mb_way', pi_status: 'succeeded' });
                   MON.stage('paid');
                   firePurchaseBrowser();
                   if (typeof window.showSuccessScreen === 'function') window.showSuccessScreen(cData);
@@ -983,6 +984,7 @@ async function handle3DSReturn() {
       });
       const data = await resp.json();
       if (data.success) {
+        MON.attempt('paid', 0, piId, { method: 'redirect', pi_status: 'succeeded' });
         MON.stage('paid');
         firePurchaseBrowser();
         if (typeof window.showSuccessScreen === 'function') {
@@ -1012,6 +1014,7 @@ async function checkPendingPayment(allowDuringConfirm) {
       settledByRecovery = true;
       confirmInFlight = false;
       clearPendingPi();
+      MON.attempt('paid', 0, null, { method: 'pending_recovery', pi_status: 'succeeded' });
       MON.stage('paid');
       firePurchaseBrowser();
       if (typeof window.showSuccessScreen === 'function') {

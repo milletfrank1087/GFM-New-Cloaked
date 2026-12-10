@@ -7,7 +7,7 @@ const { StoreLog, fmtAmount, extractOriginHost } = require('../lib/logger');
 const { resolveCampaignCallbackUrl } = require('../lib/campaign-routing');
 const { deviceLabel } = require('../lib/payment-forensics');
 const { REPLICA_CHECKOUT_CONFIGS, formatReplicaMoney } = require('../lib/replica-checkouts');
-const { resolveCheckoutAbVariant, getCheckoutAbConfig } = require('../lib/ab-checkout-config');
+const { resolveCheckoutAbVariant, getCheckoutAbConfig, buildCheckoutMeta } = require('../lib/ab-checkout-config');
 
 module.exports = function createTokenRouter(ctx) {
   const { supabase, storeConfig, PAYMENT_PROCESSOR, STORE_DOMAIN, CALLBACK_SECRET } = ctx;
@@ -368,9 +368,12 @@ module.exports = function createTokenRouter(ctx) {
           replicaCfg
         });
 
+        const checkoutMeta = buildCheckoutMeta({ session: donor, abVariant });
+
         return res.render(checkoutTemplate, {
           abVariant,
           abCfg,
+          checkoutMeta,
           store: req.store,
           donor,
           locale,

@@ -791,23 +791,36 @@ async function buildAbTestReport({
   const totalDonations = arms.control.donations + arms.variant_b.donations;
   const totalRevenue = Math.round((arms.control.gross + arms.variant_b.gross) * 100) / 100;
   const minPaidPerArm = Math.min(arms.control.donations, arms.variant_b.donations);
+  const minCheckoutsPerArm = Math.min(arms.control.checkoutsLoaded, arms.variant_b.checkoutsLoaded);
+  const hasMinSample = minCheckoutsPerArm >= 30 && totalDonations >= 20;
+  const rpvSigGated = rpvStat.isSignificant && hasMinSample;
+  const crSigGated = crStat.isSignificant && hasMinSample;
 
   return {
     variants: arms,
     winner: {
       ...crStat,
-      rpvWinner: rpvStat.winner,
+      isSignificant: crSigGated,
+      rawIsSignificant: crStat.isSignificant,
+      winner: crSigGated ? crStat.winner : 'inconclusive',
+      rpvWinner: rpvSigGated ? rpvStat.winner : 'inconclusive',
+      rpvRawWinner: rpvStat.winner,
       rpvConfidence: rpvStat.confidence,
       rpvPValue: rpvStat.pValue,
-      rpvIsSignificant: rpvStat.isSignificant,
+      rpvIsSignificant: rpvSigGated,
+      rpvRawIsSignificant: rpvStat.isSignificant,
+      hasMinSample,
+      minCheckoutsPerArm,
       aovConfidence: aovStat.confidence,
       aovPValue: aovStat.pValue,
       winsorCapUsd,
       sampleTargetPerArm: 150,
       sampleProgressPct: Math.min(100, Math.round((minPaidPerArm / 150) * 100)),
-      actionRecommendation: rpvStat.isSignificant
+      actionRecommendation: rpvSigGated
         ? `Winner on Winsorized RPV: ${rpvStat.winner === 'variant_b' ? 'Variant B (GoFundMe Tiers)' : 'Control'} at ${rpvStat.confidence}% confidence`
-        : `Keep 50/50 split running (${minPaidPerArm}/150 orders in smaller arm; need >=95% RPV confidence)`,
+        : !hasMinSample
+          ? `Sample gate active (${minCheckoutsPerArm}/30 checkouts/arm · ${totalDonations}/20 orders · ${minPaidPerArm}/150 target) — keep 50/50 running`
+          : `Keep 50/50 split running (${minPaidPerArm}/150 orders in smaller arm; need >=95% RPV confidence)`,
     },
     splitStatus: {
       mode: String(process.env.AB_SPLIT_MODE || '50_50'),

@@ -47,8 +47,25 @@
   }
 
   function send(payload) {
-    if (payload && typeof payload === 'object' && !payload.ab_variant) {
-      payload.ab_variant = getVariant();
+    if (payload && typeof payload === 'object') {
+      if (!payload.ab_variant) payload.ab_variant = getVariant();
+      var meta = window.__CHECKOUT_META;
+      if (meta && !payload._m) {
+        var curAmt = (window.__ptCheckout && Number.isFinite(Number(window.__ptCheckout.amount)))
+          ? Number(window.__ptCheckout.amount)
+          : (state.current_amount != null ? state.current_amount : meta.amt);
+        payload._m = {
+          ref: meta.ref || null,
+          sid: meta.sid || null,
+          vid: meta.vid || null,
+          cur: meta.cur || null,
+          lang: meta.lang || null,
+          amt: curAmt,
+          initAmt: meta.initAmt != null ? meta.initAmt : null,
+          utm_content: meta.utm_content || null,
+          utm_campaign: meta.utm_campaign || null
+        };
+      }
     }
     var body = JSON.stringify(payload);
     try {
