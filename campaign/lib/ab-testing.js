@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { supabase, fetchRates, convertToBase } = require('./db/client');
+const { supabase, fetchRates, convertToBase, convertCurrency } = require('./db/client');
 const { logFunnelEvent } = require('./db/funnel');
 const { parseUserAgent } = require('./userAgentParser');
 
@@ -789,7 +789,7 @@ async function getAbTestMetrics(campaignSlug = null, dateRange = null, rangeKey 
   return buildAbTestReport({
     supabase,
     fetchRates,
-    convertToBase,
+    convertCurrency,
     calculateDateBounds,
     calculateZScore,
     abResetTimestamp,

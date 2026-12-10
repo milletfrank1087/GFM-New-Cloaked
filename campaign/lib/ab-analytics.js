@@ -197,34 +197,41 @@ function getAllKnownCampaigns() {
   return Array.from(result.values());
 }
 
+const DEFAULT_SPLIT_EPOCH = process.env.AB_TEST_START || '2026-12-10T14:25:00.000Z';
+
 async function detectSplitStartISO(supabase) {
-  if (!supabase) return null;
+  if (process.env.AB_TEST_START) return process.env.AB_TEST_START;
+  if (!supabase) return DEFAULT_SPLIT_EPOCH;
   try {
-    const [{ data: vRows }, { data: fRows }] = await Promise.all([
+    const [{ data: fRows }, { data: vRows }] = await Promise.all([
+      supabase
+        .from('funnel_events')
+        .select('created_at')
+        .eq('event_type', 'AB_Visit')
+        .contains('extra', { variant: 'variant_b' })
+        .gte('created_at', DEFAULT_SPLIT_EPOCH)
+        .order('created_at', { ascending: true })
+        .limit(1),
       supabase
         .from('ab_visitors')
         .select('created_at')
         .eq('variant', 'variant_b')
         .eq('is_bot', false)
-        .order('created_at', { ascending: true })
-        .limit(1),
-      supabase
-        .from('funnel_events')
-        .select('created_at')
-        .contains('extra', { variant: 'variant_b' })
+        .gte('created_at', DEFAULT_SPLIT_EPOCH)
         .order('created_at', { ascending: true })
         .limit(1),
     ]);
-    const candidates = [vRows?.[0]?.created_at, fRows?.[0]?.created_at].filter(Boolean).sort();
-    return candidates[0] || null;
+    const candidates = [fRows?.[0]?.created_at, vRows?.[0]?.created_at].filter(Boolean).sort();
+    return candidates[0] || DEFAULT_SPLIT_EPOCH;
   } catch (_) {
-    return null;
+    return DEFAULT_SPLIT_EPOCH;
   }
 }
 
 async function buildAbTestReport({
   supabase,
   fetchRates,
+  convertCurrency,
   convertToBase,
   calculateDateBounds,
   calculateZScore,
@@ -236,6 +243,20 @@ async function buildAbTestReport({
   rangeKey = 'allTime',
   tzOffset = 0,
 }) {
+  const toUsd = (amt, cur) => {
+    const n = Number(amt) || 0;
+    const c = (cur || 'USD').toUpperCase();
+    if (c === 'USD') return n;
+    if (typeof convertCurrency === 'function') {
+      return convertCurrency(n, c, 'USD', rates);
+    }
+    if (typeof convertToBase === 'function') {
+      const eurAmt = convertToBase(n, c, rates);
+      const usdPerEur = rates?.USD || 1.08;
+      return eurAmt * usdPerEur;
+    }
+    return n;
+  };
   const rates = await fetchRates();
   const splitStartedAt = await detectSplitStartISO(supabase);
 
@@ -481,11 +502,11 @@ async function buildAbTestReport({
     const feeOrig = Number(p.stripe_fee) || 0;
     const netOrig = Number(p.net_amount) || Math.max(0, totalOrig - feeOrig);
 
-    const baseUsd = convertToBase(baseOrig, cur, 'USD', rates);
-    const tipUsd = convertToBase(tipOrig, cur, 'USD', rates);
-    const totalUsd = convertToBase(totalOrig, cur, 'USD', rates);
-    const feeUsd = convertToBase(feeOrig, cur, 'USD', rates);
-    const netUsd = convertToBase(netOrig, cur, 'USD', rates);
+    const baseUsd = toUsd(baseOrig, cur);
+    const tipUsd = toUsd(tipOrig, cur);
+    const totalUsd = toUsd(totalOrig, cur);
+    const feeUsd = toUsd(feeOrig, cur);
+    const netUsd = toUsd(netOrig, cur);
 
     const initialAmt = sr.initialAmount != null
       ? Number(sr.initialAmount)
@@ -731,7 +752,7 @@ async function buildAbTestReport({
       tip: ex.to_tip != null ? Number(ex.to_tip) : (ex.tip != null ? Number(ex.tip) : null),
       total: null,
       currency: ev.currency || null,
-      usdAmount: ev.amount != null ? Math.round(convertToBase(Number(ev.amount), ev.currency || 'USD', 'USD', rates) * 100) / 100 : null,
+      usdAmount: ev.amount != null ? Math.round(toUsd(Number(ev.amount), ev.currency || 'USD') * 100) / 100 : null,
       tipPct: ex.tip_pct != null ? Number(ex.tip_pct) : null,
       initialAmount: ex.initial_amount != null ? Number(ex.initial_amount) : null,
       direction: ex.direction || null,
