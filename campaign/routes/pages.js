@@ -1,11 +1,11 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
-const { resolveVariant, recordImpression, VARIANTS } = require('../lib/ab-testing');
+const { resolveVariant, recordImpression, getAbSeedConfig, VARIANTS } = require('../lib/ab-testing');
 
 module.exports = function createPagesRouter(ctx) {
   const router = express.Router();
-  const { getTrackingConfig, getCachedCampaignJSON, ACTIVE_CAMPAIGN } = ctx;
+  const { getTrackingConfig, getCachedCampaignJSON, ACTIVE_CAMPAIGN, ACTIVE_CURRENCY } = ctx;
 
   function buildPixelScripts() {
     const trackingConfig = getTrackingConfig();
@@ -147,16 +147,39 @@ module.exports = function createPagesRouter(ctx) {
     const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || 'unknown';
     const ua = req.headers['user-agent'] || '';
     const activeSlug = typeof ACTIVE_CAMPAIGN === 'string' ? ACTIVE_CAMPAIGN : (ACTIVE_CAMPAIGN?.id || 'unknown');
+    const abSeed = getAbSeedConfig(activeSlug, assignedVariant);
+    const isFirstVisit = !(req.cookies && req.cookies._ab_sid);
     try { recordImpression(assignedVariant, ua, ip, activeSlug, req, res); } catch (_) {}
+    if (isFirstVisit && !/bot|crawl|spider|facebookexternalhit|facebot|slurp|mediapartners|headless|preview/i.test(ua)) {
+      try {
+        const { logFunnelEvent } = require('../lib/db/funnel');
+        const fullUrl = `${req.protocol}://${req.get('host') || 'localhost'}${req.originalUrl || '/'}`;
+        logFunnelEvent({
+          campaignSlug: activeSlug,
+          eventType: 'AB_Visit',
+          visitor: { ipAddress: ip, userAgent: ua, country: req.headers['cf-ipcountry'] || null },
+          currency: ACTIVE_CURRENCY && ACTIVE_CURRENCY.code ? ACTIVE_CURRENCY.code : null,
+          sourceUrl: fullUrl,
+          extra: {
+            variant: assignedVariant,
+            utm_content: req.query?.utm_content || null,
+            utm_campaign: req.query?.utm_campaign || null,
+            utm_source: req.query?.utm_source || null,
+            utm_medium: req.query?.utm_medium || null,
+            ab_seed: abSeed.amount
+          }
+        });
+      } catch (_) {}
+    }
 
     let html = fs.readFileSync(templatePath, 'utf8');
     html = html.replace('<!-- TRACKING_PIXELS_PLACEHOLDER -->', pixelScripts);
 
     const cachedCampaignJSON = getCachedCampaignJSON();
     if (cachedCampaignJSON) {
-      html = html.replace('<!-- CAMPAIGN_DATA_PLACEHOLDER -->', `<script>window.__CAMPAIGN_DATA=${cachedCampaignJSON};window.__AB_VARIANT="${assignedVariant}";</script>`);
+      html = html.replace('<!-- CAMPAIGN_DATA_PLACEHOLDER -->', `<script>window.__CAMPAIGN_DATA=${cachedCampaignJSON};window.__AB_VARIANT="${assignedVariant}";window.__AB_SEED=${JSON.stringify(abSeed)};</script>`);
     } else {
-      html = html.replace('<!-- CAMPAIGN_DATA_PLACEHOLDER -->', `<script>window.__AB_VARIANT="${assignedVariant}";</script>`);
+      html = html.replace('<!-- CAMPAIGN_DATA_PLACEHOLDER -->', `<script>window.__AB_VARIANT="${assignedVariant}";window.__AB_SEED=${JSON.stringify(abSeed)};</script>`);
     }
     return res.send(html);
   }

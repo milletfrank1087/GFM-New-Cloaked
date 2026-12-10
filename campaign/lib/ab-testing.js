@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { supabase, fetchRates, convertToBase } = require('./db/client');
 const { logFunnelEvent } = require('./db/funnel');
 const { parseUserAgent } = require('./userAgentParser');
@@ -23,9 +24,24 @@ const VARIANTS = {
 };
 
 const VARIANT_NAMES = {
-  control: 'Original Template (Control)',
-  variant_b: 'Human-Authentic (Variant B)'
+  control: 'Control (Original)',
+  variant_b: 'Variant B (GoFundMe Tiers)'
 };
+
+const HIGH_UNIT_SEED_SLUGS = new Set([
+  'glioblastoma-mia',
+  'glioblastoma-hannah',
+  'glioblastoma-olivia'
+]);
+
+function getAbSeedConfig(campaignSlug, variant) {
+  const isVariantB = variant === VARIANTS.VARIANT_B;
+  const isHighUnit = HIGH_UNIT_SEED_SLUGS.has(campaignSlug);
+  if (isVariantB) {
+    return { amount: isHighUnit ? 50 : 25, tipRate: 0.15 };
+  }
+  return { amount: isHighUnit ? 30 : 20, tipRate: 0.10 };
+}
 
 const COOKIE_NAME = '_ab_variant';
 const SID_COOKIE_NAME = '_ab_sid';
@@ -222,9 +238,41 @@ function formatRelativeTime(epochMs) {
 }
 
 function resolveVariant(req, res) {
-  // 100% of visitor traffic routes to the Original Control template
-  setVariantCookie(res, VARIANTS.CONTROL);
-  return VARIANTS.CONTROL;
+  if (res && !res.headersSent) {
+    res.setHeader('Cache-Control', 'private, no-store');
+  }
+
+  const mode = String(process.env.AB_SPLIT_MODE || '50_50').trim().toLowerCase();
+  if (mode === 'control_only' || mode === 'off') {
+    setVariantCookie(res, VARIANTS.CONTROL);
+    return VARIANTS.CONTROL;
+  }
+  if (mode === 'variant_b_only' || mode === 'winner_b') {
+    setVariantCookie(res, VARIANTS.VARIANT_B);
+    return VARIANTS.VARIANT_B;
+  }
+
+  // Deterministic QA override (?ab=control|variant_b or a|b)
+  const q = String(req && req.query && req.query.ab || '').trim().toLowerCase();
+  if (q === 'control' || q === 'a') {
+    setVariantCookie(res, VARIANTS.CONTROL);
+    return VARIANTS.CONTROL;
+  }
+  if (q === 'variant_b' || q === 'b') {
+    setVariantCookie(res, VARIANTS.VARIANT_B);
+    return VARIANTS.VARIANT_B;
+  }
+
+  // Sticky 30-day visitor cookie assignment
+  const existing = String(req && req.cookies && req.cookies[COOKIE_NAME] || '').trim().toLowerCase();
+  if (existing === VARIANTS.CONTROL || existing === VARIANTS.VARIANT_B) {
+    setVariantCookie(res, existing);
+    return existing;
+  }
+
+  const assigned = crypto.randomInt(0, 2) === 0 ? VARIANTS.CONTROL : VARIANTS.VARIANT_B;
+  setVariantCookie(res, assigned);
+  return assigned;
 }
 
 function setVariantCookie(res, variant) {
@@ -686,7 +734,76 @@ function generateIntuitiveVerdict(sig, stats, lift, totalVisitors) {
   };
 }
 
+async function recordConversion({ variant, amount, currency, campaignSlug, ip, sid } = {}) {
+  try {
+    if (!supabase) return;
+    const slug = campaignSlug || 'glioblastoma-grace';
+    const updates = {
+      donated: true,
+      donation_amount: Number(amount) || 0,
+      donation_currency: currency || null,
+      updated_at: new Date().toISOString()
+    };
+    if (variant === VARIANTS.CONTROL || variant === VARIANTS.VARIANT_B) {
+      updates.variant = variant;
+    }
+
+    if (sid) {
+      const { data, error } = await supabase
+        .from('ab_visitors')
+        .update(updates)
+        .eq('session_id', sid)
+        .eq('campaign_slug', slug)
+        .select('session_key');
+      if (error) abDbResult('conversion sid update')({ error });
+      if (data && data.length > 0) return;
+    }
+
+    if (ip && ip !== 'unknown') {
+      const { data: recent, error: qErr } = await supabase
+        .from('ab_visitors')
+        .select('session_key')
+        .eq('ip_address', ip)
+        .eq('campaign_slug', slug)
+        .order('created_at', { ascending: false })
+        .limit(1);
+      if (qErr) {
+        abDbResult('conversion ip lookup')({ error: qErr });
+        return;
+      }
+      if (recent && recent[0] && recent[0].session_key) {
+        await supabase
+          .from('ab_visitors')
+          .update(updates)
+          .eq('session_key', recent[0].session_key)
+          .then(...abDbResult('conversion ip update'));
+      }
+    }
+  } catch (e) {
+    abDbResult('conversion exception')({ error: e });
+  }
+}
+
 async function getAbTestMetrics(campaignSlug = null, dateRange = null, rangeKey = 'allTime', tzOffset = 0) {
+  const { buildAbTestReport } = require('./ab-analytics');
+  return buildAbTestReport({
+    supabase,
+    fetchRates,
+    convertToBase,
+    calculateDateBounds,
+    calculateZScore,
+    abResetTimestamp,
+    getAbSeedConfig,
+    VARIANT_NAMES,
+    VARIANTS,
+    campaignSlug,
+    dateRange,
+    rangeKey,
+    tzOffset
+  });
+}
+
+async function _legacyGetAbTestMetrics(campaignSlug = null, dateRange = null, rangeKey = 'allTime', tzOffset = 0) {
   const rates = await fetchRates();
   const bounds = calculateDateBounds(dateRange, rangeKey, tzOffset);
 
@@ -1040,8 +1157,10 @@ module.exports = {
   SID_COOKIE_NAME,
   resolveVariant,
   setVariantCookie,
+  getAbSeedConfig,
   recordImpression,
   recordEngagementEvent,
+  recordConversion,
   getAbTestMetrics,
   resetAbTestData
 };

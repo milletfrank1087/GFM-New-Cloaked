@@ -38,7 +38,18 @@
     tip_changes: 0
   };
 
+  var abVariant = null;
+  function getVariant() {
+    if (abVariant) return abVariant;
+    var bv = document.body && document.body.getAttribute('data-ab-variant');
+    abVariant = window.__AB_VARIANT || bv || 'control';
+    return abVariant;
+  }
+
   function send(payload) {
+    if (payload && typeof payload === 'object' && !payload.ab_variant) {
+      payload.ab_variant = getVariant();
+    }
     var body = JSON.stringify(payload);
     try {
       if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'application/json' }))) return;
@@ -194,6 +205,7 @@
       stripe_js: typeof window.Stripe === 'function',
       init_amount: payAmt ? (parseInt(payAmt.value || '0', 10) / 100) : null,
       init_tip: tipEl ? parseFloat(tipEl.value || '0') : null,
+      ab_variant: getVariant(),
       perf_ms: perfMs
     });
   }

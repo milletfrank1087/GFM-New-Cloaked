@@ -2,671 +2,736 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>A/B Test Cockpit | HopeRise Admin</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A/B Split Analytics — Control vs GoFundMe Tiers</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/admin/css/profit.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: { slate: { 50: '#f8fafc', 100: '#f1f5f9', 800: '#1e293b', 900: '#0f172a' } }
+        }
+      }
+    };
+  </script>
   <style>
-    body {
-      overflow-x: hidden;
-    }
-    .badge-emerald {
-      background: #e6f7f0;
-      color: #00875a;
-      border: 1px solid #b3e6d2;
-    }
-    .badge-purple {
-      background: #f3f0ff;
-      color: #635bff;
-      border: 1px solid #dcd7fe;
-    }
-    .badge-slate {
-      background: #f1f5f9;
-      color: #475569;
-      border: 1px solid #e2e8f0;
-    }
-    .badge-amber {
-      background: #fffbeb;
-      color: #b45309;
-      border: 1px solid #fde68a;
-    }
-    .badge-blue {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
-    }
-    .sticky-col {
-      position: sticky;
-      left: 0;
-      background: white;
-      z-index: 10;
-    }
-    tr:hover .sticky-col {
-      background: #f8fafc;
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    body { font-family: 'Inter', sans-serif; background-color: #f7f9fc; color: #061b31; }
+    .card { background: #ffffff; border: 1px solid #e3e8ee; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+    .touch-target { min-height: 40px; min-width: 40px; }
+    .num { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="bg-[#f8fafc] text-[#061b31] font-sans antialiased min-h-screen">
+<body class="bg-[#f7f9fc] text-[#061b31] min-h-screen antialiased selection:bg-[#635bff]/15">
 
-  <!-- Mobile Top App Header -->
-  <header class="lg:hidden fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-md border-b border-gray-200 z-50 px-3.5 py-2.5 flex items-center justify-between" style="padding-top: max(0.6rem, env(safe-area-inset-top));">
-    <div class="flex items-center gap-2.5">
+  <!-- Mobile Header Bar -->
+  <header class="lg:hidden sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-gray-200 px-4 h-14 flex items-center justify-between">
+    <div class="flex items-center gap-3">
       <button id="mobile-menu-btn" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false" class="p-2 -ml-1 text-slate-700 hover:bg-slate-100 active:bg-slate-200 rounded-lg touch-target flex items-center justify-center">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
-      <div class="flex items-center gap-2">
-        <div class="w-6 h-6 bg-[#635bff] rounded-md flex items-center justify-center text-white shadow-xs font-bold text-[10px]">HR</div>
-        <span class="font-bold text-sm text-[#061b31] tracking-tight">A/B Split Cockpit</span>
-      </div>
+      <span class="font-bold text-slate-900 tracking-tight text-sm flex items-center gap-2">
+        <span class="w-5 h-5 rounded-md bg-gradient-to-br from-[#635bff] to-[#0284c7] flex items-center justify-center text-white text-[10px] font-bold">A/B</span>
+        A/B Test Cockpit
+      </span>
     </div>
-    <div class="flex items-center gap-1.5">
-      <button onclick="loadAbMetrics()" id="mobile-refresh-btn" aria-label="Refresh Data" class="p-2 text-slate-600 hover:bg-slate-100 active:bg-slate-200 rounded-lg touch-target flex items-center justify-center">
-        <svg id="mobile-refresh-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-      </button>
-      <button onclick="logout()" aria-label="Logout" class="p-2 -mr-1 text-slate-400 hover:text-slate-600 rounded-lg touch-target flex items-center justify-center">
-        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-      </button>
-    </div>
+    <button onclick="loadAbMetrics()" class="p-2 text-slate-500 hover:text-slate-900 rounded-lg" title="Refresh metrics">
+      <svg id="mobile-refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+    </button>
   </header>
 
   <!-- Sidebar (injected by admin-common.js) -->
   <aside id="sidebar" class="fixed left-0 top-0 h-full w-64 bg-white border-r border-gray-200 z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out"></aside>
   <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-30 hidden lg:hidden transition-opacity" onclick="closeSidebar()"></div>
 
-  <!-- Main Content Area -->
-  <main class="lg:ml-64 pt-14 lg:pt-0 min-h-screen overflow-x-hidden">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4">
+  <main class="lg:pl-64 min-h-screen transition-all duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-      <!-- Compact Header & Action Bar -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <!-- Page Header + Controls -->
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
         <div>
-          <div class="flex items-center gap-2 text-[11px] font-bold tracking-wider uppercase text-slate-500">
-            <span class="w-2 h-2 rounded-full bg-[#00875a] inline-block"></span>
-            <span>100% Original (Active)</span>
-            <span class="text-slate-300">•</span>
-            <span id="last-updated-label" class="font-mono text-slate-400">Checking…</span>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-2xl font-bold tracking-tight text-[#061b31]">Checkout Split Test</h1>
+            <span id="split-mode-pill" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">50/50 LIVE</span>
+            <span id="split-since-pill" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">Loading cohort…</span>
           </div>
-          <h1 class="text-xl sm:text-2xl font-extrabold text-[#061b31] tracking-tight mt-0.5">A/B Performance Breakdown</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Amount-agnostic landing pages feeding 50% Control Checkout vs. 50% GoFundMe-Tier Checkout (USD normalized)</p>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-          <div class="inline-flex items-center gap-1">
-            <a href="/" target="_blank" class="text-xs font-semibold bg-white border border-gray-200 hover:border-slate-300 text-slate-700 px-2.5 py-1.5 rounded-lg shadow-xs transition-colors flex items-center gap-1">
-              Live Campaign ↗
-            </a>
-          </div>
-
-          <button onclick="loadAbMetrics()" class="btn-primary text-xs font-semibold px-3 py-1.5 flex items-center gap-1.5 shadow-xs">
-            <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-            </svg>
-            <span>Refresh</span>
-          </button>
-
-          <button onclick="resetAbData()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition-colors shadow-xs" title="Reset analytics to 0">
-            Reset
-          </button>
-        </div>
-      </div>
-
-      <!-- Filter Controls: Single Scrollable Row -->
-      <div class="stripe-card p-2 sm:p-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          
-          <!-- Date Range Pills -->
-          <div class="w-full sm:w-auto overflow-x-auto no-scrollbar scroll-smooth-x py-0.5">
-            <div class="inline-flex items-center bg-[#eef3f8] p-1 rounded-lg gap-1 min-w-max" id="range-pills">
-              <button onclick="selectRange('today')" class="stripe-pill active whitespace-nowrap text-xs font-semibold px-3 py-1 rounded-md" data-range="today">Today</button>
-              <button onclick="selectRange('yesterday')" class="stripe-pill inactive whitespace-nowrap text-xs font-semibold px-3 py-1 rounded-md" data-range="yesterday">Yesterday</button>
-              <button onclick="selectRange('last7days')" class="stripe-pill inactive whitespace-nowrap text-xs font-semibold px-3 py-1 rounded-md" data-range="last7days">Last 7D</button>
-              <button onclick="selectRange('last30days')" class="stripe-pill inactive whitespace-nowrap text-xs font-semibold px-3 py-1 rounded-md" data-range="last30days">Last 30D</button>
-              <button onclick="selectRange('thisMonth')" class="stripe-pill inactive whitespace-nowrap text-xs font-semibold px-3 py-1 rounded-md" data-range="thisMonth">This Month</button>
-              <button onclick="selectRange('lastMonth')" class="stripe-pill inactive whitespace-nowrap text-xs font-semibold px-3 py-1 rounded-md" data-range="lastMonth">Last Month</button>
-              <button onclick="selectRange('allTime')" class="stripe-pill inactive whitespace-nowrap text-xs font-semibold px-3 py-1 rounded-md" data-range="allTime">All Time</button>
-            </div>
-          </div>
-
-          <!-- Campaign Select -->
-          <div class="w-full sm:w-auto sm:min-w-[220px]">
-            <select id="filter-campaign" onchange="loadAbMetrics()" class="w-full bg-white border border-gray-200 text-[#061b31] text-xs font-semibold rounded-lg py-1.5 px-3 pr-8 focus:ring-1 focus:ring-[#635bff] focus:outline-none transition-all shadow-xs cursor-pointer">
-              <option value="glioblastoma-grace" selected>glioblastoma-grace (Active)</option>
-              <option value="all">All Campaigns</option>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative min-w-[190px]">
+            <select id="filter-campaign" onchange="loadAbMetrics()" class="w-full bg-white border border-gray-200 text-[#061b31] text-xs font-semibold rounded-lg py-2 px-3 pr-8 focus:ring-1 focus:ring-[#635bff] focus:outline-none cursor-pointer">
+              <option value="all" selected>All Markets (Pooled)</option>
             </select>
           </div>
 
+          <div class="relative min-w-[155px]">
+            <select id="filter-range" onchange="onRangeChange()" class="w-full bg-white border border-gray-200 text-[#061b31] text-xs font-semibold rounded-lg py-2 px-3 pr-8 focus:ring-1 focus:ring-[#635bff] focus:outline-none cursor-pointer">
+              <option value="since_split" selected>Since 50/50 Split</option>
+              <option value="today">Today</option>
+              <option value="yesterday">Yesterday</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d">Last 30 Days</option>
+              <option value="allTime">All Time (Incl. Legacy)</option>
+              <option value="custom">Custom Dates</option>
+            </select>
+          </div>
+
+          <div id="custom-date-box" class="hidden flex items-center gap-1.5">
+            <input type="date" id="start-date" class="bg-white border border-gray-200 text-xs font-medium rounded-lg px-2 py-1.5">
+            <span class="text-slate-400 text-xs">to</span>
+            <input type="date" id="end-date" class="bg-white border border-gray-200 text-xs font-medium rounded-lg px-2 py-1.5">
+            <button onclick="loadAbMetrics()" class="bg-[#635bff] text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-[#5246f5]">Apply</button>
+          </div>
+
+          <button onclick="loadAbMetrics()" class="text-xs font-semibold px-3 py-2 rounded-lg border border-gray-200 bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center gap-1.5">
+            <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Refresh
+          </button>
+
+          <button onclick="exportReportJson()" class="text-xs font-semibold px-3 py-2 rounded-lg border border-gray-200 bg-white hover:bg-slate-50 text-slate-700">Export JSON</button>
+
+          <button onclick="resetAbData()" class="text-xs font-semibold px-2.5 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700" title="Set AB reset timestamp to now">Reset Marker</button>
         </div>
       </div>
 
-      <!-- Live Verdict Banner (Concise, High Signal) -->
-      <div id="verdict-card" class="stripe-card p-3.5 sm:p-4 border-l-4 border-l-[#635bff]">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span id="verdict-badge" class="badge-purple px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider">
-                Gathering Traffic
-              </span>
-              <span id="sample-size-badge" class="text-xs text-slate-400 font-medium">0 Visitors</span>
+      <!-- Verdict & Statistical Confidence Banner -->
+      <section id="verdict-card" class="card p-5 border-l-4 border-l-slate-300">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="verdict-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700">Collecting Sample</span>
+              <span id="cohort-quality-badge" class="text-[11px] font-medium text-slate-500">Tagged orders: 0 · Legacy untagged: 0</span>
+              <span id="winsor-cap-badge" class="text-[11px] font-medium text-slate-500">Winsor p99 cap: —</span>
             </div>
-            <h2 id="verdict-headline" class="text-sm sm:text-base font-bold text-[#061b31] mt-1">
-              A/B Test Running (50/50 Split)
-            </h2>
-            <p id="verdict-description" class="text-xs text-slate-500 mt-0.5 truncate">
-              Evaluating visitor engagement and conversion across Variant A &amp; Variant B.
-            </p>
+            <h2 id="verdict-headline" class="text-base sm:text-lg font-bold text-[#061b31]">Gathering 50/50 Checkout Data…</h2>
+            <p id="verdict-description" class="text-xs sm:text-sm text-slate-600">Hold calling a winner until both arms reach ~150 orders OR Winsorized RPV confidence reaches ≥95%.</p>
           </div>
 
-          <div class="flex items-center gap-3 bg-slate-50 px-3 py-2 rounded-lg border border-slate-100 shrink-0">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">RPV Conf (Welch)</div>
+              <div id="rpv-conf-val" class="text-base font-bold text-[#061b31] num mt-0.5">—</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Winsor RPV Lift</div>
+              <div id="rpv-lift-val" class="text-base font-bold text-[#061b31] num mt-0.5">—</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">CR Z-Test Conf</div>
+              <div id="cr-conf-val" class="text-base font-bold text-[#061b31] num mt-0.5">—</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Sample Goal</div>
+              <div id="sample-progress-val" class="text-base font-bold text-[#061b31] num mt-0.5">0 / 150</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Arm A vs Arm B Side-by-Side Hero Comparison -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Control (Arm A) -->
+        <div class="card p-5 border-t-4 border-t-slate-600 space-y-4">
+          <div class="flex items-center justify-between">
             <div>
-              <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Certainty</div>
-              <div id="conf-level-val" class="text-sm font-bold text-[#061b31] tabular-numbers">0.0%</div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Arm A · Baseline</span>
+              <h3 class="text-base font-bold text-[#061b31]">Control Checkout (Seed £/€20 · 10% Tip)</h3>
             </div>
-            <div class="w-px h-6 bg-slate-200"></div>
+            <span id="a-visitors-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 num">0 visitors</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-100">
+              <div class="text-[10px] font-semibold uppercase text-slate-500">Winsor RPV</div>
+              <div id="a-win-rpv" class="text-lg font-extrabold text-[#061b31] num mt-0.5">$0.00</div>
+              <div id="a-raw-rpv" class="text-[11px] text-slate-500 num">Raw $0.00/vis</div>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-100">
+              <div class="text-[10px] font-semibold uppercase text-slate-500">AOV (Total)</div>
+              <div id="a-aov" class="text-lg font-extrabold text-[#061b31] num mt-0.5">$0.00</div>
+              <div id="a-base-tip" class="text-[11px] text-slate-500 num">Base $0 · Tip 0%</div>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-100">
+              <div class="text-[10px] font-semibold uppercase text-slate-500">Checkout CR</div>
+              <div id="a-co-cr" class="text-lg font-extrabold text-[#061b31] num mt-0.5">0.0%</div>
+              <div id="a-lp-cr" class="text-[11px] text-slate-500 num">LP CR 0.0%</div>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-100">
+              <div class="text-[10px] font-semibold uppercase text-slate-500">Gross Revenue</div>
+              <div id="a-gross" class="text-lg font-extrabold text-[#061b31] num mt-0.5">$0.00</div>
+              <div id="a-paid-count" class="text-[11px] text-slate-500 num">0 paid</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-xs pt-1 border-t border-slate-100">
+            <div><span class="text-slate-500">Zero-Tip %:</span> <strong id="a-zerotip" class="num">0.0%</strong></div>
+            <div><span class="text-slate-500">Upgrades / Down:</span> <strong id="a-updown" class="num">0 / 0</strong></div>
+            <div><span class="text-slate-500">RPC:</span> <strong id="a-rpc" class="num">$0.00</strong></div>
+          </div>
+        </div>
+
+        <!-- Variant B (Arm B) -->
+        <div class="card p-5 border-t-4 border-t-emerald-600 space-y-4">
+          <div class="flex items-center justify-between">
             <div>
-              <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Donation Lift</div>
-              <div id="cr-lift-val" class="text-sm font-bold text-[#00875a] tabular-numbers">+0.0%</div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Arm B · Treatment</span>
+              <h3 class="text-base font-bold text-[#061b31]">GoFundMe Tiers (Suggested 💚 · 15% + Rescue)</h3>
             </div>
+            <span id="b-visitors-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 num">0 visitors</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3 rounded-lg bg-emerald-50/50 border border-emerald-100">
+              <div class="text-[10px] font-semibold uppercase text-emerald-800">Winsor RPV</div>
+              <div id="b-win-rpv" class="text-lg font-extrabold text-emerald-900 num mt-0.5">$0.00</div>
+              <div id="b-raw-rpv" class="text-[11px] text-emerald-700 num">Raw $0.00/vis</div>
+            </div>
+            <div class="p-3 rounded-lg bg-emerald-50/50 border border-emerald-100">
+              <div class="text-[10px] font-semibold uppercase text-emerald-800">AOV (Total)</div>
+              <div id="b-aov" class="text-lg font-extrabold text-emerald-900 num mt-0.5">$0.00</div>
+              <div id="b-base-tip" class="text-[11px] text-emerald-700 num">Base $0 · Tip 0%</div>
+            </div>
+            <div class="p-3 rounded-lg bg-emerald-50/50 border border-emerald-100">
+              <div class="text-[10px] font-semibold uppercase text-emerald-800">Checkout CR</div>
+              <div id="b-co-cr" class="text-lg font-extrabold text-emerald-900 num mt-0.5">0.0%</div>
+              <div id="b-lp-cr" class="text-[11px] text-emerald-700 num">LP CR 0.0%</div>
+            </div>
+            <div class="p-3 rounded-lg bg-emerald-50/50 border border-emerald-100">
+              <div class="text-[10px] font-semibold uppercase text-emerald-800">Gross Revenue</div>
+              <div id="b-gross" class="text-lg font-extrabold text-emerald-900 num mt-0.5">$0.00</div>
+              <div id="b-paid-count" class="text-[11px] text-emerald-700 num">0 paid</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-xs pt-1 border-t border-slate-100">
+            <div><span class="text-slate-500">Zero-Tip %:</span> <strong id="b-zerotip" class="num">0.0%</strong></div>
+            <div><span class="text-slate-500">Tip Rescued:</span> <strong id="b-rescued" class="num text-emerald-700">0 (0 paid)</strong></div>
+            <div><span class="text-slate-500">Upgrades / Down:</span> <strong id="b-updown" class="num">0 / 0</strong></div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- MAIN FEATURE: Uncluttered Side-by-Side Variant Comparison (Variant A vs Variant B) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-        
-        <!-- CARD 1: VARIANT A (CONTROL / ORIGINAL) -->
-        <div class="stripe-card p-4 sm:p-5 flex flex-col justify-between border-t-4 border-t-slate-400">
-          <div>
-            <!-- Header -->
-            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-              <div class="flex items-center gap-2.5">
-                <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs shadow-xs">
-                  A
-                </div>
-                <div>
-                  <h3 class="font-bold text-sm text-[#061b31]">Variant A (Control)</h3>
-                  <p class="text-[11px] text-slate-400">Original Template</p>
-                </div>
-              </div>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600" id="card-visitors-badge-a">
-                0 visitors
-              </span>
-            </div>
+      <!-- Conversion Waterfall & Checkout Behavior -->
+      <section class="card overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-[#061b31]">Funnel Waterfall & Checkout Micro-Behavior</h3>
+          <span class="text-xs text-slate-500">All sessions normalized by unique checkout SID & bootstrapped LP visits</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="px-5 py-2.5">Funnel Step</th>
+                <th class="px-4 py-2.5 text-right">Arm A (Control)</th>
+                <th class="px-4 py-2.5 text-right">Arm B (Variant B)</th>
+                <th class="px-5 py-2.5 text-right">Delta / Signal</th>
+              </tr>
+            </thead>
+            <tbody id="waterfall-body" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </section>
 
-            <!-- Hero Metric: Net Revenue & Conversion -->
-            <div class="grid grid-cols-2 gap-2.5 py-3.5 border-b border-gray-100 bg-slate-50/70 -mx-4 sm:-mx-5 px-4 sm:px-5 mt-2">
-              <div>
-                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Net Revenue</div>
-                <div class="text-xl sm:text-2xl font-extrabold text-[#061b31] tabular-numbers mt-0.5" id="hero-net-a">€0.00</div>
-                <div class="text-[11px] text-slate-500 mt-0.5 font-medium" id="hero-donations-a">0 donations</div>
-              </div>
-              <div>
-                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Donation CR%</div>
-                <div class="text-xl sm:text-2xl font-extrabold text-slate-800 tabular-numbers mt-0.5" id="hero-cr-a">0.00%</div>
-                <div class="text-[11px] text-slate-500 mt-0.5" id="hero-rpv-a">€0.00 / visitor</div>
-              </div>
-            </div>
-
-            <!-- Core Funnel Breakdown Rows -->
-            <div class="divide-y divide-gray-100 text-xs mt-1">
-              
-              <!-- 1. Total Visitors -->
-              <div class="py-2 flex items-center justify-between">
-                <span class="text-slate-500 font-medium">Total Visitors</span>
-                <span class="font-bold text-slate-800 tabular-numbers" id="stat-visitors-a">0 <span class="text-[11px] font-normal text-slate-400" id="stat-mob-visitors-a">(0 mob / 0 dsk)</span></span>
-              </div>
-
-              <!-- 2. Reading Time -->
-              <div class="py-2 flex items-center justify-between">
-                <span class="text-slate-500 font-medium">Avg Reading Time</span>
-                <span class="font-bold text-slate-800 tabular-numbers" id="stat-stay-a">0s</span>
-              </div>
-
-              <!-- 3. Deep Scroll% (75%+) -->
-              <div class="py-2 flex items-center justify-between">
-                <span class="text-slate-500 font-medium">Deep Scroll% (75%+)</span>
-                <span class="font-bold text-slate-800 tabular-numbers" id="stat-scroll-a">0.0%</span>
-              </div>
-
-              <!-- 4. Modal Opening -->
-              <div class="py-2 flex items-center justify-between">
-                <span class="text-slate-500 font-medium">Modal Opened</span>
-                <span class="font-bold text-slate-800 tabular-numbers" id="stat-modal-a">0.0% <span class="text-[11px] font-normal text-slate-400" id="stat-modal-count-a">(0)</span></span>
-              </div>
-
-              <!-- 5. Checkout Initiated -->
-              <div class="py-2 flex items-center justify-between">
-                <span class="text-slate-500 font-medium">Checkout Initiated</span>
-                <span class="font-bold text-slate-800 tabular-numbers" id="stat-checkout-a">0.0% <span class="text-[11px] font-normal text-slate-400" id="stat-checkout-count-a">(0)</span></span>
-              </div>
-
-              <!-- 6. Gross Amount & Average -->
-              <div class="py-2 flex items-center justify-between">
-                <span class="text-slate-500 font-medium">Gross Raised</span>
-                <span class="font-bold text-slate-800 tabular-numbers" id="stat-gross-a">€0.00 <span class="text-[11px] font-normal text-slate-400" id="stat-aov-a">(avg €0.00)</span></span>
-              </div>
-
-            </div>
+      <!-- Preset Distribution + Payment Rail Breakdown -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="card overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-[#061b31]">Paid Base-Amount Distribution</h3>
+            <span class="text-[11px] text-slate-500">Exact selected tier migration (native units)</span>
           </div>
-
-          <div class="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
-            <span class="text-[11px] text-slate-400">Mobile CR: <strong id="stat-mob-cr-a" class="text-slate-700">0.00%</strong></span>
-            <button onclick="toggleVisitorDrawer('control')" class="text-xs font-semibold text-[#635bff] hover:underline flex items-center gap-1">
-              <span>Inspect Visitors</span>
-              <svg id="drawer-arrow-control" class="w-3.5 h-3.5 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-          </div>
+          <div id="histogram-body" class="p-4 space-y-2 text-xs"></div>
         </div>
 
-        <!-- CARD 2: VARIANT B (CHALLENGER / HUMAN-AUTHENTIC) -->
-        <div class="stripe-card p-4 sm:p-5 flex flex-col justify-between border-t-4 border-t-[#00875a] bg-gradient-to-b from-white to-[#f8fffa]">
-          <div>
-            <!-- Header -->
-            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-              <div class="flex items-center gap-2.5">
-                <div class="w-7 h-7 rounded-lg bg-[#e6f7f0] text-[#00875a] flex items-center justify-center font-bold text-xs shadow-xs">
-                  B
-                </div>
-                <div>
-                  <div class="flex items-center gap-1.5">
-                    <h3 class="font-bold text-sm text-[#061b31]">Variant B (Challenger)</h3>
-                    <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#e6f7f0] text-[#00875a]">NEW</span>
-                  </div>
-                  <p class="text-[11px] text-slate-400">Human-Authentic (Mobile First)</p>
-                </div>
-              </div>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#e6f7f0] text-[#00875a]" id="card-visitors-badge-b">
-                0 visitors
-              </span>
-            </div>
-
-            <!-- Hero Metric: Net Revenue & Conversion -->
-            <div class="grid grid-cols-2 gap-2.5 py-3.5 border-b border-gray-100 bg-[#f0fbf5] -mx-4 sm:-mx-5 px-4 sm:px-5 mt-2">
-              <div>
-                <div class="text-[10px] font-bold uppercase tracking-wider text-[#00875a]">Net Revenue</div>
-                <div class="text-xl sm:text-2xl font-extrabold text-[#00875a] tabular-numbers mt-0.5" id="hero-net-b">€0.00</div>
-                <div class="text-[11px] text-[#00875a]/80 mt-0.5 font-medium" id="hero-donations-b">0 donations</div>
-              </div>
-              <div>
-                <div class="text-[10px] font-bold uppercase tracking-wider text-[#00875a]">Donation CR%</div>
-                <div class="text-xl sm:text-2xl font-extrabold text-[#00875a] tabular-numbers mt-0.5" id="hero-cr-b">0.00%</div>
-                <div class="text-[11px] text-slate-600 mt-0.5" id="hero-rpv-b">€0.00 / visitor</div>
-              </div>
-            </div>
-
-            <!-- Core Funnel Breakdown Rows -->
-            <div class="divide-y divide-gray-100 text-xs mt-1">
-              
-              <!-- 1. Total Visitors -->
-              <div class="py-2 flex items-center justify-between">
-                <span class="text-slate-500 font-medium">Total Visitors</span>
-                <span class="font-bold text-slate-800 tabular-numbers" id="stat-visitors-b">0 <span class="text-[11px] font-normal text-slate-400" id="stat-mob-visitors-b">(0 mob / 0 dsk)</span></span>
-              </div>
-
-              <!-- 2. Reading Time -->
-              <div class="py-2 flex items-center justify-between">
-                <span class="text-slate-500 font-medium">Avg Reading Time</span>
-                <span class="font-bold text-[#635bff] tabular-numbers" id="stat-stay-b">0s</span>
-              </div>
-
-              <!-- 3. Deep Scroll% (75%+) -->
-              <div class="py-2 flex items-center justify-between">
-                <span class="text-slate-500 font-medium">Deep Scroll% (75%+)</span>
-                <span class="font-bold text-slate-800 tabular-numbers" id="stat-scroll-b">0.0%</span>
-              </div>
-
-              <!-- 4. Modal Opening -->
-              <div class="py-2 flex items-center justify-between">
-                <span class="text-slate-500 font-medium">Modal Opened</span>
-                <span class="font-bold text-slate-800 tabular-numbers" id="stat-modal-b">0.0% <span class="text-[11px] font-normal text-slate-400" id="stat-modal-count-b">(0)</span></span>
-              </div>
-
-              <!-- 5. Checkout Initiated -->
-              <div class="py-2 flex items-center justify-between">
-                <span class="text-slate-500 font-medium">Checkout Initiated</span>
-                <span class="font-bold text-slate-800 tabular-numbers" id="stat-checkout-b">0.0% <span class="text-[11px] font-normal text-slate-400" id="stat-checkout-count-b">(0)</span></span>
-              </div>
-
-              <!-- 6. Gross Amount & Average -->
-              <div class="py-2 flex items-center justify-between">
-                <span class="text-slate-500 font-medium">Gross Raised</span>
-                <span class="font-bold text-[#00875a] tabular-numbers" id="stat-gross-b">€0.00 <span class="text-[11px] font-normal text-slate-400" id="stat-aov-b">(avg €0.00)</span></span>
-              </div>
-
-            </div>
+        <div class="card overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-[#061b31]">Payment Rail Split (Apple Pay vs Card vs Google Pay)</h3>
+            <span class="text-[11px] text-slate-500">Verifies 1-tap seed didn’t break express wallets</span>
           </div>
-
-          <div class="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
-            <span class="text-[11px] text-slate-500">Mobile CR: <strong id="stat-mob-cr-b" class="text-[#00875a]">0.00%</strong></span>
-            <button onclick="toggleVisitorDrawer('variant_b')" class="text-xs font-semibold text-[#00875a] hover:underline flex items-center gap-1">
-              <span>Inspect Visitors</span>
-              <svg id="drawer-arrow-variant_b" class="w-3.5 h-3.5 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Collapsible Detailed Visitor Logs -->
-      <div class="space-y-3">
-        
-        <!-- Visitor Log Drawer: Variant A -->
-        <div id="drawer-content-control" class="hidden stripe-card overflow-hidden">
-          <div class="p-3 bg-slate-50 border-b border-gray-200 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
-              <span class="font-bold text-xs sm:text-sm text-[#061b31]">Variant A (Control) — Live Visitor Log</span>
-            </div>
-            <button onclick="toggleVisitorDrawer('control')" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Close ✕</button>
-          </div>
-          <div class="overflow-x-auto max-h-[360px] overflow-y-auto scroll-smooth-x">
-            <table class="w-full text-left stripe-table text-xs min-w-[650px]">
-              <thead class="bg-white sticky top-0 z-10 border-b border-gray-200 text-slate-500">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider">
                 <tr>
-                  <th class="py-2 px-3 font-bold">Visited</th>
-                  <th class="py-2 px-3 font-bold">Device</th>
-                  <th class="py-2 px-3 font-bold">IP Address</th>
-                  <th class="py-2 px-3 font-bold">Location</th>
-                  <th class="py-2 px-3 font-bold">Reading</th>
-                  <th class="py-2 px-3 font-bold">Scroll</th>
-                  <th class="py-2 px-3 font-bold">Intent</th>
-                  <th class="py-2 px-3 font-bold">Outcome</th>
+                  <th class="px-4 py-2.5">Rail</th>
+                  <th class="px-3 py-2.5 text-right">A Paid</th>
+                  <th class="px-3 py-2.5 text-right">A AOV</th>
+                  <th class="px-3 py-2.5 text-right">B Paid</th>
+                  <th class="px-4 py-2.5 text-right">B AOV</th>
                 </tr>
               </thead>
-              <tbody id="visitors-tbody-control">
-                <tr>
-                  <td colspan="8" class="text-center py-6 text-slate-400">No visitors recorded yet.</td>
-                </tr>
-              </tbody>
+              <tbody id="rails-body" class="divide-y divide-gray-100"></tbody>
             </table>
           </div>
         </div>
+      </section>
 
-        <!-- Visitor Log Drawer: Variant B -->
-        <div id="drawer-content-variant_b" class="hidden stripe-card overflow-hidden">
-          <div class="p-3 bg-[#e6f7f0]/60 border-b border-[#b3e6d2] flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#00875a]"></span>
-              <span class="font-bold text-xs sm:text-sm text-[#00875a]">Variant B (Challenger) — Live Visitor Log</span>
-            </div>
-            <button onclick="toggleVisitorDrawer('variant_b')" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Close ✕</button>
+      <!-- By Market Breakdown -->
+      <section class="card overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-[#061b31]">Breakdown by Market / Campaign</h3>
+          <span class="text-xs text-slate-500">All figures converted to USD for apples-to-apples RPV</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="px-4 py-2.5">Market</th>
+                <th class="px-3 py-2.5 text-right">A Vis / CO / Paid</th>
+                <th class="px-3 py-2.5 text-right">A AOV</th>
+                <th class="px-3 py-2.5 text-right">A RPV</th>
+                <th class="px-3 py-2.5 text-right">B Vis / CO / Paid</th>
+                <th class="px-3 py-2.5 text-right">B AOV</th>
+                <th class="px-3 py-2.5 text-right">B RPV</th>
+                <th class="px-4 py-2.5 text-right">RPV Lift</th>
+              </tr>
+            </thead>
+            <tbody id="market-body" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- By Ad Creative (utm_content) Breakdown -->
+      <section class="card overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-[#061b31]">Breakdown by Ad Creative (<code class="text-[11px] text-[#635bff]">utm_content</code>)</h3>
+          <span class="text-xs text-slate-500">Checks whether low-amount ad copy (“Even £5 helps”) causes checkout friction on Variant B</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider">
+              <tr>
+                <th class="px-4 py-2.5">Ad Creative</th>
+                <th class="px-3 py-2.5 text-right">A Visits / Redirect / Paid</th>
+                <th class="px-3 py-2.5 text-right">A AOV</th>
+                <th class="px-3 py-2.5 text-right">A RPV</th>
+                <th class="px-3 py-2.5 text-right">B Visits / Redirect / Paid</th>
+                <th class="px-3 py-2.5 text-right">B AOV</th>
+                <th class="px-3 py-2.5 text-right">B RPV</th>
+                <th class="px-4 py-2.5 text-right">RPV Lift</th>
+              </tr>
+            </thead>
+            <tbody id="creative-body" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Detailed Filterable Live Event & Transaction Log Stream -->
+      <section class="card overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-gray-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-[#061b31]">Detailed A/B Event & Transaction Stream</h3>
+            <p class="text-[11px] text-slate-500">Up to 250 newest payments, amount/tip edits, tip rescues, attempts & exits across both arms</p>
           </div>
-          <div class="overflow-x-auto max-h-[360px] overflow-y-auto scroll-smooth-x">
-            <table class="w-full text-left stripe-table text-xs min-w-[650px]">
-              <thead class="bg-white sticky top-0 z-10 border-b border-gray-200 text-slate-500">
-                <tr>
-                  <th class="py-2 px-3 font-bold">Visited</th>
-                  <th class="py-2 px-3 font-bold">Device</th>
-                  <th class="py-2 px-3 font-bold">IP Address</th>
-                  <th class="py-2 px-3 font-bold">Location</th>
-                  <th class="py-2 px-3 font-bold">Reading</th>
-                  <th class="py-2 px-3 font-bold">Scroll</th>
-                  <th class="py-2 px-3 font-bold">Intent</th>
-                  <th class="py-2 px-3 font-bold">Outcome</th>
-                </tr>
-              </thead>
-              <tbody id="visitors-tbody-variant_b">
-                <tr>
-                  <td colspan="8" class="text-center py-6 text-slate-400">No visitors recorded yet.</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="log-search" oninput="renderLogsTable()" placeholder="Search creative, sid, ip, detail…" class="bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs w-44">
+            <select id="log-filter-variant" onchange="renderLogsTable()" class="bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs font-medium">
+              <option value="all">Both Arms (A + B)</option>
+              <option value="control">Arm A · Control</option>
+              <option value="variant_b">Arm B · Variant B</option>
+            </select>
+            <select id="log-filter-type" onchange="renderLogsTable()" class="bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs font-medium">
+              <option value="all">All Events</option>
+              <option value="Paid">Paid Donations Only</option>
+              <option value="Checkout_AmountChanged">Amount / Tip Changes</option>
+              <option value="rescued">Tip Rescued Saves</option>
+              <option value="Checkout_PageLoaded">Checkout Loaded</option>
+              <option value="Checkout_Attempt">Pay Attempts</option>
+              <option value="Checkout_Exit">Checkouts Exited</option>
+              <option value="Redirect">LP Donate Taps</option>
+              <option value="AB_Visit">LP Visits</option>
+            </select>
+            <select id="log-filter-creative" onchange="renderLogsTable()" class="bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs font-medium">
+              <option value="all">All Creatives</option>
+            </select>
+            <button onclick="exportLogsCsv()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-slate-50 text-slate-700">Export CSV</button>
           </div>
         </div>
+        <div class="overflow-x-auto max-h-[540px] overflow-y-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider sticky top-0 z-10">
+              <tr>
+                <th class="px-4 py-2.5">Time</th>
+                <th class="px-3 py-2.5">Arm</th>
+                <th class="px-3 py-2.5">Market</th>
+                <th class="px-3 py-2.5">Event</th>
+                <th class="px-3 py-2.5 text-right">Amount / USD</th>
+                <th class="px-3 py-2.5">Tip</th>
+                <th class="px-3 py-2.5">Method</th>
+                <th class="px-3 py-2.5">Creative</th>
+                <th class="px-4 py-2.5">Detail</th>
+              </tr>
+            </thead>
+            <tbody id="logs-body" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </section>
 
-      </div>
-
+      <div class="text-right text-[11px] text-slate-400" id="last-updated-label">—</div>
     </div>
   </main>
 
   <script src="/admin/js/admin-common.js"></script>
   <script>
-    let currentRange = 'today';
-    let currentData = null;
+    let latestData = null;
 
-    function getDateRanges() {
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-      const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      return {
-        today: { startDate: today.toISOString(), endDate: now.toISOString() },
-        yesterday: { startDate: new Date(today.getTime() - 86400000).toISOString(), endDate: new Date(today.getTime() - 1).toISOString() },
-        last7days: { startDate: new Date(today.getTime() - 6 * 86400000).toISOString(), endDate: now.toISOString() },
-        last30days: { startDate: new Date(today.getTime() - 29 * 86400000).toISOString(), endDate: now.toISOString() },
-        thisMonth: { startDate: startOfThisMonth.toISOString(), endDate: now.toISOString() },
-        lastMonth: { startDate: startOfLastMonth.toISOString(), endDate: new Date(startOfThisMonth.getTime() - 1).toISOString() }
-      };
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function fmtUsd(n) {
+      const v = Number(n) || 0;
+      return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function pctText(num, den) {
+      if (!den) return '0.0%';
+      return ((num / den) * 100).toFixed(1) + '%';
+    }
+    function liftBadge(aVal, bVal, isPct = false) {
+      if (!aVal && !bVal) return '<span class="text-slate-400">—</span>';
+      if (!aVal && bVal > 0) return '<span class="text-emerald-700 font-semibold">+∞</span>';
+      const lift = ((bVal - aVal) / aVal) * 100;
+      const sign = lift > 0 ? '+' : '';
+      const cls = lift > 1 ? 'text-emerald-700 bg-emerald-50' : (lift < -1 ? 'text-rose-700 bg-rose-50' : 'text-slate-600 bg-slate-100');
+      return `<span class="inline-flex px-1.5 py-0.5 rounded font-bold num ${cls}">${sign}${lift.toFixed(1)}%</span>`;
     }
 
-    function selectRange(rangeKey) {
-      currentRange = rangeKey;
-      document.querySelectorAll('#range-pills .stripe-pill').forEach(btn => {
-        const isSelected = btn.dataset.range === rangeKey;
-        btn.classList.toggle('active', isSelected);
-        btn.classList.toggle('inactive', !isSelected);
-      });
-      loadAbMetrics();
-    }
-
-    function toggleVisitorDrawer(variant) {
-      const content = document.getElementById(`drawer-content-${variant}`);
-      const arrow = document.getElementById(`drawer-arrow-${variant}`);
-      if (!content) return;
-
-      const isHidden = content.classList.contains('hidden');
-      if (isHidden) {
-        content.classList.remove('hidden');
-        if (arrow) arrow.classList.add('rotate-180');
-        content.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      } else {
-        content.classList.add('hidden');
-        if (arrow) arrow.classList.remove('rotate-180');
-      }
+    function onRangeChange() {
+      const range = document.getElementById('filter-range').value;
+      document.getElementById('custom-date-box').classList.toggle('hidden', range !== 'custom');
+      if (range !== 'custom') loadAbMetrics();
     }
 
     function buildQueryString() {
       const params = new URLSearchParams();
-      const campaign = document.getElementById('filter-campaign')?.value;
-      if (campaign && campaign !== 'all') params.set('campaign', campaign);
-      params.set('range', currentRange);
-      params.set('tzOffset', new Date().getTimezoneOffset());
-
-      const ranges = getDateRanges();
-      const r = ranges[currentRange];
-      if (currentRange !== 'allTime' && r) {
-        params.set('startDate', r.startDate);
-        params.set('endDate', r.endDate);
+      const campaign = document.getElementById('filter-campaign')?.value || 'all';
+      const range = document.getElementById('filter-range')?.value || 'since_split';
+      params.set('campaign', campaign);
+      params.set('range', range);
+      params.set('tzOffset', String(new Date().getTimezoneOffset()));
+      if (range === 'custom') {
+        const s = document.getElementById('start-date').value;
+        const e = document.getElementById('end-date').value;
+        if (s) params.set('startDate', s);
+        if (e) params.set('endDate', e);
       }
       return params.toString();
     }
 
     async function loadAbMetrics() {
-      const refreshIcon = document.getElementById('refresh-icon');
-      const mobileRefreshIcon = document.getElementById('mobile-refresh-icon');
-      if (refreshIcon) refreshIcon.classList.add('animate-spin');
-      if (mobileRefreshIcon) mobileRefreshIcon.classList.add('animate-spin');
-
+      const icon = document.getElementById('refresh-icon');
+      const mIcon = document.getElementById('mobile-refresh-icon');
+      if (icon) icon.classList.add('animate-spin');
+      if (mIcon) mIcon.classList.add('animate-spin');
       try {
-        const res = await fetch('/api/admin/ab-test?' + buildQueryString());
+        const res = await fetch('/api/admin/ab-test?' + buildQueryString(), { credentials: 'same-origin' });
+        if (res.status === 401) { window.location.href = '/admin/login.html'; return; }
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        currentData = data;
+        latestData = data;
+        populateCampaignSelect(data.campaigns || []);
+        populateCreativeFilter(data.logs || []);
         renderDashboard(data);
+        document.getElementById('last-updated-label').textContent = 'Updated ' + new Date().toLocaleTimeString();
       } catch (err) {
-        console.error('Failed to load A/B test metrics:', err);
+        console.error('loadAbMetrics error:', err);
       } finally {
-        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
-        if (mobileRefreshIcon) mobileRefreshIcon.classList.remove('animate-spin');
-        const updatedLabel = document.getElementById('last-updated-label');
-        if (updatedLabel) updatedLabel.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+        if (icon) icon.classList.remove('animate-spin');
+        if (mIcon) mIcon.classList.remove('animate-spin');
       }
+    }
+
+    function populateCampaignSelect(campaigns) {
+      const sel = document.getElementById('filter-campaign');
+      if (!sel || !campaigns.length) return;
+      const cur = sel.value || 'all';
+      sel.innerHTML = '<option value="all">All Markets (Pooled)</option>' +
+        campaigns.map((c) => `<option value="${esc(c.slug)}">${esc(c.label || c.slug)}</option>`).join('');
+      if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
+    }
+
+    function populateCreativeFilter(logs) {
+      const sel = document.getElementById('log-filter-creative');
+      if (!sel) return;
+      const cur = sel.value || 'all';
+      const set = new Set();
+      logs.forEach((l) => { if (l.creative) set.add(l.creative); });
+      sel.innerHTML = '<option value="all">All Creatives</option>' +
+        Array.from(set).sort().map((cr) => `<option value="${esc(cr)}">${esc(cr)}</option>`).join('');
+      if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
     }
 
     function renderDashboard(data) {
-      const c = data.variants.control;
-      const b = data.variants.variant_b;
-      const v = data.verdict;
-      const lift = data.lift;
-      const sig = data.significance;
+      const a = data.variants?.control || {};
+      const b = data.variants?.variant_b || {};
+      const w = data.winner || {};
+      const st = data.splitStatus || {};
 
-      // 1. Verdict & Winner Hero Card
-      const verdictCard = document.getElementById('verdict-card');
-      const verdictBadge = document.getElementById('verdict-badge');
-      const verdictHeadline = document.getElementById('verdict-headline');
-      const verdictDesc = document.getElementById('verdict-description');
-      const sampleBadge = document.getElementById('sample-size-badge');
+      // Split status badges
+      const modePill = document.getElementById('split-mode-pill');
+      modePill.textContent = st.mode === 'control_only' ? 'PAUSED (100% A)' : (st.mode === 'variant_b_only' ? '100% VARIANT B' : '50/50 LIVE (' + (st.mode || '50_50') + ')');
+      document.getElementById('split-since-pill').textContent = st.splitStartedAt
+        ? 'Split started ' + new Date(st.splitStartedAt).toLocaleString()
+        : 'Awaiting first Variant B session';
 
-      if (sampleBadge) sampleBadge.textContent = `${data.totalVisitors.toLocaleString()} Visitors`;
-      if (verdictHeadline) verdictHeadline.textContent = v.headline;
-      if (verdictDesc) verdictDesc.textContent = v.description;
-      if (verdictBadge) {
-        verdictBadge.textContent = v.statusBadge;
-        verdictBadge.className = `px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider badge-${v.badgeColor || 'purple'}`;
+      // Verdict card
+      const vCard = document.getElementById('verdict-card');
+      const vBadge = document.getElementById('verdict-badge');
+      document.getElementById('cohort-quality-badge').textContent =
+        `Split-tagged orders: ${st.taggedPayments || 0} · Legacy untagged: ${st.legacyUntaggedPayments || 0}`;
+      document.getElementById('winsor-cap-badge').textContent =
+        w.winsorCapUsd ? `Winsor p99 cap: ${fmtUsd(w.winsorCapUsd)}` : 'Winsor p99 cap: N/A (<20 orders)';
+
+      if (w.rpvIsSignificant) {
+        const bWon = w.rpvWinner === 'variant_b';
+        vCard.className = 'card p-5 border-l-4 ' + (bWon ? 'border-l-emerald-600' : 'border-l-amber-500');
+        vBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider ' +
+          (bWon ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
+        vBadge.textContent = bWon ? 'Significant Winner: Variant B' : 'Control Leading';
+      } else {
+        vCard.className = 'card p-5 border-l-4 border-l-[#635bff]';
+        vBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-indigo-50 text-[#635bff]';
+        vBadge.textContent = 'Running Test';
       }
-      if (verdictCard) {
-        verdictCard.className = `stripe-card p-3.5 sm:p-4 border-l-4 border-l-${v.badgeColor === 'emerald' ? '[#00875a]' : v.badgeColor === 'amber' ? '[#b45309]' : '[#635bff]'}`;
-      }
+      document.getElementById('verdict-headline').textContent = w.actionRecommendation || 'Collecting data…';
+      document.getElementById('verdict-description').textContent =
+        `Primary KPI: 99th-pct Winsorized RPV (USD). AOV Welch confidence: ${w.aovConfidence || 0}% (p=${w.aovPValue ?? 1}).`;
 
-      // Summary mini cards
-      const confLevelVal = document.getElementById('conf-level-val');
-      const crLiftVal = document.getElementById('cr-lift-val');
+      document.getElementById('rpv-conf-val').textContent = `${w.rpvConfidence || 0}% (p=${w.rpvPValue ?? 1})`;
+      const rpvLift = a.winsorizedRpv > 0 ? (((b.winsorizedRpv - a.winsorizedRpv) / a.winsorizedRpv) * 100) : null;
+      const rpvLiftEl = document.getElementById('rpv-lift-val');
+      rpvLiftEl.textContent = rpvLift == null ? '—' : `${rpvLift > 0 ? '+' : ''}${rpvLift.toFixed(1)}%`;
+      rpvLiftEl.className = 'text-base font-bold num mt-0.5 ' + (rpvLift > 0 ? 'text-emerald-700' : rpvLift < 0 ? 'text-rose-700' : 'text-[#061b31]');
+      document.getElementById('cr-conf-val').textContent = `${w.confidence || 0}%`;
+      const minOrd = Math.min(a.donations || 0, b.donations || 0);
+      document.getElementById('sample-progress-val').textContent = `${minOrd} / ${w.sampleTargetPerArm || 150}`;
 
-      if (confLevelVal) confLevelVal.textContent = `${sig.confidence.toFixed(1)}%`;
-      if (crLiftVal) {
-        const sign = lift.cr >= 0 ? '+' : '';
-        crLiftVal.textContent = `${sign}${lift.cr.toFixed(1)}%`;
-        crLiftVal.className = `text-sm font-bold tabular-numbers ${lift.cr >= 0 ? 'text-[#00875a]' : 'text-rose-600'}`;
-      }
+      // Arm A cards
+      document.getElementById('a-visitors-pill').textContent = `${(a.visitors || 0).toLocaleString()} visitors`;
+      document.getElementById('a-win-rpv').textContent = fmtUsd(a.winsorizedRpv);
+      document.getElementById('a-raw-rpv').textContent = `Raw ${fmtUsd(a.revenuePerVisitor)}/vis`;
+      document.getElementById('a-aov').textContent = fmtUsd(a.avgTotalUsd);
+      document.getElementById('a-base-tip').textContent = `Base ${fmtUsd(a.avgDonation)} · Tip ${(a.avgTipPct || 0).toFixed(1)}%`;
+      document.getElementById('a-co-cr').textContent = `${(a.checkoutToPaidRate || 0).toFixed(1)}%`;
+      document.getElementById('a-lp-cr').textContent = `LP CR ${(a.conversionRate || 0).toFixed(2)}%`;
+      document.getElementById('a-gross').textContent = fmtUsd(a.gross);
+      document.getElementById('a-paid-count').textContent = `${a.donations || 0} paid · ${a.checkoutsLoaded || 0} co`;
+      document.getElementById('a-zerotip').textContent = `${(a.zeroTipRate || 0).toFixed(1)}%`;
+      document.getElementById('a-updown').textContent = `${a.upgradesCount || 0} ↑ / ${a.downgradesCount || 0} ↓`;
+      document.getElementById('a-rpc').textContent = fmtUsd(a.revenuePerCheckout);
 
-      // 2. VARIANT A (CONTROL) CARD
-      document.getElementById('card-visitors-badge-a').textContent = `${c.visitors.toLocaleString()} visitors`;
-      document.getElementById('hero-net-a').textContent = `€${c.net.toFixed(2)}`;
-      document.getElementById('hero-donations-a').textContent = `${c.donations} donation${c.donations === 1 ? '' : 's'}`;
-      document.getElementById('hero-cr-a').textContent = `${c.cr.toFixed(2)}%`;
-      document.getElementById('hero-rpv-a').textContent = `€${c.rpv.toFixed(2)} / visitor`;
+      // Arm B cards
+      document.getElementById('b-visitors-pill').textContent = `${(b.visitors || 0).toLocaleString()} visitors`;
+      document.getElementById('b-win-rpv').textContent = fmtUsd(b.winsorizedRpv);
+      document.getElementById('b-raw-rpv').textContent = `Raw ${fmtUsd(b.revenuePerVisitor)}/vis`;
+      document.getElementById('b-aov').textContent = fmtUsd(b.avgTotalUsd);
+      document.getElementById('b-base-tip').textContent = `Base ${fmtUsd(b.avgDonation)} · Tip ${(b.avgTipPct || 0).toFixed(1)}%`;
+      document.getElementById('b-co-cr').textContent = `${(b.checkoutToPaidRate || 0).toFixed(1)}%`;
+      document.getElementById('b-lp-cr').textContent = `LP CR ${(b.conversionRate || 0).toFixed(2)}%`;
+      document.getElementById('b-gross').textContent = fmtUsd(b.gross);
+      document.getElementById('b-paid-count').textContent = `${b.donations || 0} paid · ${b.checkoutsLoaded || 0} co`;
+      document.getElementById('b-zerotip').textContent = `${(b.zeroTipRate || 0).toFixed(1)}%`;
+      document.getElementById('b-rescued').textContent = `${b.tipRescuedSessions || 0} (${b.tipRescuedPaidCount || 0} paid)`;
+      document.getElementById('b-updown').textContent = `${b.upgradesCount || 0} ↑ / ${b.downgradesCount || 0} ↓`;
 
-      document.getElementById('stat-visitors-a').innerHTML = `${c.visitors.toLocaleString()} <span class="text-[11px] font-normal text-slate-400">(${c.mobileVisitors}m / ${c.desktopVisitors}d)</span>`;
-      document.getElementById('stat-stay-a').textContent = c.avgStayTimeFormatted || `${c.avgStayTime}s`;
-      document.getElementById('stat-scroll-a').textContent = `${c.deepScrollRate.toFixed(1)}%`;
-      document.getElementById('stat-modal-a').innerHTML = `${c.checkoutOpenRate.toFixed(1)}% <span class="text-[11px] font-normal text-slate-400">(${c.checkoutOpens || 0})</span>`;
-      document.getElementById('stat-checkout-a').innerHTML = `${(c.checkoutInitRate || 0).toFixed(1)}% <span class="text-[11px] font-normal text-slate-400">(${c.checkoutInitiations || 0})</span>`;
-      document.getElementById('stat-gross-a').innerHTML = `€${c.gross.toFixed(2)} <span class="text-[11px] font-normal text-slate-400">(avg €${c.aov.toFixed(2)})</span>`;
-      document.getElementById('stat-mob-cr-a').textContent = `${c.mobileCr.toFixed(2)}%`;
+      // Funnel waterfall
+      const wfRows = [
+        ['Bootstrapped LP Visitors', a.visitors || 0, b.visitors || 0, null, null],
+        ['CTA Tapped / Redirect Init', a.checkoutInits || 0, b.checkoutInits || 0, a.visitors, b.visitors],
+        ['Checkouts Loaded', a.checkoutsLoaded || 0, b.checkoutsLoaded || 0, a.visitors, b.visitors],
+        ['Changed Amount or Tip', a.amountChangeSessions || 0, b.amountChangeSessions || 0, a.checkoutsLoaded, b.checkoutsLoaded],
+        ['Paid Above Seed (Upgrade)', a.upgradesCount || 0, b.upgradesCount || 0, a.donations, b.donations],
+        ['Paid Below Seed (Downgrade)', a.downgradesCount || 0, b.downgradesCount || 0, a.donations, b.donations],
+        ['Hit 0% Tip', a.tipZeroedSessions || 0, b.tipZeroedSessions || 0, a.checkoutsLoaded, b.checkoutsLoaded],
+        ['Tip Rescue Pill Tapped (B)', a.tipRescuedSessions || 0, b.tipRescuedSessions || 0, a.tipZeroedSessions, b.tipZeroedSessions],
+        ['Pay Tapped (Stripe Attempt)', a.payAttempts || 0, b.payAttempts || 0, a.checkoutsLoaded, b.checkoutsLoaded],
+        ['Declined Attempts', a.declinesCount || 0, b.declinesCount || 0, a.payAttempts, b.payAttempts],
+        ['Completed Donations', a.donations || 0, b.donations || 0, a.checkoutsLoaded, b.checkoutsLoaded],
+      ];
+      document.getElementById('waterfall-body').innerHTML = wfRows.map(([lbl, av, bv, aden, bden]) => {
+        const ap = aden ? ` <span class="text-slate-400">(${pctText(av, aden)})</span>` : '';
+        const bp = bden ? ` <span class="text-slate-400">(${pctText(bv, bden)})</span>` : '';
+        return `<tr class="hover:bg-slate-50/70">
+          <td class="px-5 py-2 font-medium text-slate-800">${esc(lbl)}</td>
+          <td class="px-4 py-2 text-right num">${av.toLocaleString()}${ap}</td>
+          <td class="px-4 py-2 text-right num font-semibold">${bv.toLocaleString()}${bp}</td>
+          <td class="px-5 py-2 text-right">${liftBadge(aden ? (av / aden) : av, bden ? (bv / bden) : bv)}</td>
+        </tr>`;
+      }).join('');
 
-      // 3. VARIANT B (CHALLENGER) CARD
-      document.getElementById('card-visitors-badge-b').textContent = `${b.visitors.toLocaleString()} visitors`;
-      document.getElementById('hero-net-b').textContent = `€${b.net.toFixed(2)}`;
-      document.getElementById('hero-donations-b').textContent = `${b.donations} donation${b.donations === 1 ? '' : 's'}`;
-      document.getElementById('hero-cr-b').textContent = `${b.cr.toFixed(2)}%`;
-      document.getElementById('hero-rpv-b').textContent = `€${b.rpv.toFixed(2)} / visitor`;
+      // Preset histogram
+      const buckets = data.presetBuckets || [];
+      const maxPct = Math.max(1, ...buckets.map((bk) => Math.max(
+        a.donations ? ((a.presetHistogram?.[bk.key] || 0) / a.donations) * 100 : 0,
+        b.donations ? ((b.presetHistogram?.[bk.key] || 0) / b.donations) * 100 : 0
+      )));
+      document.getElementById('histogram-body').innerHTML = buckets.map((bk) => {
+        const ac = a.presetHistogram?.[bk.key] || 0;
+        const bc = b.presetHistogram?.[bk.key] || 0;
+        const ap = a.donations ? (ac / a.donations) * 100 : 0;
+        const bp = b.donations ? (bc / b.donations) * 100 : 0;
+        return `<div class="grid grid-cols-[54px_1fr] items-center gap-3">
+          <div class="font-semibold text-slate-600 num">${esc(bk.label)}</div>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <div class="w-4 text-[10px] font-bold text-slate-500">A</div>
+              <div class="flex-1 h-2 bg-slate-100 rounded overflow-hidden"><div class="h-full bg-slate-500 rounded" style="width:${(ap / maxPct) * 100}%"></div></div>
+              <div class="w-16 text-right num text-[11px] text-slate-600">${ac} (${ap.toFixed(0)}%)</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-4 text-[10px] font-bold text-emerald-700">B</div>
+              <div class="flex-1 h-2 bg-emerald-50 rounded overflow-hidden"><div class="h-full bg-emerald-600 rounded" style="width:${(bp / maxPct) * 100}%"></div></div>
+              <div class="w-16 text-right num text-[11px] text-emerald-800 font-semibold">${bc} (${bp.toFixed(0)}%)</div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
 
-      document.getElementById('stat-visitors-b').innerHTML = `${b.visitors.toLocaleString()} <span class="text-[11px] font-normal text-slate-400">(${b.mobileVisitors}m / ${b.desktopVisitors}d)</span>`;
-      document.getElementById('stat-stay-b').textContent = b.avgStayTimeFormatted || `${b.avgStayTime}s`;
-      document.getElementById('stat-scroll-b').textContent = `${b.deepScrollRate.toFixed(1)}%`;
-      document.getElementById('stat-modal-b').innerHTML = `${b.checkoutOpenRate.toFixed(1)}% <span class="text-[11px] font-normal text-slate-400">(${b.checkoutOpens || 0})</span>`;
-      document.getElementById('stat-checkout-b').innerHTML = `${(b.checkoutInitRate || 0).toFixed(1)}% <span class="text-[11px] font-normal text-slate-400">(${b.checkoutInitiations || 0})</span>`;
-      document.getElementById('stat-gross-b').innerHTML = `€${b.gross.toFixed(2)} <span class="text-[11px] font-normal text-slate-400">(avg €${b.aov.toFixed(2)})</span>`;
-      document.getElementById('stat-mob-cr-b').textContent = `${b.mobileCr.toFixed(2)}%`;
+      // Payment rails table
+      const railNames = [
+        ['apple_pay', 'Apple Pay'],
+        ['card', 'Credit / Debit Card'],
+        ['google_pay', 'Google Pay'],
+        ['other', 'Other / Link'],
+      ];
+      document.getElementById('rails-body').innerHTML = railNames.map(([rk, rlabel]) => {
+        const ra = a.rails?.[rk] || { count: 0, aovUsd: 0 };
+        const rb = b.rails?.[rk] || { count: 0, aovUsd: 0 };
+        return `<tr class="hover:bg-slate-50/70">
+          <td class="px-4 py-2.5 font-semibold text-slate-800">${esc(rlabel)}</td>
+          <td class="px-3 py-2.5 text-right num">${ra.count} <span class="text-slate-400">(${pctText(ra.count, a.donations)})</span></td>
+          <td class="px-3 py-2.5 text-right num">${fmtUsd(ra.aovUsd)}</td>
+          <td class="px-3 py-2.5 text-right num font-semibold text-emerald-800">${rb.count} <span class="text-slate-400">(${pctText(rb.count, b.donations)})</span></td>
+          <td class="px-4 py-2.5 text-right num font-semibold">${fmtUsd(rb.aovUsd)}</td>
+        </tr>`;
+      }).join('');
 
-      // 4. Visitor Details Lists
-      renderVisitorList('control', data.visitorLists.control || []);
-      renderVisitorList('variant_b', data.visitorLists.variant_b || []);
+      // By Market table
+      const mkts = data.byMarket || [];
+      document.getElementById('market-body').innerHTML = mkts.length
+        ? mkts.map((m) => `<tr class="hover:bg-slate-50/70">
+            <td class="px-4 py-2.5 font-semibold text-slate-800">${esc(m.label)}</td>
+            <td class="px-3 py-2.5 text-right num">${m.control.visitors} / ${m.control.checkouts} / <strong>${m.control.paid}</strong> (${m.control.crPct.toFixed(1)}%)</td>
+            <td class="px-3 py-2.5 text-right num">${fmtUsd(m.control.aovUsd)}</td>
+            <td class="px-3 py-2.5 text-right num">${fmtUsd(m.control.rpvUsd)}</td>
+            <td class="px-3 py-2.5 text-right num">${m.variant_b.visitors} / ${m.variant_b.checkouts} / <strong class="text-emerald-800">${m.variant_b.paid}</strong> (${m.variant_b.crPct.toFixed(1)}%)</td>
+            <td class="px-3 py-2.5 text-right num font-semibold">${fmtUsd(m.variant_b.aovUsd)}</td>
+            <td class="px-3 py-2.5 text-right num font-semibold text-emerald-800">${fmtUsd(m.variant_b.rpvUsd)}</td>
+            <td class="px-4 py-2.5 text-right">${liftBadge(m.control.rpvUsd, m.variant_b.rpvUsd)}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="8" class="px-5 py-6 text-center text-slate-400">No market sessions in selected window yet.</td></tr>';
+
+      // By Creative table
+      const crs = data.byCreative || [];
+      document.getElementById('creative-body').innerHTML = crs.length
+        ? crs.map((c) => `<tr class="hover:bg-slate-50/70">
+            <td class="px-4 py-2.5 font-mono text-[11px] font-semibold text-slate-800">${esc(c.creative)}</td>
+            <td class="px-3 py-2.5 text-right num">${c.control.visits} / ${c.control.redirects} / <strong>${c.control.paid}</strong> (${c.control.crPct.toFixed(1)}%)</td>
+            <td class="px-3 py-2.5 text-right num">${fmtUsd(c.control.aovUsd)}</td>
+            <td class="px-3 py-2.5 text-right num">${fmtUsd(c.control.rpvUsd)}</td>
+            <td class="px-3 py-2.5 text-right num">${c.variant_b.visits} / ${c.variant_b.redirects} / <strong class="text-emerald-800">${c.variant_b.paid}</strong> (${c.variant_b.crPct.toFixed(1)}%)</td>
+            <td class="px-3 py-2.5 text-right num font-semibold">${fmtUsd(c.variant_b.aovUsd)}</td>
+            <td class="px-3 py-2.5 text-right num font-semibold text-emerald-800">${fmtUsd(c.variant_b.rpvUsd)}</td>
+            <td class="px-4 py-2.5 text-right">${liftBadge(c.control.rpvUsd, c.variant_b.rpvUsd)}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="8" class="px-5 py-6 text-center text-slate-400">No creative attribution rows yet (captures utm_content from LP & checkout).</td></tr>';
+
+      renderLogsTable();
     }
 
-    function renderVisitorList(variant, visitors) {
-      const tbody = document.getElementById(`visitors-tbody-${variant}`);
-      if (!tbody) return;
+    function getFilteredLogs() {
+      const logs = latestData?.logs || [];
+      const q = (document.getElementById('log-search')?.value || '').trim().toLowerCase();
+      const vFilter = document.getElementById('log-filter-variant')?.value || 'all';
+      const tFilter = document.getElementById('log-filter-type')?.value || 'all';
+      const cFilter = document.getElementById('log-filter-creative')?.value || 'all';
 
-      if (!visitors || visitors.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="8" class="text-center py-6 text-slate-400">
-              No visitors recorded for ${variant === 'variant_b' ? 'Variant B' : 'Variant A'} in this time window.
-            </td>
-          </tr>
-        `;
+      return logs.filter((r) => {
+        if (vFilter !== 'all' && r.variant !== vFilter) return false;
+        if (tFilter === 'rescued') { if (!r.rescued) return false; }
+        else if (tFilter !== 'all' && r.eventType !== tFilter) return false;
+        if (cFilter !== 'all' && r.creative !== cFilter) return false;
+        if (q) {
+          const hay = [r.marketLabel, r.eventType, r.creative, r.session, r.ip, r.detail, r.method, r.currency].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderLogsTable() {
+      const rows = getFilteredLogs();
+      const tbody = document.getElementById('logs-body');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="px-5 py-8 text-center text-slate-400">No matching logs for these filters.</td></tr>';
         return;
       }
+      tbody.innerHTML = rows.map((r) => {
+        const isB = r.variant === 'variant_b';
+        const armBadge = isB
+          ? '<span class="inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">B</span>'
+          : '<span class="inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">A</span>';
+        const evtBadgeCls = r.eventType === 'Paid'
+          ? 'bg-emerald-600 text-white'
+          : (r.eventType === 'Checkout_AmountChanged' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+          : (r.eventType === 'Checkout_Attempt' ? 'bg-amber-50 text-amber-800 border border-amber-200'
+          : (r.eventType === 'Checkout_Exit' || r.eventType === 'Checkout_Error' ? 'bg-rose-50 text-rose-700 border border-rose-200'
+          : 'bg-slate-100 text-slate-700')));
+        const rescueTag = r.rescued ? ' <span class="ml-1 px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">RESCUED</span>' : '';
+        const dirTag = r.direction === 'upgrade'
+          ? ' <span class="text-emerald-700 font-bold">↑</span>'
+          : (r.direction === 'downgrade' ? ' <span class="text-rose-600 font-bold">↓</span>' : '');
+        const amtText = r.amount != null ? `${esc(r.currency || '')} ${r.amount}${r.usdAmount != null ? ' (' + fmtUsd(r.usdAmount) + ')' : ''}${dirTag}` : '—';
+        const tipText = r.tip != null ? `${r.tip}${r.tipPct != null ? ' (' + r.tipPct + '%)' : ''}${rescueTag}` : '—';
+        const timeStr = r.ts ? new Date(r.ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
 
-      tbody.innerHTML = visitors.map(v => {
-        const timeBadge = v.stayTimeSeconds >= 45 
-          ? `<span class="badge-emerald px-1.5 py-0.5 rounded font-medium">${v.stayTimeFormatted}</span>`
-          : `<span class="text-slate-600 font-mono">${v.stayTimeFormatted || '0s'}</span>`;
-
-        const scrollBadge = v.scrollDepth >= 75
-          ? `<span class="badge-blue px-1.5 py-0.5 rounded font-medium">${v.scrollDepth}%</span>`
-          : `<span class="text-slate-500">${v.scrollDepth}%</span>`;
-
-        let intentBadge = `<span class="text-slate-400">—</span>`;
-        if (v.checkoutInitiated) {
-          intentBadge = `<span class="badge-blue px-1.5 py-0.5 rounded font-bold">Checkout Redirect</span>`;
-        } else if (v.checkoutOpened) {
-          intentBadge = `<span class="badge-purple px-1.5 py-0.5 rounded font-semibold">Opened Modal</span>`;
-        }
-
-        const outcomeBadge = v.donated
-          ? `<span class="badge-emerald px-2 py-0.5 rounded-full font-bold">Donated ${v.amountFormatted}</span>`
-          : `<span class="badge-slate px-1.5 py-0.5 rounded font-normal text-slate-500">Browsed</span>`;
-
-        return `
-          <tr class="border-b border-gray-100 visitor-row">
-            <td class="py-2 px-3 tabular-numbers text-slate-600 whitespace-nowrap">
-              <span class="font-medium text-[#061b31]">${v.timeAgo}</span>
-              <span class="text-[10px] text-slate-400 block font-mono">${v.timeFormatted}</span>
-            </td>
-            <td class="py-2 px-3 whitespace-nowrap font-medium text-slate-700">
-              ${v.deviceLabel}
-            </td>
-            <td class="py-2 px-3 font-mono text-[11px] text-slate-600 whitespace-nowrap select-all font-semibold">
-              ${v.ip}
-            </td>
-            <td class="py-2 px-3 text-slate-700 whitespace-nowrap font-medium">
-              ${v.locationLabel}
-            </td>
-            <td class="py-2 px-3 tabular-numbers whitespace-nowrap">
-              ${timeBadge}
-            </td>
-            <td class="py-2 px-3 tabular-numbers whitespace-nowrap">
-              ${scrollBadge}
-            </td>
-            <td class="py-2 px-3 whitespace-nowrap">
-              ${intentBadge}
-            </td>
-            <td class="py-2 px-3 whitespace-nowrap">
-              ${outcomeBadge}
-            </td>
-          </tr>
-        `;
+        return `<tr class="hover:bg-slate-50/70">
+          <td class="px-4 py-2 whitespace-nowrap text-slate-500 num text-[11px]">${esc(timeStr)}</td>
+          <td class="px-3 py-2">${armBadge}</td>
+          <td class="px-3 py-2 whitespace-nowrap font-medium text-slate-700">${esc(r.marketLabel)}</td>
+          <td class="px-3 py-2 whitespace-nowrap"><span class="inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold ${evtBadgeCls}">${esc(r.eventType)}</span></td>
+          <td class="px-3 py-2 text-right whitespace-nowrap num font-medium">${amtText}</td>
+          <td class="px-3 py-2 whitespace-nowrap num text-slate-600">${tipText}</td>
+          <td class="px-3 py-2 whitespace-nowrap text-slate-600">${esc(r.method || '—')}</td>
+          <td class="px-3 py-2 whitespace-nowrap font-mono text-[10px] text-slate-500">${esc(r.creative || '—')}</td>
+          <td class="px-4 py-2 font-mono text-[11px] text-slate-600 max-w-[340px] truncate" title="${esc(r.detail)}">${esc(r.detail)}</td>
+        </tr>`;
       }).join('');
     }
 
+    function exportReportJson() {
+      if (!latestData) return;
+      const blob = new Blob([JSON.stringify(latestData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ab-test-report-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.json`;
+      a.click();
+    }
+
+    function exportLogsCsv() {
+      const rows = getFilteredLogs();
+      const cols = ['ts', 'variant', 'campaign', 'eventType', 'amount', 'currency', 'usdAmount', 'tip', 'tipPct', 'direction', 'rescued', 'method', 'creative', 'session', 'ip', 'detail'];
+      const escCsv = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+      const csv = [cols.join(','), ...rows.map((r) => cols.map((c) => escCsv(r[c])).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ab-test-logs-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.csv`;
+      a.click();
+    }
+
     async function resetAbData() {
-      if (!confirm('Are you sure you want to clear all A/B test visitor traffic and reset the cockpit to a clean state? (This only resets A/B analytics; live donations remain intact).')) {
-        return;
-      }
+      if (!confirm('Set the in-memory A/B reset timestamp to NOW? (Database historical rows remain safe and can still be viewed under Last 7 Days / All Time).')) return;
       try {
-        const res = await fetch('/api/admin/ab-test/reset', { method: 'POST' });
-        if (!res.ok) throw new Error('Reset failed');
+        const res = await fetch('/api/admin/ab-test/reset', { method: 'POST', credentials: 'same-origin' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         await loadAbMetrics();
       } catch (err) {
-        alert('Failed to reset A/B test data: ' + err.message);
+        alert('Reset failed: ' + err.message);
       }
     }
 
-    // Auto-boot
-    document.addEventListener('DOMContentLoaded', () => {
-      loadAbMetrics();
-      setInterval(loadAbMetrics, 30000);
-    });
+    loadAbMetrics();
+    setInterval(loadAbMetrics, 60000);
   </script>
 </body>
 </html>

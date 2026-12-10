@@ -828,6 +828,13 @@ module.exports = function createStripeRouter(ctx) {
           walletType: pm?.card?.wallet?.type || null,
           paymentMethodType: pm?.type || null,
           recordedVia: via || 'browser',
+          abVariant: (donor.utm && donor.utm.variant === 'variant_b') ? 'variant_b' : 'control',
+          utmContent: donor.utm?.utm_content || null,
+          utmCampaign: donor.utm?.utm_campaign || null,
+          initialAmount: donor.utm?.initialAmount != null ? Number(donor.utm.initialAmount) : null,
+          initialTip: donor.utm?.initialTip != null ? Number(donor.utm.initialTip) : null,
+          tipAmount: savedTip,
+          tipPct: parseFloat(donor.amount) > 0 ? Math.round((savedTip / parseFloat(donor.amount)) * 1000) / 10 : 0,
           visitorId: donor.utm?.visitorId || null, sessionId: donor.sid || null, eventId: donor.utm?.eventId || null,
           isSubscription: isSubscription || false,
           subscriptionId: subscriptionId || null
@@ -950,6 +957,7 @@ module.exports = function createStripeRouter(ctx) {
               paymentData: {
                 amount: parseFloat(donor.amount), tip: savedTip, totalAmount, currency: donor.currency,
                 storeDomain: STORE_DOMAIN, stripeChargeId: charge?.id,
+                walletType: pm?.card?.wallet?.type || null, paymentMethodType: pm?.type || null,
                 cardHolderName, donorNameReal, donorEmail: email,
                 customerId, ipAddress: donor.ip, userAgent: donor.ua,
                 eventTime: paymentIntent.created || undefined,
@@ -1414,6 +1422,7 @@ module.exports = function createStripeRouter(ctx) {
     try {
       let d = {};
       try { d = JSON.parse(req.cookies.__session || '{}'); } catch (_) { d = {}; }
+      const abVar = (extra && (extra.variant || extra.ab_variant)) || (d.utm && d.utm.variant === 'variant_b' ? 'variant_b' : 'control');
       supabase.from('funnel_events').insert({
         campaign_slug: String(d.ref || 'unknown').slice(0, 60),
         event_type: eventType,
@@ -1424,7 +1433,14 @@ module.exports = function createStripeRouter(ctx) {
         currency: d.currency || null,
         store_domain: STORE_DOMAIN,
         device_type: forensics.deviceLabel(req.headers['user-agent']),
-        extra: Object.assign({ session: String(d.sid || '').slice(0, 12), lang: d.lang || null }, extra)
+        extra: Object.assign({
+          session: String(d.sid || '').slice(0, 12),
+          lang: d.lang || null,
+          variant: abVar,
+          utm_content: d.utm?.utm_content || null,
+          utm_campaign: d.utm?.utm_campaign || null,
+          initial_amount: d.utm?.initialAmount != null ? Number(d.utm.initialAmount) : null
+        }, extra)
       }).then(({ error }) => { if (error) console.error('[checkout-events] insert failed:', error.message); }, () => {});
     } catch (_) { /* never break the checkout for telemetry */ }
   }
@@ -1461,6 +1477,7 @@ module.exports = function createStripeRouter(ctx) {
     const short = (v, n) => (v == null || v === '' ? null : String(v).slice(0, n));
     if (body?.t === 'loaded') {
       persistCheckoutEvent(req, 'Checkout_PageLoaded', {
+        variant: body.ab_variant === 'variant_b' ? 'variant_b' : (body.ab_variant === 'control' ? 'control' : undefined),
         vw: Number(body.vw) || null,
         vh: Number(body.vh) || null,
         dpr: Number(body.dpr) || null,
@@ -1472,6 +1489,7 @@ module.exports = function createStripeRouter(ctx) {
       });
     } else if (body?.t === 'attempt') {
       persistCheckoutEvent(req, 'Checkout_Attempt', {
+        variant: body.ab_variant === 'variant_b' ? 'variant_b' : (body.ab_variant === 'control' ? 'control' : undefined),
         result: String(body.result || '').slice(0, 24), ms: Number(body.ms) || 0, pi: short(body.pi, 40),
         pi_status: short(body.pi_status, 32),
         method: short(body.method, 24), decline_code: short(body.decline_code, 40), error_code: short(body.code, 40), error_type: short(body.error_type, 30)
@@ -1481,16 +1499,17 @@ module.exports = function createStripeRouter(ctx) {
       const wallets = Array.isArray(body.wallets) ? body.wallets.map((w) => String(w).slice(0, 20)).slice(0, 6) : [];
       const expressWallets = Array.isArray(body.express_wallets) ? body.express_wallets.map((w) => String(w).slice(0, 20)).slice(0, 6) : null;
       persistCheckoutEvent(req, 'Checkout_Methods', {
+        variant: body.ab_variant === 'variant_b' ? 'variant_b' : (body.ab_variant === 'control' ? 'control' : undefined),
         wallets, express_wallets: expressWallets, payment_request_api: !!body.pr_api, apple_pay_session: !!body.apple_session, ready_ms: Number(body.ready_ms) || 0,
         wallet_check: short(body.wallet_check, 40), ua: String(req.headers['user-agent'] || '').slice(0, 400)
       });
       StoreLog.paymentForm(wallets, Number(body.ready_ms) || 0);
     } else if (body?.t === 'progress' && EXIT_STAGES.has(body.stage)) {
-      persistCheckoutEvent(req, 'Checkout_Snapshot', buildTelemetrySnapshot(body, short));
+      persistCheckoutEvent(req, 'Checkout_Snapshot', Object.assign({ variant: body.ab_variant === 'variant_b' ? 'variant_b' : (body.ab_variant === 'control' ? 'control' : undefined) }, buildTelemetrySnapshot(body, short)));
     } else if (body?.t === 'exit' && EXIT_STAGES.has(body.stage)) {
-      persistCheckoutEvent(req, 'Checkout_Exit', buildTelemetrySnapshot(body, short));
+      persistCheckoutEvent(req, 'Checkout_Exit', Object.assign({ variant: body.ab_variant === 'variant_b' ? 'variant_b' : (body.ab_variant === 'control' ? 'control' : undefined) }, buildTelemetrySnapshot(body, short)));
     } else if (body?.t === 'error') {
-      persistCheckoutEvent(req, 'Checkout_Error', { kind: String(body.kind || '').slice(0, 20), msg: String(body.msg || '').slice(0, 160), src: short(body.src, 120), line: Number(body.line) || null, code: String(body.code || '').slice(0, 40), stage: String(body.stage || '').slice(0, 24), secs: Number(body.secs) || 0 });
+      persistCheckoutEvent(req, 'Checkout_Error', { variant: body.ab_variant === 'variant_b' ? 'variant_b' : (body.ab_variant === 'control' ? 'control' : undefined), kind: String(body.kind || '').slice(0, 20), msg: String(body.msg || '').slice(0, 160), src: short(body.src, 120), line: Number(body.line) || null, code: String(body.code || '').slice(0, 40), stage: String(body.stage || '').slice(0, 24), secs: Number(body.secs) || 0 });
     }
     if (body?.t === 'attempt') {
       // Browser-measured result of one Pay tap: lets us split 3DS waits and outcomes by device.

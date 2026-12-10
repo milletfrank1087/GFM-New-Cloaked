@@ -7,6 +7,7 @@ const { StoreLog, fmtAmount, extractOriginHost } = require('../lib/logger');
 const { resolveCampaignCallbackUrl } = require('../lib/campaign-routing');
 const { deviceLabel } = require('../lib/payment-forensics');
 const { REPLICA_CHECKOUT_CONFIGS, formatReplicaMoney } = require('../lib/replica-checkouts');
+const { resolveCheckoutAbVariant, getCheckoutAbConfig } = require('../lib/ab-checkout-config');
 
 module.exports = function createTokenRouter(ctx) {
   const { supabase, storeConfig, PAYMENT_PROCESSOR, STORE_DOMAIN, CALLBACK_SECRET } = ctx;
@@ -92,6 +93,13 @@ module.exports = function createTokenRouter(ctx) {
         .eq('id', tokenData.id);
       if (claimErr) StoreLog.error('db_failed', tokenData.source_ref || '---', `checkout_sessions claim: ${claimErr.message}`);
 
+      const initAmount = parseFloat(tokenData.amount) || 0;
+      const initTipAmt = parseFloat(tokenData.service_fee || 0) || 0;
+      const utmData = Object.assign({}, tokenData.tracking || {}, {
+        initialAmount: initAmount,
+        initialTip: initTipAmt
+      });
+
       const cookieData = {
         sid: tokenData.id,
         amount: tokenData.amount,
@@ -101,7 +109,7 @@ module.exports = function createTokenRouter(ctx) {
         fee: tokenData.service_fee,
         guest: tokenData.guest_checkout,
         email: tokenData.customer_email,
-        utm: tokenData.tracking,
+        utm: utmData,
         ip: tokenData.ip_address,
         ua: tokenData.user_agent,
         storeId: ctx.getStoreDbId() || tokenData.store_id
@@ -109,9 +117,11 @@ module.exports = function createTokenRouter(ctx) {
 
       const ref = tokenData.source_ref || '---';
       const origin = extractOriginHost(tokenData.tracking?.sourceUrl);
-      StoreLog.setDonor(tokenData.tracking);
-      const tipAmt = parseFloat(tokenData.service_fee || 0);
-      StoreLog.event('token_claimed', ref, `opened checkout · ${fmtAmount(tokenData.amount, tokenData.currency)}${tipAmt > 0 ? ' + ' + fmtAmount(tipAmt, tokenData.currency) + ' tip' : ''}${origin ? '' : ' (no campaign origin)'}`);
+      const abTag = resolveCheckoutAbVariant({ utm: utmData }) === 'variant_b' ? '[B]' : '[A]';
+      const creativeTag = utmData.utm_content ? ` [${utmData.utm_content}]` : '';
+      StoreLog.setDonor(utmData);
+      const tipAmt = initTipAmt;
+      StoreLog.event('token_claimed', ref, `${abTag}${creativeTag} opened checkout · ${fmtAmount(tokenData.amount, tokenData.currency)}${tipAmt > 0 ? ' + ' + fmtAmount(tipAmt, tokenData.currency) + ' tip' : ''}${origin ? '' : ' (no campaign origin)'}`);
 
       res.cookie('__session', JSON.stringify(cookieData), {
         httpOnly: true,
@@ -182,6 +192,14 @@ module.exports = function createTokenRouter(ctx) {
         }
       }
 
+      const abVariant = resolveCheckoutAbVariant(donor);
+      const seedAmt = donor.utm?.initialAmount != null ? round2(parseFloat(donor.utm.initialAmount)) : prevAmount;
+      const reasonStr = req.body?.reason ? String(req.body.reason).slice(0, 32) : null;
+      const dir = amount > prevAmount ? 'upgrade' : (amount < prevAmount ? 'downgrade' : 'same');
+      const seedDir = amount > seedAmt ? 'upgrade' : (amount < seedAmt ? 'downgrade' : 'same');
+      const tipPct = amount > 0 ? round2((tip / amount) * 100) : 0;
+      const rescued = /^tip_rescue_/.test(reasonStr || '');
+
       if (supabase && (prevAmount !== amount || prevTip !== tip || prevGuest !== !!guest)) {
         supabase.from('funnel_events').insert({
           campaign_slug: String(donor.ref || 'unknown').slice(0, 60),
@@ -195,13 +213,21 @@ module.exports = function createTokenRouter(ctx) {
           device_type: deviceLabel(req.headers['user-agent']),
           extra: {
             session: String(donor.sid || '').slice(0, 12),
+            variant: abVariant,
+            utm_content: donor.utm?.utm_content || null,
+            utm_campaign: donor.utm?.utm_campaign || null,
+            initial_amount: seedAmt,
             from_amount: prevAmount,
             to_amount: amount,
             from_tip: prevTip,
             to_tip: tip,
+            tip_pct: tipPct,
+            direction: dir,
+            seed_direction: seedDir,
+            rescued,
             from_guest: prevGuest,
             to_guest: !!guest,
-            reason: req.body?.reason ? String(req.body.reason).slice(0, 24) : null
+            reason: reasonStr
           }
         }).then(() => {}, () => {});
       }
@@ -214,7 +240,10 @@ module.exports = function createTokenRouter(ctx) {
         maxAge: 60 * 60 * 1000,
         path: '/'
       });
-      StoreLog.event('checkout_amount', donor.ref, `amount set at checkout · ${fmtAmount(amount, donor.currency || 'EUR')} + ${fmtAmount(tip, donor.currency || 'EUR')} tip${guest ? ' · anonymous' : ''}`);
+      const abTag = abVariant === 'variant_b' ? '[B]' : '[A]';
+      const rescueNote = rescued ? ' · tip_rescued' : '';
+      const dirNote = dir !== 'same' ? ` (${dir} vs ${fmtAmount(prevAmount, donor.currency || 'EUR')})` : '';
+      StoreLog.event('checkout_amount', donor.ref, `${abTag} ${fmtAmount(amount, donor.currency || 'EUR')} + ${fmtAmount(tip, donor.currency || 'EUR')} tip (${tipPct}%)${dirNote}${rescueNote}${guest ? ' · anonymous' : ''}`);
       return res.json({ success: true, amount, tip, total: round2(amount + tip) });
     } catch (err) {
       StoreLog.error('checkout_amount', '---', err.message);
@@ -329,7 +358,19 @@ module.exports = function createTokenRouter(ctx) {
           if (cbUrl) campaignOrigin = cbUrl;
         }
 
+        const abVariant = resolveCheckoutAbVariant(donor);
+        const abCfg = getCheckoutAbConfig({
+          campaignSlug: donor.ref,
+          currency: donorCurrency,
+          lang: donor.lang,
+          variant: abVariant,
+          isPt: isPtCheckout,
+          replicaCfg
+        });
+
         return res.render(checkoutTemplate, {
+          abVariant,
+          abCfg,
           store: req.store,
           donor,
           locale,

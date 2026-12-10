@@ -109,6 +109,7 @@ module.exports = function createDonationRouter(ctx) {
       const enrichedTracking = {
         ...(tracking || {}),
         variant,
+        abSid: tracking?.abSid || req.cookies?._ab_sid || null,
         campaignDisplay,
         template: campaign?.template || tracking?.template || (isSanctuary ? 'petition2' : 'standard'),
         causeType: isSanctuary ? 'animal-welfare' : 'medical',
@@ -159,8 +160,10 @@ module.exports = function createDonationRouter(ctx) {
       }
 
       const tipNum = parseFloat(tip) || 0;
+      const abTag = variant === 'variant_b' ? '[B]' : '[A]';
+      const creativeTag = enrichedTracking.utm_content ? ` [${enrichedTracking.utm_content}]` : '';
       JourneyLog.paymentEvent(visitor, 'redirect_initiated',
-        `${fmtCurrency(amount)}${tipNum > 0 ? ' + ' + fmtCurrency(tipNum) + ' tip' : ''} → ${String(store.domain).replace(/^www\./, '')}`);
+        `${abTag}${creativeTag} ${fmtCurrency(amount)}${tipNum > 0 ? ' + ' + fmtCurrency(tipNum) + ' tip' : ''} → ${String(store.domain).replace(/^www\./, '')}`);
 
       logFunnelEvent({
         campaignSlug: enrichedTracking.campaignSlug || ACTIVE_CAMPAIGN,
@@ -172,13 +175,27 @@ module.exports = function createDonationRouter(ctx) {
         storeDomain: store.domain,
         eventId: enrichedTracking.eventId,
         deviceType: deviceLabel(clientInfo.userAgent),
-        extra: Object.assign({ ms: Date.now() - t0, cta: tracking?.ctaSource || null, lp: tracking?.lpMetrics || null }, timings)
+        extra: Object.assign({
+          ms: Date.now() - t0,
+          cta: tracking?.ctaSource || null,
+          lp: tracking?.lpMetrics || null,
+          variant,
+          utm_content: enrichedTracking.utm_content || null,
+          utm_campaign: enrichedTracking.utm_campaign || null,
+          utm_source: enrichedTracking.utm_source || null,
+          utm_medium: enrichedTracking.utm_medium || null
+        }, timings)
       });
       JourneyLog.initDonation(visitor.id, Date.now() - t0, null);
 
       try {
         const { recordEngagementEvent } = require('../lib/ab-testing');
-        recordEngagementEvent(variant, 'checkout_initiated', { amount, tip }, clientInfo.ipAddress, req);
+        recordEngagementEvent(variant, 'checkout_initiated', {
+          amount,
+          tip,
+          utm_content: enrichedTracking.utm_content || null,
+          utm_campaign: enrichedTracking.utm_campaign || null
+        }, clientInfo.ipAddress, req);
       } catch (_) {}
 
       const storeBase = process.env.DEV_STORE_URL || `https://${store.domain}`;
@@ -202,16 +219,39 @@ module.exports = function createDonationRouter(ctx) {
 
     setImmediate(async () => {
       try {
-        if (!isTrackingEnabled() || !paymentData) return;
+        if (!paymentData) return;
 
         const tracking = paymentData.tracking || {};
+        const abVariant = tracking.variant || 'control';
+        const abExtra = {
+          variant: abVariant,
+          utm_content: tracking.utm_content || null,
+          utm_campaign: tracking.utm_campaign || null,
+          tip: paymentData.tip != null ? Number(paymentData.tip) : null,
+          total: paymentData.totalAmount != null ? Number(paymentData.totalAmount) : null,
+          method: paymentData.walletType || paymentData.paymentMethodType || null
+        };
+        try {
+          const { recordConversion } = require('../lib/ab-testing');
+          recordConversion({
+            variant: abVariant,
+            amount: paymentData.amount,
+            currency: paymentData.currency,
+            campaignSlug: tracking.campaignSlug || ACTIVE_CAMPAIGN,
+            ip: paymentData.ipAddress || null,
+            sid: tracking.abSid || null,
+            utmContent: tracking.utm_content || null
+          });
+        } catch (_) {}
+
+        if (!isTrackingEnabled()) return;
         const sourceUrl = tracking.sourceUrl || '';
 
         if (!hostMatches(sourceUrl, req)) {
           console.warn(`[payment-callback] Skipping CAPI: sourceUrl host mismatch (src=${sourceUrl}, self=${req.get('host')})`);
           const { visitor } = getOrCreateVisitor(paymentData?.ipAddress || 'unknown', tracking.clientLocation || null);
           JourneyLog.purchase(visitor, { amount: paymentData?.amount, tip: paymentData?.tip, total: paymentData?.totalAmount, store: paymentData?.storeDomain, name: paymentData?.cardHolderName }, { meta: 'SKIP(host)', tiktok: 'SKIP(host)' });
-          logFunnelEvent({ campaignSlug: ACTIVE_CAMPAIGN, eventType: 'Purchase', visitor, amount: paymentData.amount, currency: paymentData.currency, cadence: tracking.cadence, storeDomain: paymentData.storeDomain, capiStatus: { meta: 'SKIP(host)', tiktok: 'SKIP(host)' } });
+          logFunnelEvent({ campaignSlug: ACTIVE_CAMPAIGN, eventType: 'Purchase', visitor, amount: paymentData.amount, currency: paymentData.currency, cadence: tracking.cadence, storeDomain: paymentData.storeDomain, capiStatus: { meta: 'SKIP(host)', tiktok: 'SKIP(host)' }, extra: abExtra });
           return;
         }
 
@@ -219,7 +259,7 @@ module.exports = function createDonationRouter(ctx) {
           console.error(`[payment-callback] Missing tracking.eventId for token ${tokenId}; CAPI Purchase skipped to avoid dedup break.`);
           const { visitor } = getOrCreateVisitor(paymentData?.ipAddress || 'unknown', tracking.clientLocation || null);
           JourneyLog.purchase(visitor, { amount: paymentData?.amount, tip: paymentData?.tip, total: paymentData?.totalAmount, store: paymentData?.storeDomain, name: paymentData?.cardHolderName }, { meta: 'SKIP(no-eid)', tiktok: 'SKIP(no-eid)' });
-          logFunnelEvent({ campaignSlug: ACTIVE_CAMPAIGN, eventType: 'Purchase', visitor, amount: paymentData.amount, currency: paymentData.currency, cadence: tracking.cadence, storeDomain: paymentData.storeDomain, capiStatus: { meta: 'SKIP(no-eid)', tiktok: 'SKIP(no-eid)' } });
+          logFunnelEvent({ campaignSlug: ACTIVE_CAMPAIGN, eventType: 'Purchase', visitor, amount: paymentData.amount, currency: paymentData.currency, cadence: tracking.cadence, storeDomain: paymentData.storeDomain, capiStatus: { meta: 'SKIP(no-eid)', tiktok: 'SKIP(no-eid)' }, extra: abExtra });
           return;
         }
 
@@ -262,6 +302,12 @@ module.exports = function createDonationRouter(ctx) {
           { amount: paymentData?.amount, tip: paymentData?.tip, total: paymentData?.totalAmount, store: paymentData?.storeDomain, name: paymentData?.cardHolderName },
           capiResult
         );
+        JourneyLog.paymentEvent(
+          tracking.visitorId ? { ...visitor, id: tracking.visitorId } : visitor,
+          'ab_converted',
+          `[${abVariant === 'variant_b' ? 'B' : 'A'}]${tracking.utm_content ? ' [' + tracking.utm_content + ']' : ''} ${fmtCurrency(paymentData?.amount, paymentData?.currency)}${paymentData?.tip > 0 ? ' + ' + fmtCurrency(paymentData.tip, paymentData?.currency) + ' tip' : ''}${abExtra.method ? ' · ' + abExtra.method : ''}`,
+          capiResult
+        );
 
         logFunnelEvent({
           campaignSlug: tracking.campaignSlug || ACTIVE_CAMPAIGN,
@@ -272,7 +318,8 @@ module.exports = function createDonationRouter(ctx) {
           cadence: tracking.cadence,
           storeDomain: paymentData.storeDomain,
           eventId: tracking.eventId,
-          capiStatus: capiResult
+          capiStatus: capiResult,
+          extra: abExtra
         });
       } catch (error) {
         console.error('Payment callback async error:', error);
