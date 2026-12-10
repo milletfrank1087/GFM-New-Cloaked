@@ -2,6 +2,10 @@ const stripeKey = document.getElementById('stripe-key')?.value;
 if (!stripeKey) throw new Error('Stripe key missing');
 
 const stripeLocale = document.getElementById('payment-locale')?.value || 'auto';
+const allowedPaymentMethodTypes = (document.getElementById('payment-allowed-types')?.value || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
 // Stripe.js can fail to load (seen in Facebook's in-app browser): ensureStripe() retries before boot.
 let stripe = null;
 
@@ -353,6 +357,9 @@ async function initCheckout() {
       mode: elementsMode,
       amount: paymentAmountUnits,
       currency: paymentCurrency,
+      ...(allowedPaymentMethodTypes.length > 0 && elementsMode === 'payment'
+        ? { allowedPaymentMethodTypes: allowedPaymentMethodTypes }
+        : {}),
       // No setupFutureUsage: it must match the PaymentIntent (routes/stripe.js), which no longer saves the card.
       locale: stripeLocale,
       appearance: {

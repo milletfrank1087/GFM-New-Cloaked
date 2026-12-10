@@ -785,6 +785,7 @@
 <% if (paymentProcessor === 'stripe') { %>
 <input type="hidden" id="stripe-key" value="<%= stripePublishableKey %>">
 <input type="hidden" id="payment-locale" value="<%= RC.stripeLocale %>">
+<input type="hidden" id="payment-allowed-types" value="<%= RC.currency === 'EUR' ? 'card' : '' %>">
 
 <script>
 (function() {

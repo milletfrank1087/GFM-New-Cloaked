@@ -509,11 +509,18 @@ module.exports = function createStripeRouter(ctx) {
           ...(customerId ? { customer: customerId } : {})
         };
 
+        // Only Portugal (glioblastoma-mariana) uses MB WAY; hide local PT bank rails on non-PT EUR
+        // checkouts (ES, IE, IT, FR) while keeping Apple Pay & Google Pay enabled via 'card'.
+        const isPtCampaign = donor.ref === 'glioblastoma-mariana';
+        const cardOnlyNonPtEur = donorCurrency.toUpperCase() === 'EUR' && !isPtCampaign;
+
         let paymentIntent;
         try {
           paymentIntent = await stripe.paymentIntents.create({
             ...intentParams,
-            automatic_payment_methods: { enabled: true, allow_redirects: 'never' }
+            ...(cardOnlyNonPtEur
+              ? { payment_method_types: ['card'] }
+              : { automatic_payment_methods: { enabled: true, allow_redirects: 'never' } })
           });
         } catch (autoErr) {
           if (autoErr.message?.includes('payment method types') || autoErr.message?.includes('capabilities')) {
