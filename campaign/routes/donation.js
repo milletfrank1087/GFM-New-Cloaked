@@ -289,6 +289,9 @@ module.exports = function createDonationRouter(ctx) {
             cardHolderName: paymentData.cardHolderName,
             donorNameReal: paymentData.donorNameReal,
             donorEmail: paymentData.donorEmail,
+            donorPhone: paymentData.donorPhone || null,
+            donorPostalCode: paymentData.donorPostalCode || null,
+            donorBillingCountry: paymentData.donorBillingCountry || null,
             customerId: paymentData.customerId,
             eventTime: paymentData.eventTime || undefined
           }, trackingData, clientInfo);

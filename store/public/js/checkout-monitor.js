@@ -120,7 +120,7 @@
   function error(kind, message, extra) {
     var msg = String(message || '').slice(0, 300);
     if (!msg) return;
-    if (/^Script error\.?$|ResizeObserver loop|chrome-extension:|moz-extension:|safari-extension:|webkit-masked-url/i.test(msg + ' ' + (extra && extra.src || ''))) return;
+    if (/^Script error\.?$|ResizeObserver loop|Error invoking postMessage:\s*Java object is gone|chrome-extension:|moz-extension:|safari-extension:|webkit-masked-url/i.test(msg + ' ' + (extra && extra.src || ''))) return;
     if (kind === 'validation') { state.email_errs += 1; trace('err_email'); }
     else if (kind === 'amount_sync' || kind === 'form') { state.form_errs += 1; trace('err_form'); }
     else { trace('err_' + String(kind || 'js').slice(0, 20)); }

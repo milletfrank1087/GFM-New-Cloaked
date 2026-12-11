@@ -9,6 +9,20 @@ function buildMetaUserData(userData, clientInfo, { hashSHA256 }) {
     result.em = [emailHash];
   }
 
+  if (userData.phone) {
+    const digits = String(userData.phone).replace(/[^\d]/g, '');
+    if (digits.length >= 7) {
+      result.ph = [hashSHA256(digits)];
+    }
+  }
+
+  if (userData.postalCode) {
+    const zp = String(userData.postalCode).toLowerCase().replace(/\s+/g, '');
+    if (zp) {
+      result.zp = [hashSHA256(zp)];
+    }
+  }
+
   if (userData.firstName) {
     result.fn = [hashSHA256(userData.firstName)];
   }
@@ -45,6 +59,13 @@ function buildMetaUserData(userData, clientInfo, { hashSHA256 }) {
     }
     if (clientInfo.clientLocation.countryCode) {
       result.country = [hashSHA256(clientInfo.clientLocation.countryCode.toLowerCase())];
+    }
+  }
+
+  if (!result.country && userData.country) {
+    const cc = String(userData.country).trim().toLowerCase();
+    if (/^[a-z]{2}$/.test(cc)) {
+      result.country = [hashSHA256(cc)];
     }
   }
 

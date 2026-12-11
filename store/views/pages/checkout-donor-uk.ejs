@@ -28,6 +28,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23274A34'/%3E%3Cpath d='M16 25V12M16 18C6 18 6 7 6 7s10 0 10 11ZM16 14C16 6 26 6 26 6s0 8-10 8Z' fill='none' stroke='%23CCF88E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preload" href="/fonts/albert-sans-700.woff2" as="font" type="font/woff2" crossorigin>
   <% if (paymentProcessor === 'stripe') { %>
+  <link rel="preconnect" href="https://js.stripe.com" crossorigin>
+  <link rel="preconnect" href="https://api.stripe.com" crossorigin>
   <script src="https://js.stripe.com/v3/"></script>
   <% } %>
   <% if (metaPixelId) { %>
@@ -290,6 +292,13 @@
     .protected{margin-top:24px;padding:16px;border-radius:16px;background:var(--line);text-align:left}
     .protected__head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
     .protected p{margin:6px 0 0;font-size:14px;line-height:20px;color:var(--muted)}
+    .express-wrap--collapsed{max-height:0!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important}
+    .thanks-receipt{margin-top:20px;padding:16px;border-radius:16px;border:1px solid var(--line);background:#fff;text-align:left}
+    .thanks-receipt__title{margin:0 0 6px;font:700 15px/20px var(--font);color:var(--text)}
+    .thanks-receipt__row{display:flex;gap:8px;margin-top:10px}
+    .thanks-receipt__row input{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid var(--field-line);border-radius:10px;font:400 15px/20px var(--font)}
+    .thanks-receipt__row button{flex:none;height:44px;padding:0 16px;border:0;border-radius:var(--pill);background:var(--forest);color:var(--lime);font:700 14px/18px var(--font);cursor:pointer}
+    .thanks-receipt__msg{margin:8px 0 0;font-size:13px;line-height:18px;color:var(--forest);font-weight:600}
     @media(min-width:768px){
       body.page-checkout{background:var(--line);padding-bottom:0}
       .co-hdr{height:80px;padding:0 max(24px,calc((100% - 1104px)/2))}
@@ -404,7 +413,7 @@
         <section class="pay" aria-labelledby="pay-h">
           <h2 class="co-label" id="pay-h"><%= L.paymentMethod %></h2>
           <% if (paymentProcessor === 'stripe') { %>
-          <div id="express-checkout-section" class="express-wrap" style="margin-top:10px" hidden>
+          <div id="express-checkout-section" class="express-wrap express-wrap--collapsed" style="margin-top:10px" aria-hidden="true">
             <p class="express-label">Express Checkout (1-tap)</p>
             <div id="express-checkout-element"></div>
             <div class="express-sep"><span>or pay with card</span></div>
@@ -897,6 +906,7 @@
 <% if (paymentProcessor === 'stripe') { %>
 <input type="hidden" id="stripe-key" value="<%= stripePublishableKey %>">
 <input type="hidden" id="payment-locale" value="<%= L.stripeLocale || donor.lang || 'auto' %>">
+<input type="hidden" id="payment-pmc-id" value="<%= typeof stripePmcId !== 'undefined' && stripePmcId ? stripePmcId : '' %>">
 
 <script>
 window.showSuccessScreen = window.showSuccessScreen || function(d) {
@@ -957,13 +967,47 @@ window.showSuccessScreen = window.showSuccessScreen || function(d) {
       + '</div>';
   }
 
-  function buildThankYouPlain() {
+  function buildReceiptBox(confirmData) {
+    if (confirmData && confirmData.hasEmail) return '';
+    return '<div class="thanks-receipt" id="thanks-receipt-box">'
+      + '<p class="thanks-receipt__title">Send my receipt & treatment updates (optional)</p>'
+      + '<div class="thanks-receipt__row">'
+      + '<input id="thanks-receipt-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.co.uk">'
+      + '<button type="button" id="thanks-receipt-btn" onclick="submitPostReceiptEmail()">Send</button>'
+      + '</div>'
+      + '<p class="thanks-receipt__msg" id="thanks-receipt-msg" hidden></p>'
+      + '</div>';
+  }
+  window.submitPostReceiptEmail = async function() {
+    var inp = document.getElementById('thanks-receipt-email');
+    var btn = document.getElementById('thanks-receipt-btn');
+    var msg = document.getElementById('thanks-receipt-msg');
+    if (!inp || !btn || !msg) return;
+    var val = inp.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) {
+      msg.style.color = '#B3261E'; msg.textContent = 'Please enter a valid email address.'; msg.hidden = false; return;
+    }
+    btn.disabled = true;
+    try {
+      var r = await fetch('/api/receipt-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: val }) });
+      var d = await r.json();
+      if (d && d.success) {
+        msg.style.color = 'var(--forest)'; msg.textContent = 'Receipt sent! Thank you for staying in touch.'; msg.hidden = false;
+        inp.disabled = true; btn.style.display = 'none';
+      } else {
+        msg.style.color = '#B3261E'; msg.textContent = 'Please enter a valid email address.'; msg.hidden = false; btn.disabled = false;
+      }
+    } catch (_) { btn.disabled = false; }
+  };
+
+  function buildThankYouPlain(confirmData) {
     return '<div class="thanks">'
       + '<div class="thanks__icon"><svg style="width:2rem;height:2rem" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 6L9 17l-5-5"/></svg></div>'
       + '<h1 class="thanks__title" tabindex="-1">Thank you</h1>'
       + '<p class="thanks__lead">Your donation of <strong>' + money(currentDonation()) + '</strong> has been received and brings ' + beneficiary + ' closer to treatment.</p>'
       + '<div class="protected"><p class="protected__head">What happens next</p>'
       + '<p>· Your contribution is held in the clinic escrow fund and paid strictly against verified invoices.</p></div>'
+      + buildReceiptBox(confirmData)
       + buildShareRow()
       + '<button onclick="returnToCampaign()" class="btn btn--forest btn--block" style="margin-top:24px">Back to appeal</button>'
       + '</div>';
@@ -971,7 +1015,7 @@ window.showSuccessScreen = window.showSuccessScreen || function(d) {
 
   function buildThankYouOneTime(confirmData) {
     var offered = confirmData && confirmData.upsell;
-    if (!offered) return buildThankYouPlain();
+    if (!offered) return buildThankYouPlain(confirmData);
     var amt = currentDonation();
     var amounts = (Array.isArray(offered.amounts) && offered.amounts.length) ? offered.amounts : computeUpsellAmounts(amt);
     var defaultIdx = Math.min(1, amounts.length - 1);
@@ -1004,9 +1048,10 @@ window.showSuccessScreen = window.showSuccessScreen || function(d) {
 
   function buildShareRow() {
     var shareUrl = '<%= typeof campaignOrigin !== "undefined" ? campaignOrigin : "" %>' || window.location.origin;
+    var waText = 'I just donated to help ' + beneficiary + ' access lifesaving immunotherapy in Germany. Every share helps: ' + shareUrl;
     return '<div class="share">'
       + '<a href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl) + '" target="_blank" rel="noopener">Facebook</a>'
-      + '<a href="https://wa.me/?text=' + encodeURIComponent(shareUrl) + '" target="_blank" rel="noopener">WhatsApp</a>'
+      + '<a href="https://wa.me/?text=' + encodeURIComponent(waText) + '" target="_blank" rel="noopener">WhatsApp</a>'
       + '</div>';
   }
 

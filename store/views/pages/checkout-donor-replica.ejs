@@ -36,6 +36,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23274A34'/%3E%3Cpath d='M16 25V12M16 18C6 18 6 7 6 7s10 0 10 11ZM16 14C16 6 26 6 26 6s0 8-10 8Z' fill='none' stroke='%23CCF88E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preload" href="/fonts/albert-sans-700.woff2" as="font" type="font/woff2" crossorigin>
   <% if (paymentProcessor === 'stripe') { %>
+  <link rel="preconnect" href="https://js.stripe.com" crossorigin>
+  <link rel="preconnect" href="https://api.stripe.com" crossorigin>
   <script src="https://js.stripe.com/v3/"></script>
   <% } %>
   <% if (metaPixelId) { %>
@@ -275,6 +277,13 @@
     .protected{margin-top:24px;padding:16px;border-radius:16px;background:var(--line);text-align:left}
     .protected__head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
     .protected p{margin:6px 0 0;font-size:14px;line-height:20px;color:var(--muted)}
+    .express-wrap--collapsed{max-height:0!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important}
+    .thanks-receipt{margin-top:20px;padding:16px;border-radius:16px;border:1px solid var(--line);background:#fff;text-align:left}
+    .thanks-receipt__title{margin:0 0 6px;font:700 15px/20px var(--font);color:var(--text)}
+    .thanks-receipt__row{display:flex;gap:8px;margin-top:10px}
+    .thanks-receipt__row input{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid var(--field-line);border-radius:10px;font:400 15px/20px var(--font)}
+    .thanks-receipt__row button{flex:none;height:44px;padding:0 16px;border:0;border-radius:var(--pill);background:var(--forest);color:var(--lime);font:700 14px/18px var(--font);cursor:pointer}
+    .thanks-receipt__msg{margin:8px 0 0;font-size:13px;line-height:18px;color:var(--forest);font-weight:600}
     @media(min-width:768px){
       body.page-checkout{background:var(--line);padding-bottom:0}
       .co-hdr{height:80px;padding:0 max(24px,calc((100% - 1104px)/2))}
@@ -389,7 +398,7 @@
         <section class="pay" aria-labelledby="pay-h">
           <h2 class="co-label" id="pay-h"><%= U.paymentMethod %></h2>
           <% if (paymentProcessor === 'stripe') { %>
-          <div id="express-checkout-section" class="express-wrap" style="margin-top:10px" hidden>
+          <div id="express-checkout-section" class="express-wrap express-wrap--collapsed" style="margin-top:10px" aria-hidden="true">
             <p class="express-label"><%= U.expressLabel %></p>
             <div id="express-checkout-element"></div>
             <div class="express-sep"><span><%= U.orCard %></span></div>
@@ -863,7 +872,8 @@
 <% if (paymentProcessor === 'stripe') { %>
 <input type="hidden" id="stripe-key" value="<%= stripePublishableKey %>">
 <input type="hidden" id="payment-locale" value="<%= RC.stripeLocale %>">
-<input type="hidden" id="payment-allowed-types" value="<%= RC.currency === 'EUR' ? 'card' : '' %>">
+<input type="hidden" id="payment-pmc-id" value="<%= typeof stripePmcId !== 'undefined' && stripePmcId ? stripePmcId : '' %>">
+<input type="hidden" id="payment-allowed-types" value="">
 
 <script>
 (function() {
@@ -875,13 +885,54 @@
     var c = Math.round(n * 100), frac = c % 100;
     return C.symbol + String(Math.trunc(c / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, C.groupSep) + (frac ? C.decSep + (frac < 10 ? '0' : '') + frac : '');
   }
+  var RECEIPT_I18N = {
+    en: { t: 'Send my receipt & treatment updates (optional)', ph: 'you@example.com', btn: 'Send', ok: 'Receipt sent! Thank you for staying in touch.', err: 'Please enter a valid email address.', wa: 'I just donated to help ' + C.who + ' access lifesaving immunotherapy. Every share helps: ' },
+    fr: { t: 'Recevoir mon reçu et des nouvelles (facultatif)', ph: 'vous@exemple.fr', btn: 'Envoyer', ok: 'Reçu envoyé ! Merci pour votre soutien.', err: 'Veuillez saisir un e-mail valide.', wa: 'Je viens de faire un don pour aider ' + C.who + ' à accéder à son traitement. Chaque partage compte : ' },
+    it: { t: 'Ricevi ricevuta e aggiornamenti (facoltativo)', ph: 'tu@esempio.it', btn: 'Invia', ok: 'Ricevuta inviata! Grazie di cuore.', err: 'Inserisci un indirizzo e-mail valido.', wa: 'Ho appena donato per aiutare ' + C.who + ' ad accedere alle cure. Ogni condivisione aiuta: ' },
+    es: { t: 'Recibir mi recibo y novedades (opcional)', ph: 'tu@ejemplo.es', btn: 'Enviar', ok: '¡Recibo enviado! Gracias por tu apoyo.', err: 'Introduce un correo electrónico válido.', wa: 'Acabo de donar para ayudar a ' + C.who + ' a acceder a su tratamiento. Cada vez que se comparte ayuda: ' },
+    pl: { t: 'Wyślij potwierdzenie i aktualizacje (opcjonalnie)', ph: 'twoj@email.pl', btn: 'Wyślij', ok: 'Potwierdzenie wysłane! Dziękujemy za wsparcie.', err: 'Wpisz poprawny adres e-mail.', wa: 'Właśnie wsparłem/am zbiórkę na leczenie ' + C.who + '. Każde udostępnienie ma znaczenie: ' },
+    de: { t: 'Quittung & Updates erhalten (optional)', ph: 'name@beispiel.at', btn: 'Senden', ok: 'Quittung gesendet! Vielen Dank für Ihre Unterstützung.', err: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.', wa: 'Ich habe gerade gespendet, um ' + C.who + ' bei der Behandlung zu helfen. Jedes Teilen hilft: ' }
+  };
+  var RI = RECEIPT_I18N[C.lang] || RECEIPT_I18N.en;
   function buildShareRow() {
     var shareUrl = '<%= typeof campaignOrigin !== "undefined" ? campaignOrigin : "" %>' || window.location.origin;
     return '<div class="share">'
       + '<a href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl) + '" target="_blank" rel="noopener">Facebook</a>'
-      + '<a href="https://wa.me/?text=' + encodeURIComponent(shareUrl) + '" target="_blank" rel="noopener">WhatsApp</a>'
+      + '<a href="https://wa.me/?text=' + encodeURIComponent(RI.wa + shareUrl) + '" target="_blank" rel="noopener">WhatsApp</a>'
       + '</div>';
   }
+  function buildReceiptBox(confirmData) {
+    if (confirmData && confirmData.hasEmail) return '';
+    return '<div class="thanks-receipt" id="thanks-receipt-box">'
+      + '<p class="thanks-receipt__title">' + RI.t + '</p>'
+      + '<div class="thanks-receipt__row">'
+      + '<input id="thanks-receipt-email" type="email" inputmode="email" autocomplete="email" placeholder="' + RI.ph + '">'
+      + '<button type="button" id="thanks-receipt-btn" onclick="submitPostReceiptEmail()">' + RI.btn + '</button>'
+      + '</div>'
+      + '<p class="thanks-receipt__msg" id="thanks-receipt-msg" hidden></p>'
+      + '</div>';
+  }
+  window.submitPostReceiptEmail = async function() {
+    var inp = document.getElementById('thanks-receipt-email');
+    var btn = document.getElementById('thanks-receipt-btn');
+    var msg = document.getElementById('thanks-receipt-msg');
+    if (!inp || !btn || !msg) return;
+    var val = inp.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) {
+      msg.style.color = '#B3261E'; msg.textContent = RI.err; msg.hidden = false; return;
+    }
+    btn.disabled = true;
+    try {
+      var r = await fetch('/api/receipt-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: val }) });
+      var d = await r.json();
+      if (d && d.success) {
+        msg.style.color = 'var(--forest)'; msg.textContent = RI.ok; msg.hidden = false;
+        inp.disabled = true; btn.style.display = 'none';
+      } else {
+        msg.style.color = '#B3261E'; msg.textContent = RI.err; msg.hidden = false; btn.disabled = false;
+      }
+    } catch (_) { btn.disabled = false; }
+  };
   window.showSuccessScreen = function(confirmData) {
     var card = document.getElementById('checkout-card');
     if (!card) {
@@ -894,6 +945,7 @@
       + '<h1 class="thanks__title" tabindex="-1">' + U.thanksTitle + '</h1>'
       + '<p class="thanks__lead">' + U.thanksLead.replace('{amt}', money(currentDonation())) + '</p>'
       + '<div class="protected"><p class="protected__head">' + U.thanksNextTitle + '</p><p>' + U.thanksNextBody + '</p></div>'
+      + buildReceiptBox(confirmData)
       + buildShareRow()
       + '<button onclick="returnToCampaign()" class="btn btn--forest btn--block" style="margin-top:24px">' + U.backBtn + '</button>'
       + '</div>';

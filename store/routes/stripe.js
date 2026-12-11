@@ -8,6 +8,7 @@ const { sendDonationConfirmation, sendSubscriptionConfirmation } = require('../l
 const upsell = require('../lib/upsell');
 const forensics = require('../lib/payment-forensics');
 const { CHECKOUT_LOCALE } = require('../lib/locale');
+const { resolveMarketStripeConfig } = require('../lib/market-payment-methods');
 
 module.exports = function createStripeRouter(ctx) {
   const { stripe, supabase, storeConfig, STORE_DOMAIN, CALLBACK_SECRET, paymentState, emitAlert } = ctx;
@@ -37,7 +38,7 @@ module.exports = function createStripeRouter(ctx) {
   const clientIp = (req) => req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip;
 
   // What the donor paid with: wallets ride on a card PaymentMethod, everything else (mb_way, link, ...) is pm.type.
-  const METHOD_LABELS = { apple_pay: 'Apple Pay', google_pay: 'Google Pay', link: 'Link', mb_way: 'MB WAY', satispay: 'Satispay', blik: 'BLIK', paypal: 'PayPal' };
+  const METHOD_LABELS = { apple_pay: 'Apple Pay', google_pay: 'Google Pay', link: 'Link', mb_way: 'MB WAY', satispay: 'Satispay', blik: 'BLIK', bancontact: 'Bancontact', eps: 'EPS', paypal: 'PayPal' };
   function paymentSourceOf(pm) {
     if (!pm) return 'card';
     if (pm.type === 'card') return pm.card?.wallet?.type || 'card';
@@ -509,24 +510,25 @@ module.exports = function createStripeRouter(ctx) {
           ...(customerId ? { customer: customerId } : {})
         };
 
-        // Only Portugal (glioblastoma-mariana) uses MB WAY; hide local PT bank rails on non-PT EUR
-        // checkouts (ES, IE, IT, FR) while keeping Apple Pay & Google Pay enabled via 'card'.
-        const isPtCampaign = donor.ref === 'glioblastoma-mariana';
-        const cardOnlyNonPtEur = donorCurrency.toUpperCase() === 'EUR' && !isPtCampaign;
+        // Per-market Stripe PaymentMethodConfiguration + redirect policy (shared store, zero cross-market leakage).
+        const marketStripe = resolveMarketStripeConfig({
+          ref: donor.ref,
+          currency: donorCurrency,
+          storeId: process.env.STORE_ID || storeConfig.id
+        });
 
         let paymentIntent;
         try {
           paymentIntent = await stripe.paymentIntents.create({
             ...intentParams,
-            ...(cardOnlyNonPtEur
-              ? { payment_method_types: ['card'] }
-              : { automatic_payment_methods: { enabled: true, allow_redirects: 'never' } })
+            ...(marketStripe.pmcId ? { payment_method_configuration: marketStripe.pmcId } : {}),
+            automatic_payment_methods: { enabled: true, allow_redirects: marketStripe.allowRedirects }
           });
         } catch (autoErr) {
-          if (autoErr.message?.includes('payment method types') || autoErr.message?.includes('capabilities')) {
+          if (autoErr.message?.includes('payment method') || autoErr.message?.includes('configuration') || autoErr.message?.includes('capabilities')) {
             paymentIntent = await stripe.paymentIntents.create({
               ...intentParams,
-              payment_method_types: ['card']
+              automatic_payment_methods: { enabled: true, allow_redirects: 'never' }
             });
           } else {
             throw autoErr;
@@ -720,6 +722,9 @@ module.exports = function createStripeRouter(ctx) {
 
     let customerId = null;
     const email = donor.email || charge?.billing_details?.email || pm?.billing_details?.email || (typeof paymentIntent.customer === 'object' ? paymentIntent.customer?.email : null) || (fallbackEmail ? String(fallbackEmail).trim() : null) || null;
+    const donorPhone = charge?.billing_details?.phone || pm?.billing_details?.phone || (typeof paymentIntent.customer === 'object' ? paymentIntent.customer?.phone : null) || null;
+    const donorPostalCode = charge?.billing_details?.address?.postal_code || pm?.billing_details?.address?.postal_code || null;
+    const donorBillingCountry = charge?.billing_details?.address?.country || pm?.billing_details?.address?.country || pm?.card?.country || null;
 
     let stripeCustomerId = typeof paymentIntent.customer === 'string'
       ? paymentIntent.customer
@@ -765,7 +770,7 @@ module.exports = function createStripeRouter(ctx) {
             card_holder_name: cardHolderName || null,
             first_donation_at: nowIso,
             last_donation_at: nowIso,
-            country: charge?.billing_details?.address?.country || null,
+            country: donorBillingCountry || null,
             color_gradient: ['from-blue-400 to-blue-500', 'from-violet-400 to-violet-500', 'from-rose-400 to-rose-500', 'from-emerald-400 to-emerald-500'][Math.floor(Math.random() * 4)],
             utm_source: donor.utm?.utm_source || null,
             utm_medium: donor.utm?.utm_medium || null,
@@ -959,6 +964,7 @@ module.exports = function createStripeRouter(ctx) {
                 storeDomain: STORE_DOMAIN, stripeChargeId: charge?.id,
                 walletType: pm?.card?.wallet?.type || null, paymentMethodType: pm?.type || null,
                 cardHolderName, donorNameReal, donorEmail: email,
+                donorPhone, donorPostalCode, donorBillingCountry,
                 customerId, ipAddress: donor.ip, userAgent: donor.ua,
                 eventTime: paymentIntent.created || undefined,
                 tracking: donor.utm || {}
@@ -976,7 +982,12 @@ module.exports = function createStripeRouter(ctx) {
     }).catch(() => {});
 
     StoreLog.event('redirect', donor.ref || '---', `→ ${redirectUrl}`);
-    return Object.assign(base, { stripeCustomerId, email, donorNameReal, recorded: true });
+    return Object.assign(base, {
+      stripeCustomerId, email, donorNameReal, recorded: true,
+      donationAmount: parseFloat(donor.amount), savedTip, totalAmount,
+      cardBrand, cardLastDigits, paymentSource,
+      reference: (paymentIntent.metadata && paymentIntent.metadata[fmk.referenceCode || 'referenceCode']) || paymentIntent.id.slice(-8).toUpperCase()
+    });
   }
 
   // Webhook fallback: 45s after payment_intent.succeeded, record the payment if the browser still hasn't.
@@ -1051,6 +1062,25 @@ module.exports = function createStripeRouter(ctx) {
       res.clearCookie('__session', { path: '/' });
       res.clearCookie('__pending_pi', { path: '/' });
 
+      if (!email) {
+        res.cookie('__receipt_tok', upsell.makeOfferToken({
+          pi: paymentIntent.id,
+          cus: stripeCustomerId || null,
+          ref: donor.ref || null,
+          cur: donor.currency || 'EUR',
+          don: r.donationAmount ?? parseFloat(donor.amount),
+          tip: r.savedTip ?? parseFloat(donor.fee || 0),
+          tot: r.totalAmount ?? fromSmallestUnit(paymentIntent.amount, paymentIntent.currency),
+          name: donorNameReal !== 'Unknown' ? donorNameReal : '',
+          brand: r.cardBrand || null,
+          last4: r.cardLastDigits || null,
+          src: r.paymentSource || 'card',
+          code: r.reference || paymentIntent.id.slice(-8).toUpperCase(),
+          tpl: donor.utm?.emailTemplate || 'default',
+          lang: donor.lang || 'en'
+        }), { httpOnly: true, secure: req.secure || req.headers['x-forwarded-proto'] === 'https', sameSite: 'lax', maxAge: 30 * 60 * 1000, path: '/' });
+      }
+
       // Post-donation monthly upsell: only for one-time card/wallet payments whose card was saved.
       let upsellOffer = null;
       const pmId = pm && pm.id;
@@ -1074,7 +1104,7 @@ module.exports = function createStripeRouter(ctx) {
         };
       }
 
-      res.json({ success: true, redirectUrl: r.redirectUrl, sessionId: donor.sid || null, upsell: upsellOffer });
+      res.json({ success: true, redirectUrl: r.redirectUrl, sessionId: donor.sid || null, hasEmail: Boolean(email), upsell: upsellOffer });
     } catch (error) {
       const ref = donor?.ref || (() => { try { return JSON.parse(req.cookies.__session)?.ref; } catch (_) { return '---'; } })();
       if (error.paymentStatus) {
@@ -1136,15 +1166,105 @@ module.exports = function createStripeRouter(ctx) {
       });
       res.clearCookie('__session', { path: '/' });
       res.clearCookie('__pending_pi', { path: '/' });
+      if (!r.email) {
+        res.cookie('__receipt_tok', upsell.makeOfferToken({
+          pi: pi.id,
+          cus: r.stripeCustomerId || null,
+          ref: donor.ref || null,
+          cur: donor.currency || 'EUR',
+          don: r.donationAmount ?? parseFloat(donor.amount),
+          tip: r.savedTip ?? parseFloat(donor.fee || 0),
+          tot: r.totalAmount ?? fromSmallestUnit(pi.amount, pi.currency),
+          name: r.donorNameReal && r.donorNameReal !== 'Unknown' ? r.donorNameReal : '',
+          brand: r.cardBrand || null,
+          last4: r.cardLastDigits || null,
+          src: r.paymentSource || 'card',
+          code: r.reference || pi.id.slice(-8).toUpperCase(),
+          tpl: donor.utm?.emailTemplate || 'default',
+          lang: donor.lang || 'en'
+        }), { httpOnly: true, secure: req.secure || req.headers['x-forwarded-proto'] === 'https', sameSite: 'lax', maxAge: 30 * 60 * 1000, path: '/' });
+      }
       return res.json({
         settled: true,
         success: true,
         redirectUrl: r.redirectUrl,
-        sessionId: donor.sid || null
+        sessionId: donor.sid || null,
+        hasEmail: Boolean(r.email)
       });
     } catch (err) {
       StoreLog.error('confirm_failed', '---', `check-pending-payment: ${err.message}`);
       return res.json({ settled: false });
+    }
+  });
+
+  // Post-payment optional receipt/updates email capture for wallet/MB WAY donors who paid without entering an email.
+  router.post('/api/receipt-email', async (req, res) => {
+    try {
+      const tok = upsell.readOfferToken(req.cookies.__receipt_tok);
+      if (!tok || !tok.pi) {
+        return res.status(400).json({ success: false, error: 'expired' });
+      }
+      const rawEmail = String(req.body?.email || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawEmail) || rawEmail.length > 200) {
+        return res.status(400).json({ success: false, error: 'invalid_email' });
+      }
+
+      let customerId = null;
+      if (supabase) {
+        const { data: existingCust } = await supabase.from('customers').select('id').eq('email', rawEmail).maybeSingle();
+        if (existingCust) {
+          customerId = existingCust.id;
+        } else {
+          const nowIso = new Date().toISOString();
+          const realName = tok.name || 'Donor';
+          const parts = realName.trim().split(/\s+/);
+          const displayName = parts.length >= 2 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : realName;
+          const initials = realName !== 'Donor' ? parts.map(p => p[0]).join('').substring(0, 2).toUpperCase() : '?';
+          const { data: created } = await supabase.from('customers').insert({
+            name: displayName,
+            initials,
+            email: rawEmail,
+            card_holder_name: tok.name || null,
+            first_donation_at: nowIso,
+            last_donation_at: nowIso,
+            color_gradient: ['from-blue-400 to-blue-500', 'from-violet-400 to-violet-500', 'from-rose-400 to-rose-500', 'from-emerald-400 to-emerald-500'][Math.floor(Math.random() * 4)]
+          }).select('id').single();
+          customerId = created?.id || null;
+        }
+        await dbSafe('payments receipt email update', tok.ref || '---',
+          supabase.from('payments')
+            .update({ customer_email: rawEmail, ...(customerId ? { customer_id: customerId } : {}) })
+            .eq('stripe_payment_intent_id', tok.pi)
+        );
+      }
+
+      if (stripe && tok.cus) {
+        stripe.customers.update(tok.cus, { email: rawEmail }).catch(() => {});
+      }
+
+      sendDonationConfirmation({
+        to: rawEmail,
+        name: tok.name || '',
+        currency: tok.cur || 'EUR',
+        donationAmount: Number(tok.don) || 0,
+        tip: Number(tok.tip) || 0,
+        total: Number(tok.tot) || Number(tok.don) || 0,
+        cardBrand: tok.brand || null,
+        cardLast4: tok.last4 || null,
+        paymentSource: tok.src || 'card',
+        reference: tok.code || tok.pi.slice(-8).toUpperCase(),
+        descriptor: storeConfig.statementDescriptor,
+        paymentIntentId: tok.pi,
+        emailTemplate: tok.tpl || 'default',
+        lang: tok.lang || 'en'
+      });
+
+      res.clearCookie('__receipt_tok', { path: '/' });
+      StoreLog.event('receipt_email_added', tok.ref || '---', `${rawEmail} → ${tok.pi.substring(0, 18)}…`);
+      return res.json({ success: true });
+    } catch (err) {
+      StoreLog.error('receipt_email_failed', '---', err.message);
+      return res.status(500).json({ success: false, error: 'server_error' });
     }
   });
 

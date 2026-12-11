@@ -130,6 +130,9 @@ async function trackPurchase(paymentData, trackingData, clientInfo) {
 
   const userData = {
     email: paymentData.donorEmail || paymentData.payerEmail || null,
+    phone: paymentData.donorPhone || null,
+    postalCode: paymentData.donorPostalCode || null,
+    country: paymentData.donorBillingCountry || null,
     firstName: firstName,
     lastName: lastName,
     externalId: paymentData.customerId || null,

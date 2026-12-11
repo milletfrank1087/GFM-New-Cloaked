@@ -2,6 +2,7 @@ const stripeKey = document.getElementById('stripe-key')?.value;
 if (!stripeKey) throw new Error('Stripe key missing');
 
 const stripeLocale = document.getElementById('payment-locale')?.value || 'auto';
+const stripePmcId = (document.getElementById('payment-pmc-id')?.value || '').trim();
 const allowedPaymentMethodTypes = (document.getElementById('payment-allowed-types')?.value || '')
   .split(',')
   .map((s) => s.trim())
@@ -357,9 +358,11 @@ async function initCheckout() {
       mode: elementsMode,
       amount: paymentAmountUnits,
       currency: paymentCurrency,
-      ...(allowedPaymentMethodTypes.length > 0 && elementsMode === 'payment'
-        ? { allowedPaymentMethodTypes: allowedPaymentMethodTypes }
-        : {}),
+      ...(stripePmcId && elementsMode === 'payment'
+        ? { paymentMethodConfiguration: stripePmcId }
+        : (allowedPaymentMethodTypes.length > 0 && elementsMode === 'payment'
+          ? { allowedPaymentMethodTypes: allowedPaymentMethodTypes }
+          : {})),
       // No setupFutureUsage: it must match the PaymentIntent (routes/stripe.js), which no longer saves the card.
       locale: stripeLocale,
       appearance: {
@@ -416,7 +419,8 @@ async function initCheckout() {
         const expressElement = elements.create('expressCheckout', {
           buttonType: { applePay: 'donate', googlePay: 'donate' },
           buttonHeight: 48,
-          emailRequired: true
+          emailRequired: true,
+          paymentMethods: { applePay: 'auto', googlePay: 'auto', link: 'auto' }
         });
         expressElement.mount('#express-checkout-element');
         expressElement.on('ready', (ev) => {
@@ -424,10 +428,13 @@ async function initCheckout() {
           expressWalletsReady = avail;
           if (avail.length > 0 && expressWrap) {
             expressWrap.hidden = false;
+            expressWrap.classList.remove('express-wrap--collapsed');
+            expressWrap.removeAttribute('aria-hidden');
             MON.trace('express_ready:' + avail.join('+'));
             MON.setState({ express_wallets: avail });
           } else if (expressWrap) {
-            expressWrap.hidden = true;
+            expressWrap.classList.add('express-wrap--collapsed');
+            expressWrap.setAttribute('aria-hidden', 'true');
           }
         });
         expressElement.on('click', (event) => {

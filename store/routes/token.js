@@ -8,6 +8,7 @@ const { resolveCampaignCallbackUrl } = require('../lib/campaign-routing');
 const { deviceLabel } = require('../lib/payment-forensics');
 const { REPLICA_CHECKOUT_CONFIGS, formatReplicaMoney } = require('../lib/replica-checkouts');
 const { resolveCheckoutAbVariant, getCheckoutAbConfig, buildCheckoutMeta } = require('../lib/ab-checkout-config');
+const { resolveMarketStripeConfig } = require('../lib/market-payment-methods');
 
 module.exports = function createTokenRouter(ctx) {
   const { supabase, storeConfig, PAYMENT_PROCESSOR, STORE_DOMAIN, CALLBACK_SECRET } = ctx;
@@ -57,6 +58,7 @@ module.exports = function createTokenRouter(ctx) {
         res.writeEarlyHints({
           link: [
             '<https://js.stripe.com>; rel=preconnect; crossorigin',
+            '<https://api.stripe.com>; rel=preconnect; crossorigin',
             '<https://m.stripe.com>; rel=preconnect'
           ]
         });
@@ -255,6 +257,7 @@ module.exports = function createTokenRouter(ctx) {
     try {
       const hints = [
         '<https://js.stripe.com>; rel=preconnect; crossorigin',
+        '<https://api.stripe.com>; rel=preconnect; crossorigin',
         '<https://m.stripe.com>; rel=preconnect'
       ];
       if (storeConfig.localCSS) {
@@ -369,11 +372,17 @@ module.exports = function createTokenRouter(ctx) {
         });
 
         const checkoutMeta = buildCheckoutMeta({ session: donor, abVariant });
+        const marketStripe = resolveMarketStripeConfig({
+          ref: donor.ref,
+          currency: donorCurrency,
+          storeId: process.env.STORE_ID || storeConfig.id
+        });
 
         return res.render(checkoutTemplate, {
           abVariant,
           abCfg,
           checkoutMeta,
+          stripePmcId: marketStripe.pmcId || '',
           store: req.store,
           donor,
           locale,
