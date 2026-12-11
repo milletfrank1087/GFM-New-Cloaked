@@ -1,0 +1,260 @@
+{
+  "id": "glioblastom-anna",
+  "template": "standalone-v2",
+  "language": "de",
+  "currency": "EUR",
+  "beneficiary": "Anna",
+  "title": "Hilf Anna, Zugang zur Immuntherapie in Deutschland zu erhalten",
+  "description": "Anna Berger, 21 Jahre alt, Medizinstudentin an der MedUni Wien mit Glioblastom Grad IV, benötigt dringend eine dendritische Zell-Immuntherapie am IOZK in Köln, die nicht von der ÖGK übernommen wird.",
+  "organizer": {
+    "name": "Sabine Berger",
+    "initials": "SB",
+    "location": "Wien, Österreich",
+    "verified": true,
+    "createdDate": "20 Sep 2026"
+  },
+  "goal": 90000,
+  "startDate": "2026-09-20",
+  "raised": 35480,
+  "donorCount": 1184,
+  "daysLeft": 300,
+  "donationPresets": {
+    "EUR": {
+      "amounts": [
+        5,
+        10,
+        20,
+        25,
+        50,
+        100
+      ],
+      "default": 20
+    }
+  },
+  "images": [
+    {
+      "url": "/images/campaigns/glioblastom-anna/1.jpg",
+      "thumb": "/images/campaigns/glioblastom-anna/gallery/1-thumb.jpg",
+      "alt": "Anna Berger im Krankenhausflur mit Infusionsständer"
+    },
+    {
+      "url": "/images/campaigns/glioblastom-anna/2.jpg",
+      "thumb": "/images/campaigns/glioblastom-anna/gallery/2.jpg",
+      "alt": "Anna Berger vor der Diagnose im weißen Kittel als Medizinstudentin"
+    },
+    {
+      "url": "/images/campaigns/glioblastom-anna/3.jpg",
+      "thumb": "/images/campaigns/glioblastom-anna/gallery/3.jpg",
+      "alt": "Anna Berger nachts auf der Neurochirurgie neben dem Monitor"
+    },
+    {
+      "url": "/images/campaigns/glioblastom-anna/4.jpg",
+      "thumb": "/images/campaigns/glioblastom-anna/gallery/4.jpg",
+      "alt": "Anna Berger am Küchentisch bei der Vorbereitung ihrer Medikamente"
+    }
+  ],
+  "story": {
+    "intro": "Anna Berger, 21 Jahre alt, Medizinstudentin an der MedUni Wien mit Glioblastom Grad IV, benötigt dringend eine dendritische Zell-Immuntherapie am IOZK in Köln, die nicht von der ÖGK übernommen wird.",
+    "sections": [
+      {
+        "title": "Klinischer Verlauf & Phasen",
+        "icon": "diagnosis",
+        "content": "An einem einzigen Nachmittag brach unsere gesamte Welt zusammen.\n\nAnna ist 21 Jahre alt und studiert Medizin an der <strong>Medizinischen Universität Wien</strong> mit dem Traum, Neuroonkologin zu werden. Am 20. Dezember 2025 erlitt sie im Hörsaal plötzlich einen Krampfanfall und wurde sofort ins <strong>AKH Wien</strong> gebracht.\n\nEin 3,0T-MRT zeigte eine <strong>4,2 cm große Raumforderung im rechten Frontallappen</strong>. Die Biopsie bestätigte ein <strong>Glioblastom (GBM) WHO-Grad IV, IDH-Wildtyp</strong>, mit <strong>unmethyliertem MGMT-Promotor (6,8 %)</strong>.\n\nAm 10. Jänner 2026 führten die Neurochirurgen am AKH Wien die maximal sichere Resektion durch, gefolgt vom Stupp-Protokoll (60 Gy Bestrahlung und Temozolomid), das die ÖGK übernahm. Bei unmethyliertem MGMT liegt das mediane Überleben unter Standardtherapie jedoch bei nur 12 bis 15 Monaten — deshalb wandte sich ihre Familie an das spezialisierte IOZK in Köln."
+      },
+      {
+        "title": "Von der ÖGK übernommen vs. selbst zu finanzieren",
+        "icon": "help",
+        "content": "In Österreich werden personalisierte autologe dendritische Zellimpfstoffe (IO-VAC) beim adulten Glioblastom nicht von der ÖGK erstattet. In Deutschland sind diese zellulären Immuntherapien gemäß §13 des Arzneimittelgesetzes (AMG) in zugelassenen Zentren wie dem IOZK Köln erlaubt.",
+        "coveredLabel": "Von der ÖGK übernommen",
+        "coveredItems": [
+          "Notfall-MRT 3,0T & stereotaktische Biopsie",
+          "Maximal sichere Tumorresektion (AKH Wien)",
+          "IMRT-Strahlentherapie 60 Gy in 30 Sitzungen",
+          "Begleit- und Erhaltungschemotherapie mit Temozolomid"
+        ],
+        "notCoveredLabel": "Nicht erstattet (€90.000)",
+        "notCoveredItems": [
+          "Autologer dendritischer Zellimpfstoff (IO-VAC®)",
+          "Modulierte Elektro-Hyperthermie (mEHT)",
+          "Stereotaktische Protonentherapie",
+          "12 Monate Anreise & Immunmonitoring in Köln"
+        ]
+      },
+      {
+        "title": "Detaillierter Kostenplan: €90.000",
+        "icon": "cost",
+        "totalLabel": "Gesamtziel des Aufrufs",
+        "items": [
+          {
+            "text": "Dendritischer Zellimpfstoff IO-VAC (IOZK Köln)",
+            "amount": 48000
+          },
+          {
+            "text": "Stereotaktische Protonentherapie (Deutschland)",
+            "amount": 22000
+          },
+          {
+            "text": "NGS-Sequenzierung & Immunmonitoring",
+            "amount": 8000
+          },
+          {
+            "text": "Anreise, Logistik & Unterkunft (12 Monate)",
+            "amount": 9000
+          },
+          {
+            "text": "Notfallmedikation & Reserve für Kontroll-MRTs",
+            "amount": 3000
+          }
+        ]
+      }
+    ],
+    "quote": {
+      "text": "„Ich wollte Ärztin werden, um anderen zu helfen. Jetzt erlebe ich selbst, wie es ist, Patientin zu sein — und zu wissen, dass es eine Therapie gibt, die Jahre schenken kann, während die Zeit drängt. Jede Spende ist nicht einfach Geld, sondern Lebenszeit.“",
+      "author": "Anna Berger, 21 Jahre, Medizinische Universität Wien"
+    }
+  },
+  "updates": [
+    {
+      "date": "28. Nov. 2026",
+      "title": "€35.480 gesammelt — nur noch €9.520 bis zum Start von Phase 2 am IOZK",
+      "content": "Über 1.180 Menschen stehen bereits an Annas Seite. Nach ihrem Oktober-MRT hat das Team am IOZK in Köln bestätigt, dass die Apherese sofort starten kann, sobald die Schwelle von €45.000 erreicht ist. Jeder Beitrag bringt dieses Datum näher.",
+      "isNew": true
+    },
+    {
+      "date": "10. Nov. 2026",
+      "title": "Über 900 Spender — ein Zwischenbericht",
+      "content": "Wir sind tief bewegt von der Solidarität aus dem AKH Wien, von Mitstudierenden und aus ganz Österreich. Anna setzt ihre Erhaltungstherapie fort und liest jede einzelne Nachricht von euch.",
+      "isNew": false
+    },
+    {
+      "date": "14. Okt. 2026",
+      "title": "3,0T-MRT nach Bestrahlung bestätigt stabile Erkrankung",
+      "content": "Das MRT vom 12. Oktober am AKH Wien zeigt eine stabile Resektionshöhle von 3,8 × 2,4 cm ohne neue Kontrastmittelaufnahme (RANO stabil). Die Ärzte bestätigen das ideale Zeitfenster für die Immuntherapie.",
+      "isNew": false
+    },
+    {
+      "date": "20. Sept. 2026",
+      "title": "Start unseres Spendenaufrufs",
+      "content": "Mit großer Entschlossenheit starten wir diesen Aufruf, während Anna ihre Radiochemotherapie abschließt. Die Standardbehandlung schenkt wertvolle Monate — die Immuntherapie in Köln gibt ihr eine echte Chance.",
+      "isNew": false
+    }
+  ],
+  "milestones": [
+    {
+      "amount": 25200,
+      "label": "Phase 1 — Operation & Stupp-Radiochemotherapie (abgeschlossen)",
+      "reached": true
+    },
+    {
+      "amount": 45000,
+      "label": "Phase 2 — Monozyten-Apherese & IO-VAC-Herstellung (aktuelles Ziel)",
+      "reached": false
+    },
+    {
+      "amount": 72000,
+      "label": "Phase 3 — Impfzyklen & modulierte Elektro-Hyperthermie",
+      "reached": false
+    },
+    {
+      "amount": 90000,
+      "label": "Phase 4 — Protonentherapie & 12 Monate Immunmonitoring",
+      "reached": false
+    }
+  ],
+  "topDonors": [
+    {
+      "name": "Martin W.",
+      "amount": 250
+    },
+    {
+      "name": "Elisabeth K.",
+      "amount": 150
+    },
+    {
+      "name": "Anonym",
+      "amount": 100
+    }
+  ],
+  "recentDonors": [
+    {
+      "name": "Julia M.",
+      "amount": 25,
+      "time": "vor 4 Min.",
+      "initials": "JM",
+      "color": "from-rose-400 to-rose-500",
+      "message": "Alles Gute Anna, ganz Wien drückt dir die Daumen!"
+    },
+    {
+      "name": "Anonym",
+      "amount": 50,
+      "time": "vor 10 Min.",
+      "initials": "?",
+      "color": "from-gray-400 to-gray-500",
+      "message": ""
+    },
+    {
+      "name": "Lukas H.",
+      "amount": 20,
+      "time": "vor 17 Min.",
+      "initials": "LH",
+      "color": "from-blue-400 to-blue-500",
+      "message": "Von einem Studienkollegen der MedUni Wien — gib nicht auf!"
+    },
+    {
+      "name": "Katharina S.",
+      "amount": 75,
+      "time": "vor 28 Min.",
+      "initials": "KS",
+      "color": "from-violet-400 to-violet-500",
+      "message": "Von Herzen viel Kraft dir und deiner Familie."
+    },
+    {
+      "name": "Stefan P.",
+      "amount": 25,
+      "time": "vor 42 Min.",
+      "initials": "SP",
+      "color": "from-emerald-400 to-emerald-500",
+      "message": ""
+    },
+    {
+      "name": "Anonym",
+      "amount": 100,
+      "time": "vor 1 Std.",
+      "initials": "?",
+      "color": "from-amber-400 to-amber-500",
+      "message": "Bleib stark, Anna!"
+    },
+    {
+      "name": "Lisa G.",
+      "amount": 20,
+      "time": "vor 2 Std.",
+      "initials": "LG",
+      "color": "from-rose-400 to-rose-500",
+      "message": "Liebe Grüße aus Graz"
+    },
+    {
+      "name": "Thomas B.",
+      "amount": 50,
+      "time": "vor 3 Std.",
+      "initials": "TB",
+      "color": "from-gray-400 to-gray-500",
+      "message": "Alles erdenklich Gute!"
+    },
+    {
+      "name": "Michaela F.",
+      "amount": 25,
+      "time": "vor 4 Std.",
+      "initials": "MF",
+      "color": "from-blue-400 to-blue-500",
+      "message": "Wir denken an euch aus Salzburg"
+    },
+    {
+      "name": "Andreas R.",
+      "amount": 50,
+      "time": "vor 5 Std.",
+      "initials": "AR",
+      "color": "from-violet-400 to-violet-500",
+      "message": ""
+    }
+  ]
+}

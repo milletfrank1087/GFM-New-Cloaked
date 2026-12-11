@@ -1,0 +1,260 @@
+{
+  "id": "glioblastome-claire",
+  "template": "standalone-v2",
+  "language": "fr",
+  "currency": "EUR",
+  "beneficiary": "Claire",
+  "title": "Aidez Claire à accéder à l’immunothérapie en Allemagne",
+  "description": "Claire Laurent, 21 ans, étudiante en médecine à Bruxelles atteinte d’un glioblastome de grade IV, a besoin d’urgence d’une immunothérapie par cellules dendritiques à l’IOZK en Allemagne, non remboursée par la mutuelle/INAMI.",
+  "organizer": {
+    "name": "Sophie Laurent",
+    "initials": "SL",
+    "location": "Bruxelles, Belgique",
+    "verified": true,
+    "createdDate": "20 Sep 2026"
+  },
+  "goal": 90000,
+  "startDate": "2026-09-20",
+  "raised": 34620,
+  "donorCount": 1142,
+  "daysLeft": 300,
+  "donationPresets": {
+    "EUR": {
+      "amounts": [
+        5,
+        10,
+        20,
+        25,
+        50,
+        100
+      ],
+      "default": 20
+    }
+  },
+  "images": [
+    {
+      "url": "/images/campaigns/glioblastome-claire/1.jpg",
+      "thumb": "/images/campaigns/glioblastome-claire/gallery/1-thumb.jpg",
+      "alt": "Claire Laurent dans le couloir de l’hôpital avec sa perfusion"
+    },
+    {
+      "url": "/images/campaigns/glioblastome-claire/2.jpg",
+      "thumb": "/images/campaigns/glioblastome-claire/gallery/2.jpg",
+      "alt": "Claire Laurent avant le diagnostic en blouse d’étudiante en médecine"
+    },
+    {
+      "url": "/images/campaigns/glioblastome-claire/3.jpg",
+      "thumb": "/images/campaigns/glioblastome-claire/gallery/3.jpg",
+      "alt": "Claire Laurent la nuit en réanimation neurologique près du moniteur"
+    },
+    {
+      "url": "/images/campaigns/glioblastome-claire/4.jpg",
+      "thumb": "/images/campaigns/glioblastome-claire/gallery/4.jpg",
+      "alt": "Claire Laurent à la table de cuisine préparant son traitement quotidien"
+    }
+  ],
+  "story": {
+    "intro": "Claire Laurent, 21 ans, étudiante en médecine à Bruxelles atteinte d’un glioblastome de grade IV, a besoin d’urgence d’une immunothérapie par cellules dendritiques à l’IOZK en Allemagne, non remboursée par la mutuelle/INAMI.",
+    "sections": [
+      {
+        "title": "Parcours clinique et étapes",
+        "icon": "diagnosis",
+        "content": "En un seul après-midi, tout a basculé.\n\nClaire a 21 ans et étudie la médecine à l’<strong>UCLouvain à Bruxelles</strong> avec le rêve de devenir neuro-oncologue. Le 20 décembre 2025, après une crise convulsive brutale en auditoire, elle a été transférée en urgence aux <strong>Cliniques universitaires Saint-Luc</strong>.\n\nUne IRM 3,0T a révélé une <strong>lésion de 4,2 cm dans le lobe frontal droit</strong>. La biopsie a confirmé un <strong>glioblastome multiforme (GBM) de grade IV, IDH-wildtype</strong>, avec <strong>promoteur MGMT non méthylé (6,8 %)</strong>.\n\nLe 10 janvier 2026, les neurochirurgiens bruxellois ont réalisé la résection maximale sûre pour préserver le langage, suivie du protocole Stupp pris en charge par l’INAMI et la mutuelle (60 Gy de radiothérapie et témozolomide). Avec un promoteur MGMT non méthylé, la survie médiane sous traitement standard n’est que de 12 à 15 mois : sa famille s’est donc tournée vers le centre spécialisé IOZK à Cologne, à deux heures de route."
+      },
+      {
+        "title": "Pris en charge par l’INAMI / Mutuelle vs. à financer",
+        "icon": "help",
+        "content": "En Belgique, les vaccins autologues à cellules dendritiques (IO-VAC) pour le glioblastome adulte ne sont pas remboursés par l’INAMI ni par les mutuelles. En Allemagne (Cologne, à 2 h de Bruxelles), ces immunothérapies sont autorisées en vertu du §13 AMG.",
+        "coveredLabel": "Pris en charge (INAMI / Mutuelle)",
+        "coveredItems": [
+          "IRM 3,0T en urgence et biopsie stéréotaxique",
+          "Craniotomie maximale sûre (Cliniques univ. Saint-Luc)",
+          "Radiothérapie IMRT 60 Gy en 30 séances",
+          "Témozolomide concomitant et d’entretien"
+        ],
+        "notCoveredLabel": "Non remboursé (€90 000)",
+        "notCoveredItems": [
+          "Vaccin autologue à cellules dendritiques (IO-VAC®)",
+          "Électro-hyperthermie modulée (mEHT)",
+          "Protonthérapie stéréotaxique",
+          "12 mois de déplacements et suivi immunitaire à Cologne"
+        ]
+      },
+      {
+        "title": "Budget détaillé : €90 000",
+        "icon": "cost",
+        "totalLabel": "Objectif total de l’appel",
+        "items": [
+          {
+            "text": "Vaccin à cellules dendritiques IO-VAC (IOZK Cologne)",
+            "amount": 48000
+          },
+          {
+            "text": "Protonthérapie stéréotaxique (Allemagne)",
+            "amount": 22000
+          },
+          {
+            "text": "Séquençage NGS et suivi immunitaire",
+            "amount": 8000
+          },
+          {
+            "text": "Transports, logistique et hébergement (12 mois)",
+            "amount": 9000
+          },
+          {
+            "text": "Médicaments d’urgence et réserve de contingence",
+            "amount": 3000
+          }
+        ]
+      }
+    ],
+    "quote": {
+      "text": "« Je voulais devenir médecin pour soigner les autres. Aujourd’hui, c’est moi qui apprends ce que c’est d’être patiente — et de savoir qu’un traitement existe pour gagner des années, alors que le temps presse. Chaque don n’est pas seulement de l’argent : c’est du temps pour vivre. »",
+      "author": "Claire Laurent, 21 ans, UCLouvain — Bruxelles"
+    }
+  },
+  "updates": [
+    {
+      "date": "28 nov. 2026",
+      "title": "€34 620 collectés — à €10 380 du lancement de la Phase 2 à l’IOZK",
+      "content": "Plus de 1 140 personnes soutiennent déjà Claire. Après son IRM d’octobre, l’équipe de l’IOZK à Cologne a confirmé qu’elle peut débuter l’aphérèse dès le palier de €45 000 atteint, avant toute reprise tumorale. Chaque contribution rapproche cette date.",
+      "isNew": true
+    },
+    {
+      "date": "10 nov. 2026",
+      "title": "Plus de 880 donateurs — nouvelles du suivi",
+      "content": "Nous sommes profondément touchés par la solidarité des soignants de Saint-Luc, des étudiants bruxellois et des donateurs de toute la Belgique. Claire poursuit son traitement d’entretien et lit chacun de vos messages.",
+      "isNew": false
+    },
+    {
+      "date": "14 oct. 2026",
+      "title": "L’IRM 3,0T post-radiothérapie confirme une maladie stable",
+      "content": "L’IRM du 12 octobre aux Cliniques universitaires Saint-Luc montre une cavité stable de 3,8 × 2,4 cm sans nouvelle prise de contraste (RANO stable). Les médecins confirment que c’est la fenêtre idéale pour démarrer l’immunothérapie.",
+      "isNew": false
+    },
+    {
+      "date": "20 sept. 2026",
+      "title": "Lancement de l’appel",
+      "content": "C’est avec détermination que nous lançons cet appel alors que Claire achève sa radio-chimiothérapie. Les soins standards offrent des mois précieux ; l’immunothérapie à Cologne lui donne une vraie chance.",
+      "isNew": false
+    }
+  ],
+  "milestones": [
+    {
+      "amount": 25200,
+      "label": "Phase 1 — Craniotomie et radio-chimiothérapie Stupp (terminée)",
+      "reached": true
+    },
+    {
+      "amount": 45000,
+      "label": "Phase 2 — Aphérèse des monocytes et synthèse du vaccin IO-VAC (objectif actuel)",
+      "reached": false
+    },
+    {
+      "amount": 72000,
+      "label": "Phase 3 — Cycles de vaccination et électro-hyperthermie modulée",
+      "reached": false
+    },
+    {
+      "amount": 90000,
+      "label": "Phase 4 — Protonthérapie et 12 mois de suivi immunitaire",
+      "reached": false
+    }
+  ],
+  "topDonors": [
+    {
+      "name": "Benoît D.",
+      "amount": 250
+    },
+    {
+      "name": "Nathalie V.",
+      "amount": 150
+    },
+    {
+      "name": "Anonyme",
+      "amount": 100
+    }
+  ],
+  "recentDonors": [
+    {
+      "name": "Émilie P.",
+      "amount": 25,
+      "time": "il y a 5 min",
+      "initials": "ÉP",
+      "color": "from-rose-400 to-rose-500",
+      "message": "Courage Claire, tout Bruxelles pense à toi !"
+    },
+    {
+      "name": "Anonyme",
+      "amount": 50,
+      "time": "il y a 12 min",
+      "initials": "?",
+      "color": "from-gray-400 to-gray-500",
+      "message": ""
+    },
+    {
+      "name": "Nicolas B.",
+      "amount": 20,
+      "time": "il y a 18 min",
+      "initials": "NB",
+      "color": "from-blue-400 to-blue-500",
+      "message": "D’un étudiant en médecine à l’UCLouvain — tiens bon"
+    },
+    {
+      "name": "Aurélie M.",
+      "amount": 75,
+      "time": "il y a 29 min",
+      "initials": "AM",
+      "color": "from-violet-400 to-violet-500",
+      "message": "De tout cœur avec toi et ta famille"
+    },
+    {
+      "name": "Julien L.",
+      "amount": 25,
+      "time": "il y a 43 min",
+      "initials": "JL",
+      "color": "from-emerald-400 to-emerald-500",
+      "message": ""
+    },
+    {
+      "name": "Anonyme",
+      "amount": 100,
+      "time": "il y a 1 h",
+      "initials": "?",
+      "color": "from-amber-400 to-amber-500",
+      "message": "Ne lâche rien Claire"
+    },
+    {
+      "name": "Céline R.",
+      "amount": 20,
+      "time": "il y a 2 h",
+      "initials": "CR",
+      "color": "from-rose-400 to-rose-500",
+      "message": "Tendres pensées depuis Liège"
+    },
+    {
+      "name": "Olivier D.",
+      "amount": 50,
+      "time": "il y a 3 h",
+      "initials": "OD",
+      "color": "from-gray-400 to-gray-500",
+      "message": "Force à toi !"
+    },
+    {
+      "name": "Charlotte G.",
+      "amount": 25,
+      "time": "il y a 4 h",
+      "initials": "CG",
+      "color": "from-blue-400 to-blue-500",
+      "message": "Tout notre soutien depuis Namur"
+    },
+    {
+      "name": "Sébastien H.",
+      "amount": 50,
+      "time": "il y a 5 h",
+      "initials": "SH",
+      "color": "from-violet-400 to-violet-500",
+      "message": ""
+    }
+  ]
+}

@@ -12,6 +12,8 @@ const SUGGESTED_BADGES = {
   es: 'SUGERIDO',
   it: 'CONSIGLIATO',
   fr: 'SUGGÉRÉ',
+  pl: 'POLECANE',
+  de: 'EMPFOHLEN',
 };
 
 const PHASE2_GAPS = {
@@ -41,6 +43,15 @@ const PHASE2_GAPS = {
   },
   'glioblastome-chloe': {
     fr: 'Plus que €11 110 pour lancer la Phase 2 à l’IOZK',
+  },
+  'glejak-natalia': {
+    pl: 'Brakuje jeszcze 45 530 zł do rozpoczęcia Etapu 2 w IOZK',
+  },
+  'glioblastome-claire': {
+    fr: 'Plus que €10 380 pour lancer la Phase 2 à l’IOZK',
+  },
+  'glioblastom-anna': {
+    de: 'Nur noch €9.520 bis zum Start von Phase 2 am IOZK',
   },
 };
 
@@ -75,6 +86,18 @@ const IMPACT_TIERS = {
     high: 'Finance le séquençage des néoantigènes et réactifs de salle blanche GMP',
     major: 'Couvre une journée complète de culture vaccinale et cryoconservation',
   },
+  pl: {
+    low: 'Pokrywa sterylne materiały laboratoryjne i zestawy do infuzji',
+    mid: 'Finansuje transport medyczny i tygodniowe badania kontrolne',
+    high: 'Finansuje sekwencjonowanie neoantygenów i odczynniki GMP w IOZK',
+    major: 'Pokrywa pełny dzień hodowli szczepionki i kriokonserwacji',
+  },
+  de: {
+    low: 'Deckt sterile Labor- und Infusionsmaterialien für ambulante Termine',
+    mid: 'Finanziert medizinische Anreise und wöchentliches Immunmonitoring',
+    high: 'Finanziert Neoantigen-Sequenzierung und GMP-Reinraum-Reagenzien',
+    major: 'Deckt einen vollen Tag Impfstoffkultivierung und Kryokonservierung',
+  },
 };
 
 const RESCUE_COPY = {
@@ -101,6 +124,16 @@ const RESCUE_COPY = {
   fr: {
     prompt: 'Pouvez-vous ajouter une petite contribution optionnelle ?',
     sub: 'Un faible pourcentage couvre les frais bancaires pour que 100 % aille aux soins.',
+    pills: [2.5, 5, 7.5],
+  },
+  pl: {
+    prompt: 'Czy możesz dodać niewielkie dobrowolne wsparcie platformy?',
+    sub: 'Nawet niewielki procent pokrywa opłaty transakcyjne, aby 100% trafiło na leczenie.',
+    pills: [2.5, 5, 7.5],
+  },
+  de: {
+    prompt: 'Kannst du einen kleinen freiwilligen Beitrag hinzufügen?',
+    sub: 'Schon ein kleiner Prozentsatz deckt Zahlungsgebühren, damit 100 % an die Klinik gehen.',
     pills: [2.5, 5, 7.5],
   },
 };
@@ -143,6 +176,18 @@ const VARIANT_B_SUPPORTERS = {
     ['Camille D.', 25], ['Anonyme', 50], ['Lucas M.', 35], ['Léa B.', 100],
     ['Hugo R.', 25], ['Anonyme', 150], ['Manon P.', 75], ['Thomas L.', 50],
   ],
+  'glejak-natalia': [
+    ['Anna W.', 100], ['Anonimowy', 200], ['Piotr K.', 150], ['Magdalena S.', 400],
+    ['Tomasz B.', 100], ['Anonimowy', 500], ['Karolina M.', 250], ['Michał D.', 200],
+  ],
+  'glioblastome-claire': [
+    ['Émilie P.', 25], ['Anonyme', 50], ['Nicolas B.', 35], ['Aurélie M.', 100],
+    ['Julien L.', 25], ['Anonyme', 150], ['Céline R.', 75], ['Olivier D.', 50],
+  ],
+  'glioblastom-anna': [
+    ['Julia M.', 25], ['Anonym', 50], ['Lukas H.', 35], ['Katharina S.', 100],
+    ['Stefan P.', 25], ['Anonym', 150], ['Lisa G.', 75], ['Thomas B.', 50],
+  ],
 };
 
 function resolveCheckoutAbVariant(sessionData) {
@@ -161,7 +206,11 @@ function getTierStructure({ campaignSlug, currency, isPt, replicaCfg }) {
   let variantBPresets;
   let variantBSeed;
   let variantBSuggested;
-  if (isPt || campaignSlug === 'glioblastoma-mariana') {
+  if (cur === 'PLN' || campaignSlug === 'glejak-natalia') {
+    variantBPresets = [100, 200, 400, 800, 1200, 2000];
+    variantBSeed = 100;
+    variantBSuggested = 200;
+  } else if (isPt || campaignSlug === 'glioblastoma-mariana') {
     variantBPresets = [15, 25, 50, 75, 100, 250];
     variantBSeed = 25;
     variantBSuggested = 50;
@@ -186,9 +235,10 @@ function getTierStructure({ campaignSlug, currency, isPt, replicaCfg }) {
 
 function getCheckoutAbConfig({ campaignSlug, currency, lang, variant, isPt, replicaCfg }) {
   const activeVariant = variant === 'variant_b' ? 'variant_b' : 'control';
-  const loc = ['en', 'pt', 'es', 'it', 'fr'].includes(lang) ? lang : (isPt ? 'pt' : 'en');
+  const loc = ['en', 'pt', 'es', 'it', 'fr', 'pl', 'de'].includes(lang) ? lang : (isPt ? 'pt' : 'en');
   const tiers = getTierStructure({ campaignSlug, currency, isPt, replicaCfg });
   const isVariantB = activeVariant === 'variant_b';
+  const isPln = String(currency || '').toUpperCase() === 'PLN';
 
   return {
     variant: activeVariant,
@@ -197,7 +247,7 @@ function getCheckoutAbConfig({ campaignSlug, currency, lang, variant, isPt, repl
     suggestedValue: isVariantB ? tiers.variantBSuggested : null,
     suggestedBadge: isVariantB ? (SUGGESTED_BADGES[loc] || SUGGESTED_BADGES.en) : '',
     defaultTipPct: isVariantB ? 15 : 10,
-    minCustomAmount: isVariantB ? 5 : (isPt ? 1 : (replicaCfg ? 5 : 1)),
+    minCustomAmount: isPln ? 20 : (isVariantB ? 5 : (isPt ? 1 : (replicaCfg ? 5 : 1))),
     supporters: isVariantB ? (VARIANT_B_SUPPORTERS[campaignSlug] || null) : null,
     urgencyLine: isVariantB ? ((PHASE2_GAPS[campaignSlug] && PHASE2_GAPS[campaignSlug][loc]) || (PHASE2_GAPS[campaignSlug] && PHASE2_GAPS[campaignSlug].en) || '') : '',
     impactTiers: isVariantB ? (IMPACT_TIERS[loc] || IMPACT_TIERS.en) : null,

@@ -345,7 +345,7 @@
           <legend class="co-label"><%= U.enterDonation %></legend>
           <ul class="tiles" id="tiles">
             <% (abCfg?.presets || RC.presets).forEach(function(v){ %>
-            <li><button type="button" class="tile" data-v="<%= v %>" aria-pressed="<%= parseFloat(donationAmount) === v ? 'true' : 'false' %>"><%= RC.symbol %><%= v %><% if (abCfg && abCfg.suggestedValue === v) { %><span class="tile__tag"><span aria-hidden="true">💚</span> <%= abCfg.suggestedBadge %></span><% } %></button></li>
+            <li><button type="button" class="tile" data-v="<%= v %>" aria-pressed="<%= parseFloat(donationAmount) === v ? 'true' : 'false' %>"><%= RC.symbolPos === 'after' ? (v + '\u00A0' + RC.symbol) : (RC.symbol + v) %><% if (abCfg && abCfg.suggestedValue === v) { %><span class="tile__tag"><span aria-hidden="true">💚</span> <%= abCfg.suggestedBadge %></span><% } %></button></li>
             <% }); %>
           </ul>
           <div class="amount-field" id="amount-field">
@@ -537,7 +537,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.from((r || document).querySelectorAll(s)); };
   function groupInt(n) { return String(Math.trunc(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, C.groupSep); }
-  function fmt(n) { n = Number(n) || 0; var c = Math.round(Math.abs(n) * 100), frac = c % 100; return (n < 0 && c ? '-' : '') + C.symbol + groupInt(Math.trunc(c / 100)) + (frac ? C.decSep + (frac < 10 ? '0' : '') + frac : ''); }
+  function fmt(n) { n = Number(n) || 0; var c = Math.round(Math.abs(n) * 100), frac = c % 100; var core = groupInt(Math.trunc(c / 100)) + (frac ? C.decSep + (frac < 10 ? '0' : '') + frac : ''); return (n < 0 && c ? '-' : '') + (C.symbolPos === 'after' ? (core + '\u00A0' + C.symbol) : (C.symbol + core)); }
   function fmtInput(n) { n = Number(n) || 0; var c = Math.round(n * 100), frac = c % 100; return groupInt(Math.trunc(c / 100)) + (frac ? C.decSep + (frac < 10 ? '0' : '') + frac : ''); }
   function round2(n) { return Math.round(n * 100) / 100; }
   function parseMoney(v) {
@@ -585,7 +585,9 @@
   function updateVariantExtras(tipOk, tip) {
     if (impactEl && AB.impactTiers) {
       var a = state.amount || 0;
-      var k = a >= 200 ? 'major' : a >= 100 ? 'high' : a >= 50 ? 'mid' : 'low';
+      var k = (C.currency === 'PLN')
+        ? (a >= 800 ? 'major' : a >= 400 ? 'high' : a >= 200 ? 'mid' : 'low')
+        : (a >= 200 ? 'major' : a >= 100 ? 'high' : a >= 50 ? 'mid' : 'low');
       var txt = AB.impactTiers[k] || '';
       impactEl.textContent = txt;
       impactEl.hidden = !txt;
@@ -883,7 +885,8 @@
   function money(n) {
     n = Math.abs(Number(n) || 0);
     var c = Math.round(n * 100), frac = c % 100;
-    return C.symbol + String(Math.trunc(c / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, C.groupSep) + (frac ? C.decSep + (frac < 10 ? '0' : '') + frac : '');
+    var core = String(Math.trunc(c / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, C.groupSep) + (frac ? C.decSep + (frac < 10 ? '0' : '') + frac : '');
+    return C.symbolPos === 'after' ? (core + '\u00A0' + C.symbol) : (C.symbol + core);
   }
   var RECEIPT_I18N = {
     en: { t: 'Send my receipt & treatment updates (optional)', ph: 'you@example.com', btn: 'Send', ok: 'Receipt sent! Thank you for staying in touch.', err: 'Please enter a valid email address.', wa: 'I just donated to help ' + C.who + ' access lifesaving immunotherapy. Every share helps: ' },

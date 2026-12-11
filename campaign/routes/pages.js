@@ -199,6 +199,8 @@ module.exports = function createPagesRouter(ctx) {
     'dipg-willow': 'willow.html',
     'glioblastoma-sofia': 'sofia.html',
     'glioblastome-chloe': 'chloe.html',
+    'glioblastome-claire': 'claire.html',
+    'glioblastom-anna': 'anna.html',
     'glioblastoma-emily': 'emily.html'
   };
 

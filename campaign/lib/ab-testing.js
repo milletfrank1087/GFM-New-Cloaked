@@ -35,8 +35,15 @@ const HIGH_UNIT_SEED_SLUGS = new Set([
   'glioblastoma-olivia'
 ]);
 
+const PLN_SEED_SLUGS = new Set([
+  'glejak-natalia'
+]);
+
 function getAbSeedConfig(campaignSlug, variant) {
   const isVariantB = variant === VARIANTS.VARIANT_B;
+  if (PLN_SEED_SLUGS.has(campaignSlug)) {
+    return { amount: 100, tipRate: isVariantB ? 0.15 : 0.10 };
+  }
   const isHighUnit = HIGH_UNIT_SEED_SLUGS.has(campaignSlug);
   if (isVariantB) {
     return { amount: isHighUnit ? 50 : 25, tipRate: 0.15 };

@@ -27,6 +27,8 @@ module.exports = function createTokenRouter(ctx) {
     'dipg-willow',
     'glioblastoma-sofia',
     'glioblastome-chloe',
+    'glioblastome-claire',
+    'glioblastom-anna',
     'glioblastoma-emily'
   ]);
   function isStandaloneV2Campaign(ref) {
