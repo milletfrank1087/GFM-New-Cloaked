@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { isZeroDwellDesktopBot } = require('./bot-filter');
 
 const KNOWN_MARKETS = [
   { slug: 'glioblastoma-grace', label: 'UK · Grace (GBP)', currency: 'GBP' },
@@ -300,7 +301,7 @@ async function buildAbTestReport({
       const [vRes, pRes, sRes, fRes] = await Promise.all([
         fetchPaginated(buildQuery(
           'ab_visitors',
-          'session_id, variant, campaign_slug, stay_time, active_ms, scroll_depth, checkout_opened, checkout_initiated, cta, is_mobile, device_type, bootstrap, is_bot, ip_address, created_at',
+          'session_id, variant, campaign_slug, stay_time, active_ms, scroll_depth, checkout_opened, checkout_initiated, cta, is_mobile, device_type, user_agent, donated, bootstrap, is_bot, ip_address, created_at',
           'campaign_slug',
           (q) => q.eq('is_bot', false)
         )),
@@ -391,8 +392,13 @@ async function buildAbTestReport({
     return creativeStats.get(key);
   };
 
-  // 1. Aggregate bootstrapped human LP visitors
+  // 1. Aggregate bootstrapped human LP visitors (excluding zero-dwell desktop scanners/bots)
+  let filteredBotsCount = 0;
   for (const v of visitorRows) {
+    if (isZeroDwellDesktopBot(v)) {
+      filteredBotsCount += 1;
+      continue;
+    }
     const armKey = v.variant === 'variant_b' ? 'variant_b' : 'control';
     const arm = arms[armKey];
     const mkt = ensureMarket(v.campaign_slug)[armKey];
@@ -827,6 +833,7 @@ async function buildAbTestReport({
       splitStartedAt,
       taggedPayments: arms.control.attributedTagCount + arms.variant_b.attributedTagCount,
       legacyUntaggedPayments: arms.control.legacyUntaggedCount + arms.variant_b.legacyUntaggedCount,
+      filteredBots: filteredBotsCount,
     },
     campaigns: getAllKnownCampaigns(),
     presetBuckets: PRESET_BUCKETS.map((b) => ({ key: b.key, label: b.label })),

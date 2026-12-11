@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const { supabase, fetchRates, convertToBase, convertCurrency } = require('./db/client');
 const { logFunnelEvent } = require('./db/funnel');
 const { parseUserAgent } = require('./userAgentParser');
+const { isBotUserAgent } = require('./bot-filter');
 
 // supabase-js resolves with { error } on DB errors (it only rejects on network failures): report each distinct
 // ab_visitors failure once per hour instead of silently dropping it.
@@ -305,11 +306,6 @@ function getOrSetSessionId(req, res) {
   return sid;
 }
 
-function isBotUserAgent(userAgent) {
-  if (!userAgent || typeof userAgent !== 'string') return false;
-  return /bot|crawler|spider|scraper|facebookexternalhit|meta-externalagent|facebot|googlebot|bingbot|yandex|slurp|duckduckbot|baiduspider|twitterbot|linkedinbot|embedly|quora link preview|showyoubot|outbrain|pinterest|slackbot|vkshare|w3c_validator|headless|lighthouse|ptst/i.test(userAgent);
-}
-
 function cleanIpAddress(rawIp) {
   if (!rawIp || typeof rawIp !== 'string') return 'Unknown';
   return rawIp.replace(/^::ffff:/, '').trim();
@@ -332,7 +328,7 @@ function recordImpression(variant, userAgent = '', ip = '', campaignSlug = 'glio
   // Counting it again is what made ab_visitors read ~10x the real funnel.
   const alreadySeen = visitorSessionMap.has(sessionKey) || !!(req && req.cookies?.[SID_COOKIE_NAME]);
   const navType = (req && req.get('sec-fetch-mode') === 'navigate') || alreadySeen ? 'navigate' : 'document';
-  const isBot = isBotUserAgent(userAgent) || /headless|lighthouse|ptst/i.test(userAgent || '');
+  const isBot = isBotUserAgent(userAgent);
 
   let session = visitorSessionMap.get(sessionKey);
   if (!session) {

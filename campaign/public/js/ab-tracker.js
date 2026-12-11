@@ -38,7 +38,7 @@
   const iabType = /FBAN|FBAV|FB_IAB|FBIOS/.test(ua)
     ? (/iPhone|iPad|iPod/.test(ua) ? 'ios_fb' : 'android_fb')
     : (/Instagram/.test(ua) ? (/iPhone|iPad|iPod/.test(ua) ? 'ios_ig' : 'android_ig') : 'browser');
-  const isBot = /bot|crawler|spider|slackbot|embedly|headless|facebookexternalhit|meta-externalagent/i.test(ua);
+  const isBot = /bot|crawler|spider|scraper|scrapy|slackbot|embedly|headless|facebookexternalhit|meta-externalagent|internetmeasurement|whatsapp|puppeteer|playwright|phantomjs/i.test(ua);
 
   function getVariant() {
     if (window.__AB_VARIANT) return window.__AB_VARIANT;

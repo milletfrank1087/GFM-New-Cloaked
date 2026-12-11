@@ -149,8 +149,9 @@ module.exports = function createPagesRouter(ctx) {
     const activeSlug = typeof ACTIVE_CAMPAIGN === 'string' ? ACTIVE_CAMPAIGN : (ACTIVE_CAMPAIGN?.id || 'unknown');
     const abSeed = getAbSeedConfig(activeSlug, assignedVariant);
     const isFirstVisit = !(req.cookies && req.cookies._ab_sid);
+    const { isBotUserAgent } = require('../lib/bot-filter');
     try { recordImpression(assignedVariant, ua, ip, activeSlug, req, res); } catch (_) {}
-    if (isFirstVisit && !/bot|crawl|spider|facebookexternalhit|facebot|slurp|mediapartners|headless|preview/i.test(ua)) {
+    if (isFirstVisit && !isBotUserAgent(ua)) {
       try {
         const { logFunnelEvent } = require('../lib/db/funnel');
         const fullUrl = `${req.protocol}://${req.get('host') || 'localhost'}${req.originalUrl || '/'}`;
