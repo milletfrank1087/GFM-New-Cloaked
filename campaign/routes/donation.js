@@ -104,7 +104,8 @@ module.exports = function createDonationRouter(ctx) {
       } : {};
 
       const pixelConfig = getTrackingConfig();
-      const variant = tracking?.variant || req.cookies?._ab_variant || 'control';
+      const { getDefaultAbVariant } = require('../lib/ab-testing');
+      const variant = tracking?.variant || req.cookies?._ab_variant || getDefaultAbVariant();
       const isSanctuary = targetSlug === 'sanctuary-defense-408';
       const enrichedTracking = {
         ...(tracking || {}),

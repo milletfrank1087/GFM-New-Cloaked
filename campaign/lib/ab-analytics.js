@@ -802,6 +802,10 @@ async function buildAbTestReport({
   const rpvSigGated = rpvStat.isSignificant && hasMinSample;
   const crSigGated = crStat.isSignificant && hasMinSample;
 
+  const splitModeRaw = String(process.env.AB_SPLIT_MODE || 'variant_b_only').trim();
+  const splitModeLower = splitModeRaw.toLowerCase();
+  const isVariantBOnly = splitModeLower === 'variant_b_only' || splitModeLower === 'winner_b';
+
   return {
     variants: arms,
     winner: {
@@ -822,14 +826,18 @@ async function buildAbTestReport({
       winsorCapUsd,
       sampleTargetPerArm: 150,
       sampleProgressPct: Math.min(100, Math.round((minPaidPerArm / 150) * 100)),
-      actionRecommendation: rpvSigGated
-        ? `Winner on Winsorized RPV: ${rpvStat.winner === 'variant_b' ? 'Variant B (GoFundMe Tiers)' : 'Control'} at ${rpvStat.confidence}% confidence`
-        : !hasMinSample
-          ? `Sample gate active (${minCheckoutsPerArm}/30 checkouts/arm · ${totalDonations}/20 orders · ${minPaidPerArm}/150 target) — keep 50/50 running`
-          : `Keep 50/50 split running (${minPaidPerArm}/150 orders in smaller arm; need >=95% RPV confidence)`,
+      actionRecommendation: isVariantBOnly
+        ? (rpvSigGated
+          ? `100% Variant B (GoFundMe Tiers) live — Winsorized RPV winner at ${rpvStat.confidence}% confidence`
+          : '100% Variant B (GoFundMe Tiers) live — monitoring post-rollout performance')
+        : rpvSigGated
+          ? `Winner on Winsorized RPV: ${rpvStat.winner === 'variant_b' ? 'Variant B (GoFundMe Tiers)' : 'Control'} at ${rpvStat.confidence}% confidence`
+          : !hasMinSample
+            ? `Sample gate active (${minCheckoutsPerArm}/30 checkouts/arm · ${totalDonations}/20 orders · ${minPaidPerArm}/150 target) — keep 50/50 running`
+            : `Keep 50/50 split running (${minPaidPerArm}/150 orders in smaller arm; need >=95% RPV confidence)`,
     },
     splitStatus: {
-      mode: String(process.env.AB_SPLIT_MODE || '50_50'),
+      mode: splitModeRaw,
       splitStartedAt,
       taggedPayments: arms.control.attributedTagCount + arms.variant_b.attributedTagCount,
       legacyUntaggedPayments: arms.control.legacyUntaggedCount + arms.variant_b.legacyUntaggedCount,

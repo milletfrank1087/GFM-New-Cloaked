@@ -245,12 +245,26 @@ function formatRelativeTime(epochMs) {
   return `${diffDay}d ago`;
 }
 
+const DEFAULT_AB_SPLIT_MODE = 'variant_b_only';
+
+function getAbSplitMode() {
+  return String(process.env.AB_SPLIT_MODE || DEFAULT_AB_SPLIT_MODE).trim().toLowerCase();
+}
+
+function getDefaultAbVariant() {
+  const mode = getAbSplitMode();
+  if (mode === 'variant_b_only' || mode === 'winner_b') {
+    return VARIANTS.VARIANT_B;
+  }
+  return VARIANTS.CONTROL;
+}
+
 function resolveVariant(req, res) {
   if (res && !res.headersSent) {
     res.setHeader('Cache-Control', 'private, no-store');
   }
 
-  const mode = String(process.env.AB_SPLIT_MODE || '50_50').trim().toLowerCase();
+  const mode = getAbSplitMode();
   if (mode === 'control_only' || mode === 'off') {
     setVariantCookie(res, VARIANTS.CONTROL);
     return VARIANTS.CONTROL;
@@ -1158,6 +1172,8 @@ module.exports = {
   VARIANT_NAMES,
   COOKIE_NAME,
   SID_COOKIE_NAME,
+  getAbSplitMode,
+  getDefaultAbVariant,
   resolveVariant,
   setVariantCookie,
   getAbSeedConfig,
